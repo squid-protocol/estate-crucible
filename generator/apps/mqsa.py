@@ -12,7 +12,9 @@ Slice 3: H-0100 (the MQI verbs called through a data item, CALL identifier) and 
 program that gets the MQTM trigger message from an initiation queue). Slice 4: H-0111 (RRS batch: SRRCMIT / SRRBACK, linked with CSQBRSTB and ATRSCSS), H-0112 (a program started
 by a trigger monitor, receiving the MQTMC2 character structure) and H-0113 (an MQ-only back-out: MQBACK, linked
 with CSQBSTUB). Slice 5: H-0139 (MQSUB, a managed publish/subscribe subscription). Distribution lists are not planted:
-IBM documents them as not supported on IBM MQ for z/OS, and this is a z/OS estate."""
+IBM documents them as not supported on IBM MQ for z/OS, and this is a z/OS estate.
+Slice 6: H-0140 (message handle and properties: MQCRTMH, MQSETMP, MQINQMP, MQDLTMH, the 8-byte handle) and H-0141
+(the dead-letter header MQDLH in front of a message put on the dead-letter queue)."""
 
 from ..data import I
 from ..stmt import call, goback, if_, para, perform, raw
@@ -22,6 +24,7 @@ H92, H93 = "H-0092", "H-0093"
 H100, H101 = "H-0100", "H-0101"
 H111, H112, H113 = "H-0111", "H-0112", "H-0113"
 H139 = "H-0139"
+H140, H141 = "H-0140", "H-0141"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -79,7 +82,27 @@ COPYBOOKS = [
                I(5, "MQS-TMC-ENVDATA", "X(128)"),
                I(5, "MQS-TMC-USERDATA", "X(128)"),
                I(5, "MQS-TMC-QMGRNAME", "X(48)")]},
+    {"member": "MQSPD",
+     "header": [" MQSPD    - PROPERTY DESCRIPTOR, STAND-IN FOR THIS ESTATE"],
+     "items": [I(5, "MQS-PD-OPTIONS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-PD-SUPPORT", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-PD-NAME", "X(32)")]},
+    {"member": "MQSDLH",
+     "header": [" MQSDLH   - DEAD-LETTER HEADER, STAND-IN WRITTEN FOR THIS ESTATE"],
+     "items": [I(5, "MQS-DLH-STRUCID", "X(4)", value="'DLH '"),
+               I(5, "MQS-DLH-VERSION", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-DLH-REASON", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-DLH-DESTQ", "X(48)"),
+               I(5, "MQS-DLH-DESTQMGR", "X(48)"),
+               I(5, "MQS-DLH-ENCODING", "S9(9)", "COMP", value="785"),
+               I(5, "MQS-DLH-CCSID", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-DLH-FORMAT", "X(8)", value="'MQSTR   '"),
+               I(5, "MQS-DLH-APPLTYPE", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-DLH-APPLNAME", "X(28)"),
+               I(5, "MQS-DLH-PUTDATE", "X(8)"),
+               I(5, "MQS-DLH-PUTTIME", "X(8)")]},
 ]
+
 
 AUTHOR = "ORDER SYSTEMS"
 ERA = {"era": 2, "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct"}
@@ -460,6 +483,80 @@ MQSASUB = {
 }
 
 
+MQSAPRP = {
+    "member": "MQSAPRP", **ERA,
+    "program_id": "MQSAPRP", "author": AUTHOR,
+    "remarks": ["MQSAPRP - ATTACH A PROPERTY TO A MESSAGE HANDLE, READ IT BACK,",
+                "THEN DELETE THE HANDLE. THE HANDLE IS AN 8-BYTE BINARY ITEM."],
+    "ws": _common_ws(I(1, "WS-HMSG", "S9(18)", "COMP", value="0", horror=H140),
+                     I(1, "WS-CMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-SMPO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-IMPO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-DMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-PD", copy=["MQSPD"]),
+                     I(1, "WS-PTYPE", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-VALLEN", "S9(9)", "COMP", value="8"),
+                     I(1, "WS-VALUE", "X(8)")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAPRP", "CONNECT FAILED"),
+             call("MQCRTMH", using=["WS-HCONN", "WS-CMHO", "WS-HMSG", "WS-COMPCODE", "WS-REASON"], horror=H140),
+             _fail("MQSAPRP", "CREATE HANDLE FAILED"),
+             perform("1000-SET"),
+             perform("2000-INQ"),
+             call("MQDLTMH", using=["WS-HCONN", "WS-HMSG", "WS-DMHO", "WS-COMPCODE", "WS-REASON"], horror=H140),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H140),
+        para("1000-SET",
+             raw("MOVE 'ORDER.PRIORITY' TO MQS-PD-NAME", "MOVE 'HIGH    ' TO WS-VALUE"),
+             call("MQSETMP", using=["WS-HCONN", "WS-HMSG", "WS-SMPO", "MQS-PD-NAME", "WS-PD", "WS-PTYPE",
+                                    "WS-VALLEN", "WS-VALUE", "WS-COMPCODE", "WS-REASON"], horror=H140),
+             _fail("MQSAPRP", "SET PROPERTY FAILED")),
+        para("2000-INQ",
+             raw("MOVE SPACES TO WS-VALUE"),
+             call("MQINQMP", using=["WS-HCONN", "WS-HMSG", "WS-IMPO", "MQS-PD-NAME", "WS-PD", "WS-PTYPE",
+                                    "WS-VALLEN", "WS-VALUE", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"],
+                  horror=H140),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAPRP PRIORITY ' WS-VALUE")],
+                 [raw("DISPLAY 'MQSAPRP PROPERTY MISSING ' WS-REASON", "MOVE 4 TO RETURN-CODE")])),
+    ],
+}
+
+MQSADLQ = {
+    "member": "MQSADLQ", **ERA,
+    "program_id": "MQSADLQ", "author": AUTHOR,
+    "remarks": ["MQSADLQ - PUT A REJECTED ORDER ON THE DEAD-LETTER QUEUE.",
+                "DATA IS PREFIXED WITH THE DEAD-LETTER HEADER (MQDLH)."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-PMO", copy=["MQSPMO"]),
+                     I(1, "WS-DLMSG", horror=H141, kids=[
+                         I(3, "WS-DLH", copy=["MQSDLH"], horror=H141),
+                         I(3, "WS-DL-BODY", "X(80)")]),
+                     I(1, "WS-DLLEN", "S9(9)", "COMP", value="252")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSADLQ", "CONNECT FAILED"),
+             raw("MOVE 'SYSTEM.DEAD.LETTER.QUEUE' TO MQS-OBJNAME", "MOVE 16 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSADLQ", "OPEN FAILED"),
+             perform("1000-PUT-DLQ"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-PUT-DLQ",
+             raw("MOVE 'ORDERS.IN' TO MQS-DLH-DESTQ", "MOVE WS-QMGR TO MQS-DLH-DESTQMGR",
+                 "MOVE 2053 TO MQS-DLH-REASON", "MOVE 'ORDER ORD00007 REJECTED' TO WS-DL-BODY",
+                 "MOVE 'MQDEAD  ' TO MQS-FORMAT", "MOVE 1 TO MQS-PMO-CONTEXT"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-DLLEN", "WS-DLMSG",
+                                  "WS-COMPCODE", "WS-REASON"], horror=H141),
+             _fail("MQSADLQ", "DEAD LETTER PUT FAILED"), horror=H141),
+    ],
+}
+
+
 def _dd(name, dsn=None, disp=("SHR",), **kw):
     return {"name": name, "dsn": dsn, "disp": disp, **kw}
 
@@ -491,6 +588,8 @@ JOBS = [{
         {"name": "TMC100", "pgm": "MQSATMC", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "BKO110", "pgm": "MQSABKO", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "SUB120", "pgm": "MQSASUB", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "PRP130", "pgm": "MQSAPRP", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "DLQ140", "pgm": "MQSADLQ", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -533,7 +632,7 @@ APP = {
     "style": "batch COBOL over the MQ programming interface: MQPUT1, MQGET with wait, MQCMIT / MQBACK, MQINQ, MQCONNX, MQSET",
     "copybooks": COPYBOOKS,
     "dclgen": [],
-    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB],
+    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ],
     "jcl": JOBS,
     "procs": [],
 }

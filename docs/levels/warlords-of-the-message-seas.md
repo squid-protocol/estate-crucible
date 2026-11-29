@@ -20,6 +20,8 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSATMC` | LINKAGE `COPY MQSTMC2` (MQTMC2 character trigger message), `PROCEDURE DIVISION USING` | H-0112 |
 | `MQSABKO` + `MQSALNK` step `LKBKO20` | MQ-only MQBACK; link-edit with CSQBSTUB | H-0113 |
 | `MQSASUB` + `MQSARUN` step `SUB120` | MQSUB with a managed queue (`COPY MQSSD`), MQGET on the returned handle, MQCLOSE of the queue and subscription handles | H-0139 |
+| `MQSAPRP` + `MQSARUN` step `PRP130` | MQCRTMH / MQSETMP / MQINQMP / MQDLTMH over an 8-byte `S9(18)` message handle, property descriptor `COPY MQSPD` | H-0140 |
+| `MQSADLQ` + `MQSARUN` step `DLQ140` | MQPUT to the dead-letter queue of a buffer that starts with the MQDLH structure (`COPY MQSDLH`, 172 bytes) | H-0141 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -54,4 +56,9 @@ Slice 4 adds `MQSARRS`, `MQSATMC`, `MQSABKO`, the stand-in copybook `MQSTMC2` (t
 Slice 5 adds `MQSASUB`, the stand-in copybook `MQSSD` and `MQSARUN` step `SUB120` (citations: IBM MQ 9.3 MQSUB page,
 `release` set). The key asserts the call shapes only; the MQSD option values are the estate's own and unasserted.
 
-Remaining slices: IMS and CICS-MQ bridge programs; the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).
+Slice 6 adds `MQSAPRP`, `MQSADLQ`, the stand-in copybooks `MQSPD` and `MQSDLH` and `MQSARUN` steps `PRP130`, `DLQ140`
+(citations: IBM MQ 9.4, `release` set; the MQ 9.4 developing-applications reference is the local copy the layouts were
+read from). The key asserts call shapes, the 8-byte handle width and the copybook field lengths; it models no
+property storage and no dead-letter behaviour.
+
+Remaining slices: MQCB / MQCTL callbacks, MQSTAT, MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).

@@ -1,0 +1,4 @@
+      * MQSPD    - PROPERTY DESCRIPTOR, STAND-IN FOR THIS ESTATE
+           05  MQS-PD-OPTIONS         PIC S9(9) COMP VALUE 0.
+           05  MQS-PD-SUPPORT         PIC S9(9) COMP VALUE 1.
+           05  MQS-PD-NAME            PIC X(32).

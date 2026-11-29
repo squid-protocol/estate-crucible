@@ -3821,6 +3821,90 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.3"
+  },
+  {
+   "id": "H-0140",
+   "title": "MQ message handle and properties: MQCRTMH returns an 8-byte binary handle that MQSETMP and MQINQMP address, released with MQDLTMH",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAPRP: CALL 'MQCRTMH' USING WS-HCONN WS-CMHO WS-HMSG ...; CALL 'MQSETMP' and 'MQINQMP' on WS-HMSG with a property name and descriptor from COPY MQSPD; CALL 'MQDLTMH' USING WS-HCONN WS-HMSG ...; WS-HMSG is PIC S9(18) COMP",
+    "MQSA jcl/MQSARUN.jcl PRP130: EXEC PGM=MQSAPRP"
+   ],
+   "asserts": "MQSAPRP holds four message-handle call_sites facts (MQCRTMH from 0000-MAIN, MQSETMP from 1000-SET, MQINQMP from 2000-INQ, MQDLTMH from 0000-MAIN), each form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub). WS-HMSG is a data_item of PIC S9(18) COMP (8 bytes, not the 4-byte S9(9) of the connection and object handles); WS-PD carries copy_members MQSPD, which resolves to the estate's stand-in copybook under apps/MQSA/copybook. The key asserts the call shapes, the handle's width and the COPY only; it does not model property storage.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCRTMH - Create message handle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+     "quote": "An application can use the MQCRTMH call on subsequent message queuing calls: Use the MQSETMP call to set a property of the message handle. Use the MQINQMP call to inquire on the value of a property of the message handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCRTMH - Create message handle, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+     "quote": "01  HMSG    PIC S9(18) BINARY."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLTMH - Delete message handle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqdltmh-delete-message-handle",
+     "quote": "The MQDLTMH call deletes a message handle and is the inverse of the MQCRTMH call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSETMP - Set message property",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsetmp-set-message-property",
+     "quote": "Use the MQSETMP call to set or modify a property of a message handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQINQMP - Inquire message property",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqinqmp-inquire-message-property",
+     "quote": "The MQINQMP call returns the value of a property of a message."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0141",
+   "title": "MQ dead-letter header: a message put on the dead-letter queue carries an MQDLH structure (from COPY) in front of the application data, in one 01 buffer",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSADLQ: 01 WS-DLMSG holding 05 WS-DLH from COPY MQSDLH (stand-in MQDLH: 172 bytes) and 05 WS-DL-BODY X(80); MQMD format set to MQDEAD; CALL 'MQPUT' USING ... WS-DLMSG ... on SYSTEM.DEAD.LETTER.QUEUE",
+    "MQSA jcl/MQSARUN.jcl DLQ140: EXEC PGM=MQSADLQ"
+   ],
+   "asserts": "MQSADLQ's MQPUT CALL is one call_sites fact (form literal, resolves_to null, called from 1000-PUT-DLQ) with a gaps entry. The 01 WS-DLMSG is a group whose child WS-DLH carries copy_members MQSDLH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSDLH holds the twelve MQDLH fields at the lengths IBM states (4, 10-digit integer, 10-digit integer, 48, 48, 10-digit integer, 10-digit integer, 8, 10-digit integer, 28, 8, 8 = 172 bytes), as data_items of the copybook. The key asserts the call shape and the layout only; it does not assert what the queue manager does with a dead-letter message.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "The MQDLH structure describes the information that prefixes the application message data of messages on the dead letter (undelivered-message) queue."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, Usage",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "Applications that put messages directly on the dead letter queue must prefix the message data with an MQDLH structure, and initialize the fields with appropriate values."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, Putting messages on the dead letter queue",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "Set the Format field to MQFMT_DEAD_LETTER_HEADER to indicate that the data begins with a MQDLH structure."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, assembler declaration",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "MQDLH_DESTQNAME DS CL48 Name of original destination queue"
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [
