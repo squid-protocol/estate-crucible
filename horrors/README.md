@@ -145,6 +145,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0137 | 2 | [#4894](https://github.com/squid-protocol/gitgalaxy/issues/4894) | vsam | OPEN I-O of a z/OS UNIX byte-stream file read through QSAM (a DD with PATH=, not a VSAM PATH): file status 37 | `apps/AIXA/cobol/AIXAUXF.cbl`, `apps/AIXA/jcl/AIXARU2.jcl` |
 | H-0138 | 2 | [#4894](https://github.com/squid-protocol/gitgalaxy/issues/4894) | vsam | REWRITE of a record in a z/OS UNIX byte-stream file read through QSAM (the file cannot be open I-O): file status 49 | `apps/AIXA/cobol/AIXAUXR.cbl`, `apps/AIXA/jcl/AIXARU2.jcl` |
 | H-0139 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQSUB: a publish/subscribe subscription with a managed queue, a six-argument call that returns two handles, closed with two MQCLOSE calls | `apps/MQSA/cobol/MQSASUB.cbl` |
+| H-0140 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ message handle and properties: MQCRTMH returns an 8-byte binary handle that MQSETMP and MQINQMP address, released with MQDLTMH | `apps/MQSA/cobol/MQSAPRP.cbl` |
+| H-0141 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ dead-letter header: a message put on the dead-letter queue carries an MQDLH structure (from COPY) in front of the application data, in one 01 buffer | `apps/MQSA/cobol/MQSADLQ.cbl` |
 
 ## Field-testing defects not planted
 

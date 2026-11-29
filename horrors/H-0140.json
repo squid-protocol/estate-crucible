@@ -1,0 +1,292 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0140",
+ "title": "MQ message handle and properties: MQCRTMH returns an 8-byte binary handle that MQSETMP and MQINQMP address, released with MQDLTMH",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAPRP: CALL 'MQCRTMH' USING WS-HCONN WS-CMHO WS-HMSG ...; CALL 'MQSETMP' and 'MQINQMP' on WS-HMSG with a property name and descriptor from COPY MQSPD; CALL 'MQDLTMH' USING WS-HCONN WS-HMSG ...; WS-HMSG is PIC S9(18) COMP",
+  "MQSA jcl/MQSARUN.jcl PRP130: EXEC PGM=MQSAPRP"
+ ],
+ "asserts": "MQSAPRP holds four message-handle call_sites facts (MQCRTMH from 0000-MAIN, MQSETMP from 1000-SET, MQINQMP from 2000-INQ, MQDLTMH from 0000-MAIN), each form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub). WS-HMSG is a data_item of PIC S9(18) COMP (8 bytes, not the 4-byte S9(9) of the connection and object handles); WS-PD carries copy_members MQSPD, which resolves to the estate's stand-in copybook under apps/MQSA/copybook. The key asserts the call shapes, the handle's width and the COPY only; it does not model property storage.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCRTMH - Create message handle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+   "quote": "An application can use the MQCRTMH call on subsequent message queuing calls: Use the MQSETMP call to set a property of the message handle. Use the MQINQMP call to inquire on the value of a property of the message handle."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCRTMH - Create message handle, COBOL invocation",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+   "quote": "01  HMSG    PIC S9(18) BINARY."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQDLTMH - Delete message handle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqdltmh-delete-message-handle",
+   "quote": "The MQDLTMH call deletes a message handle and is the inverse of the MQCRTMH call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSETMP - Set message property",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsetmp-set-message-property",
+   "quote": "Use the MQSETMP call to set or modify a property of a message handle."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQINQMP - Inquire message property",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqinqmp-inquire-message-property",
+   "quote": "The MQINQMP call returns the value of a property of a message."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAPRP.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 31,
+      "end_line": 50,
+      "horror": "H-0140"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 32,
+      "form": "literal",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCRTMH",
+      "line": 38,
+      "form": "literal",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-SET",
+      "line": 45,
+      "horror": "H-0140"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "2000-INQ",
+      "line": 46,
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDLTMH",
+      "line": 47,
+      "form": "literal",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 49,
+      "form": "literal",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "from": "1000-SET",
+      "target": "MQSETMP",
+      "line": 54,
+      "form": "literal",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "from": "2000-INQ",
+      "target": "MQINQMP",
+      "line": 64,
+      "form": "literal",
+      "horror": "H-0140"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 32,
+      "resolves_to": null,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCRTMH",
+      "target": "MQCRTMH",
+      "line": 38,
+      "resolves_to": null,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDLTMH",
+      "target": "MQDLTMH",
+      "line": 47,
+      "resolves_to": null,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 49,
+      "resolves_to": null,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQSETMP",
+      "target": "MQSETMP",
+      "line": 54,
+      "resolves_to": null,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQINQMP",
+      "target": "MQINQMP",
+      "line": 64,
+      "resolves_to": null,
+      "horror": "H-0140"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-HMSG",
+      "pic": "S9(18)",
+      "usage": "COMP",
+      "occurs": null,
+      "redefines": null,
+      "value": "0",
+      "section": "WORKING-STORAGE",
+      "line": 20,
+      "horror": "H-0140"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-HMSG",
+      "line": 20,
+      "bytes": 8,
+      "fields": [
+       {
+        "name": "WS-HMSG",
+        "level": 1,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 8,
+        "file": "apps/MQSA/cobol/MQSAPRP.cbl"
+       }
+      ],
+      "horror": "H-0140"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 35,
+      "horror": "H-0140"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 42,
+      "horror": "H-0140"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 32,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "name": "MQCRTMH",
+      "line": 38,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "name": "MQDLTMH",
+      "line": 47,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 49,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "name": "MQSETMP",
+      "line": 54,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     },
+     {
+      "kind": "call",
+      "name": "MQINQMP",
+      "line": 64,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0140"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
