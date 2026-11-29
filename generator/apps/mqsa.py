@@ -15,7 +15,9 @@ with CSQBSTUB). Slice 5: H-0139 (MQSUB, a managed publish/subscribe subscription
 IBM documents them as not supported on IBM MQ for z/OS, and this is a z/OS estate.
 Slice 6: H-0140 (message handle and properties: MQCRTMH, MQSETMP, MQINQMP, MQDLTMH, the 8-byte handle) and H-0141
 (the dead-letter header MQDLH in front of a message put on the dead-letter queue).
-Slice 7: H-0142 (MQCB registers a message-consumer callback, MQCTL starts and stops its delivery; z/OS batch)."""
+Slice 7: H-0142 (MQCB registers a message-consumer callback, MQCTL starts and stops its delivery; z/OS batch).
+Slice 9: H-0143 (MQSUBRQ asks for the retained publication of a subscription made with publications on request) and
+H-0144 (a message handle in the version-4 get options of MQGET, 8-byte MsgHandle)."""
 
 from ..data import I
 from ..stmt import call, goback, if_, para, perform, raw
@@ -27,6 +29,7 @@ H111, H112, H113 = "H-0111", "H-0112", "H-0113"
 H139 = "H-0139"
 H140, H141 = "H-0140", "H-0141"
 H142 = "H-0142"
+H143, H144 = "H-0143", "H-0144"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -61,6 +64,18 @@ COPYBOOKS = [
      "items": [I(5, "MQS-SD-OPTIONS", "S9(9)", "COMP", value="0"),
                I(5, "MQS-SD-TOPICSTR", "X(64)"),
                I(5, "MQS-SD-SUBNAME", "X(48)")]},
+    {"member": "MQSSRO",
+     "header": [" MQSSRO   - SUBSCRIPTION REQUEST OPTIONS, ESTATE STAND-IN"],
+     "items": [I(5, "MQS-SRO-STRUCID", "X(4)", value="'SRO '"),
+               I(5, "MQS-SRO-VERSION", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-SRO-OPTIONS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-SRO-NUMPUBS", "S9(9)", "COMP", value="0")]},
+    {"member": "MQSGMOH",
+     "header": [" MQSGMOH  - GET OPTIONS V4 WITH MESSAGE HANDLE, ESTATE STAND-IN"],
+     "items": [I(5, "MQS-GMOH-VERSION", "S9(9)", "COMP", value="4"),
+               I(5, "MQS-GMOH-OPTIONS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-GMOH-WAITINT", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-GMOH-MSGHANDLE", "S9(18)", "COMP", value="0")]},
     {"member": "MQSTM",
      "header": [" MQSTM    - TRIGGER MESSAGE, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-TM-STRUCID", "X(4)", value="'TM  '"),
@@ -610,6 +625,88 @@ MQSACBK = {
 }
 
 
+MQSASRQ = {
+    "member": "MQSASRQ", **ERA,
+    "program_id": "MQSASRQ", "author": AUTHOR,
+    "remarks": ["MQSASRQ - SUBSCRIBE WITH PUBLICATIONS ON REQUEST, ASK FOR THE",
+                "RETAINED PUBLICATION (MQSUBRQ), THEN READ IT FROM THE QUEUE."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-GMO", copy=["MQSGMO"]),
+                     I(1, "WS-SD", copy=["MQSSD"]),
+                     I(1, "WS-HSUB", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-SRQ-ACTION", "S9(9)", "COMP", value="1"),
+                     I(1, "WS-SRO", copy=["MQSSRO"], horror=H143)),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSASRQ", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS/STATUS' TO MQS-SD-TOPICSTR", "MOVE 2082 TO MQS-SD-OPTIONS"),
+             call("MQSUB", using=["WS-HCONN", "WS-SD", "WS-HOBJ", "WS-HSUB", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSASRQ", "SUBSCRIBE FAILED"),
+             perform("1000-REQUEST"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HSUB", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H143),
+        para("1000-REQUEST",
+             call("MQSUBRQ", using=["WS-HCONN", "WS-HSUB", "WS-SRQ-ACTION", "WS-SRO", "WS-COMPCODE",
+                                    "WS-REASON"], horror=H143),
+             if_("WS-COMPCODE = 0", [perform("2000-GET")],
+                 [raw("DISPLAY 'MQSASRQ NO RETAINED PUBLICATION ' WS-REASON", "MOVE 4 TO RETURN-CODE")], )),
+        para("2000-GET",
+             raw("MOVE 1 TO MQS-GMO-OPTIONS", "MOVE 5000 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"]),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSASRQ STATUS ' WS-BUF")],
+                 [raw("DISPLAY 'MQSASRQ GET FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")])),
+    ],
+}
+
+MQSAMHG = {
+    "member": "MQSAMHG", **ERA,
+    "program_id": "MQSAMHG", "author": AUTHOR,
+    "remarks": ["MQSAMHG - GET AN ORDER WITH A MESSAGE HANDLE IN THE GET OPTIONS,",
+                "THEN READ ITS PRIORITY PROPERTY FROM THE HANDLE."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-GMOH", copy=["MQSGMOH"], horror=H144),
+                     I(1, "WS-HMSG", "S9(18)", "COMP", value="0", horror=H144),
+                     I(1, "WS-CMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-DMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-IMPO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-PD", copy=["MQSPD"]),
+                     I(1, "WS-PTYPE", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-VALLEN", "S9(9)", "COMP", value="8"),
+                     I(1, "WS-VALUE", "X(8)")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMHG", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 1 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSAMHG", "OPEN FAILED"),
+             call("MQCRTMH", using=["WS-HCONN", "WS-CMHO", "WS-HMSG", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMHG", "CREATE HANDLE FAILED"),
+             perform("1000-GET"),
+             call("MQDLTMH", using=["WS-HCONN", "WS-HMSG", "WS-DMHO", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-GET",
+             raw("MOVE 1 TO MQS-GMOH-OPTIONS", "MOVE 5000 TO MQS-GMOH-WAITINT",
+                 "MOVE WS-HMSG TO MQS-GMOH-MSGHANDLE"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMOH", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H144),
+             if_("WS-COMPCODE = 0", [perform("2000-PROP")],
+                 [raw("DISPLAY 'MQSAMHG NO ORDER ' WS-REASON", "MOVE 4 TO RETURN-CODE")])),
+        para("2000-PROP",
+             raw("MOVE 'ORDER.PRIORITY' TO MQS-PD-NAME", "MOVE SPACES TO WS-VALUE"),
+             call("MQINQMP", using=["WS-HCONN", "WS-HMSG", "WS-IMPO", "MQS-PD-NAME", "WS-PD", "WS-PTYPE",
+                                    "WS-VALLEN", "WS-VALUE", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"]),
+             raw("DISPLAY 'MQSAMHG PRIORITY ' WS-VALUE")),
+    ],
+}
+
+
 def _dd(name, dsn=None, disp=("SHR",), **kw):
     return {"name": name, "dsn": dsn, "disp": disp, **kw}
 
@@ -644,6 +741,8 @@ JOBS = [{
         {"name": "PRP130", "pgm": "MQSAPRP", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "DLQ140", "pgm": "MQSADLQ", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "CBK150", "pgm": "MQSACBK", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "SRQ160", "pgm": "MQSASRQ", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "MHG170", "pgm": "MQSAMHG", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -686,7 +785,7 @@ APP = {
     "style": "batch COBOL over the MQ programming interface: MQPUT1, MQGET with wait, MQCMIT / MQBACK, MQINQ, MQCONNX, MQSET",
     "copybooks": COPYBOOKS,
     "dclgen": [],
-    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK],
+    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG],
     "jcl": JOBS,
     "procs": [],
 }

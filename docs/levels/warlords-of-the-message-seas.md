@@ -23,6 +23,8 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAPRP` + `MQSARUN` step `PRP130` | MQCRTMH / MQSETMP / MQINQMP / MQDLTMH over an 8-byte `S9(18)` message handle, property descriptor `COPY MQSPD` | H-0140 |
 | `MQSADLQ` + `MQSARUN` step `DLQ140` | MQPUT to the dead-letter queue of a buffer that starts with the MQDLH structure (`COPY MQSDLH`, 172 bytes) | H-0141 |
 | `MQSACBK` + `MQSARUN` step `CBK150` | MQCB register / deregister and MQCTL start / stop over `COPY MQSCBD` and `COPY MQSCTLO` (z/OS batch; IBM: not supported in the IMS adapter) | H-0142 |
+| `MQSASRQ` + `MQSARUN` step `SRQ160` | MQSUB with publications on request, MQSUBRQ (action 1) over `COPY MQSSRO`, then MQGET of the retained publication | H-0143 |
+| `MQSAMHG` + `MQSARUN` step `MHG170` | MQCRTMH, then MQGET with the message handle in the version-4 get options (`COPY MQSGMOH`, 8-byte `S9(18)` handle), MQINQMP on it, MQDLTMH | H-0144 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -73,4 +75,14 @@ the MQI call index names man pages for AIX and Linux only. Absence of a "not sup
 (as distribution lists do) until an IBM page for a z/OS release, such as the z/OS COBOL copy-file reference (CMQSTSV) or a z/OS
 availability table, confirms it. Page shape for when it does: `CALL 'MQSTAT' USING HCONN, STATTYPE, STAT, COMPCODE, REASON`.
 
-Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above), MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).
+Slice 9 adds `MQSASRQ` (MQSUBRQ, H-0143), `MQSAMHG` (message handle in the MQGET get options, H-0144), the stand-in copybooks
+`MQSSRO` (16 bytes) and `MQSGMOH` (version, options, wait interval, 8-byte handle) and `MQSARUN` steps `SRQ160`, `MHG170`.
+Per-call z/OS check against the IBM MQ 9.4 developing applications reference: MQSRO's availability list names z/OS and the
+MQSUBRQ page gives the COBOL invocation with the CMQSROV copy file, so MQSUBRQ is planted. The MQGMO page has no availability
+list, but it documents z/OS behaviour for the structure (the Signal1 field declared as a pointer on z/OS, in the same field table
+as MsgHandle, and the MQGMO option notes "On z/OS, ..."), and MQGET is a core z/OS call; MsgHandle is a version-4 field of that
+structure, so the handle on MQGET is planted. The key asserts call shapes, the COPYs and the 8-byte handle width only. Not
+planted: the OriginalMsgHandle / NewMsgHandle fields of MQPMO (the MQPMO page was not read for z/OS in this slice).
+
+Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above), the message handle on MQPUT (MQPMO OriginalMsgHandle /
+NewMsgHandle, needs its own z/OS check), the callback routine target of MQCB; the `levels.json` rows for slices 4-9 (gitgalaxy side, separate PR, after the owner tags).
