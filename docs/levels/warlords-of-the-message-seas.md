@@ -22,6 +22,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSASUB` + `MQSARUN` step `SUB120` | MQSUB with a managed queue (`COPY MQSSD`), MQGET on the returned handle, MQCLOSE of the queue and subscription handles | H-0139 |
 | `MQSAPRP` + `MQSARUN` step `PRP130` | MQCRTMH / MQSETMP / MQINQMP / MQDLTMH over an 8-byte `S9(18)` message handle, property descriptor `COPY MQSPD` | H-0140 |
 | `MQSADLQ` + `MQSARUN` step `DLQ140` | MQPUT to the dead-letter queue of a buffer that starts with the MQDLH structure (`COPY MQSDLH`, 172 bytes) | H-0141 |
+| `MQSACBK` + `MQSARUN` step `CBK150` | MQCB register / deregister and MQCTL start / stop over `COPY MQSCBD` and `COPY MQSCTLO` (z/OS batch; IBM: not supported in the IMS adapter) | H-0142 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -61,4 +62,9 @@ Slice 6 adds `MQSAPRP`, `MQSADLQ`, the stand-in copybooks `MQSPD` and `MQSDLH` a
 read from). The key asserts call shapes, the 8-byte handle width and the copybook field lengths; it models no
 property storage and no dead-letter behaviour.
 
-Remaining slices: MQCB / MQCTL callbacks, MQSTAT, MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).
+Slice 7 adds `MQSACBK`, the stand-in copybooks `MQSCBD` and `MQSCTLO` and `MQSARUN` step `CBK150` (citations: IBM MQ 9.4 MQCB and
+MQCTL pages, `release` set). Those pages confirm z/OS use: CICS special values, the z/OS UNIX and POSIX(ON) requirements
+for asynchronous callbacks, and "not supported within the IMS adapter". The key asserts call shapes only. The callback
+routine itself (the CALLBACKFUNCTION target) is not planted.
+
+Remaining slices: MQSTAT, MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).

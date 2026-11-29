@@ -1,0 +1,441 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0142",
+ "title": "MQ callback consumer: MQCB registers a callback for an object handle and MQCTL starts and stops its delivery, in z/OS batch",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSACBK: CALL 'MQCB' USING WS-HCONN WS-CB-OP WS-CBDESC WS-HOBJ WS-MD WS-GMO ... (register, then deregister); CALL 'MQCTL' USING WS-HCONN WS-CTL-OP WS-CTLOPTS ... (start, then stop); WS-CBDESC from COPY MQSCBD, WS-CTLOPTS from COPY MQSCTLO",
+  "MQSA jcl/MQSARUN.jcl CBK150: EXEC PGM=MQSACBK"
+ ],
+ "asserts": "MQSACBK holds four call_sites facts for the callback verbs (MQCB from 1000-REGISTER and from 2000-RUN, MQCTL twice from 2000-RUN), each form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub). WS-CBDESC and WS-CTLOPTS carry copy_members MQSCBD and MQSCTLO, which resolve to the estate's stand-in copybooks under apps/MQSA/copybook. The key asserts the call shapes and the COPYs only; it does not assert operation values, which callback routine runs, or the threading the MQCTL page requires on z/OS.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB - Manage callback",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+   "quote": "The MQCB call registers a callback for the specified object handle and controls activation and changes to the callback."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB - Manage callback, COBOL invocation",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+   "quote": "CALL 'MQCB' USING HCONN, OPERATION, CBDESC, HOBJ, MSGDESC,"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB - Manage callback, Hconn",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+   "quote": "On z/OS for CICS applications you can specify the following special value for MQHC_DEF_HCONN to use the connection handle associated with this execution unit."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCTL - Control callbacks",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+   "quote": "The MQCTL call performs controlling actions on callbacks and the object handles opened for a connection."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCTL - Control callbacks, COBOL invocation",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+   "quote": "CALL 'MQCTL' USING HCONN, OPERATION, CTLOPTS, COMPCODE, REASON."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCTL - Control callbacks, Usage notes",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+   "quote": "Programs which use asynchronous callback routines must be authorized to use z/OS UNIX System Services (z/OS UNIX)."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSACBK.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 33,
+      "end_line": 56,
+      "horror": "H-0142"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 34,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQOPEN",
+      "line": 42,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-REGISTER",
+      "line": 50,
+      "horror": "H-0142"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "2000-RUN",
+      "line": 51,
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 52,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 55,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "1000-REGISTER",
+      "target": "MQCB",
+      "line": 59,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "2000-RUN",
+      "target": "MQCTL",
+      "line": 69,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "2000-RUN",
+      "target": "MQCTL",
+      "line": 77,
+      "form": "literal",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "from": "2000-RUN",
+      "target": "MQCB",
+      "line": 80,
+      "form": "literal",
+      "horror": "H-0142"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 34,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQOPEN",
+      "target": "MQOPEN",
+      "line": 42,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 52,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 55,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCB",
+      "target": "MQCB",
+      "line": 59,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCTL",
+      "target": "MQCTL",
+      "line": 69,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCTL",
+      "target": "MQCTL",
+      "line": 77,
+      "resolves_to": null,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCB",
+      "target": "MQCB",
+      "line": 80,
+      "resolves_to": null,
+      "horror": "H-0142"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSCBD",
+      "kind": "copy",
+      "line": 27,
+      "resolves_to": "apps/MQSA/copybook/MQSCBD.cpy",
+      "horror": "H-0142"
+     },
+     {
+      "member": "MQSCTLO",
+      "kind": "copy",
+      "line": 29,
+      "resolves_to": "apps/MQSA/copybook/MQSCTLO.cpy",
+      "horror": "H-0142"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-CBDESC",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 26,
+      "copy_members": [
+       "MQSCBD"
+      ],
+      "horror": "H-0142"
+     },
+     {
+      "level": 1,
+      "name": "WS-CTLOPTS",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 28,
+      "copy_members": [
+       "MQSCTLO"
+      ],
+      "horror": "H-0142"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-CBDESC",
+      "line": 26,
+      "bytes": 16,
+      "fields": [
+       {
+        "name": "MQS-CBD-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBD.cpy"
+       },
+       {
+        "name": "MQS-CBD-TYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBD.cpy"
+       },
+       {
+        "name": "MQS-CBD-FUNCTION",
+        "level": 5,
+        "pic": "X(8)",
+        "usage": null,
+        "offset": 8,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSCBD.cpy"
+       }
+      ],
+      "horror": "H-0142"
+     },
+     {
+      "record": "WS-CTLOPTS",
+      "line": 28,
+      "bytes": 4,
+      "fields": [
+       {
+        "name": "MQS-CTLO-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCTLO.cpy"
+       }
+      ],
+      "horror": "H-0142"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 37,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS.IN'",
+      "source_kind": "literal",
+      "target": "MQS-OBJNAME",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 40,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-OO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 41,
+      "horror": "H-0142"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 47,
+      "horror": "H-0142"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 34,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQOPEN",
+      "line": 42,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 52,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 55,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQCB",
+      "line": 59,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQCTL",
+      "line": 69,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQCTL",
+      "line": 77,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     },
+     {
+      "kind": "call",
+      "name": "MQCB",
+      "line": 80,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0142"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
