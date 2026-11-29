@@ -14,7 +14,8 @@ by a trigger monitor, receiving the MQTMC2 character structure) and H-0113 (an M
 with CSQBSTUB). Slice 5: H-0139 (MQSUB, a managed publish/subscribe subscription). Distribution lists are not planted:
 IBM documents them as not supported on IBM MQ for z/OS, and this is a z/OS estate.
 Slice 6: H-0140 (message handle and properties: MQCRTMH, MQSETMP, MQINQMP, MQDLTMH, the 8-byte handle) and H-0141
-(the dead-letter header MQDLH in front of a message put on the dead-letter queue)."""
+(the dead-letter header MQDLH in front of a message put on the dead-letter queue).
+Slice 7: H-0142 (MQCB registers a message-consumer callback, MQCTL starts and stops its delivery; z/OS batch)."""
 
 from ..data import I
 from ..stmt import call, goback, if_, para, perform, raw
@@ -25,6 +26,7 @@ H100, H101 = "H-0100", "H-0101"
 H111, H112, H113 = "H-0111", "H-0112", "H-0113"
 H139 = "H-0139"
 H140, H141 = "H-0140", "H-0141"
+H142 = "H-0142"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -101,8 +103,15 @@ COPYBOOKS = [
                I(5, "MQS-DLH-APPLNAME", "X(28)"),
                I(5, "MQS-DLH-PUTDATE", "X(8)"),
                I(5, "MQS-DLH-PUTTIME", "X(8)")]},
+    {"member": "MQSCBD",
+     "header": [" MQSCBD   - CALLBACK DESCRIPTOR, STAND-IN WRITTEN FOR THIS ESTATE"],
+     "items": [I(5, "MQS-CBD-OPTIONS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-CBD-TYPE", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-CBD-FUNCTION", "X(8)", value="'MQSACB2 '")]},
+    {"member": "MQSCTLO",
+     "header": [" MQSCTLO  - CONTROL OPTIONS, STAND-IN WRITTEN FOR THIS ESTATE"],
+     "items": [I(5, "MQS-CTLO-OPTIONS", "S9(9)", "COMP", value="0")]},
 ]
-
 
 AUTHOR = "ORDER SYSTEMS"
 ERA = {"era": 2, "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct"}
@@ -557,6 +566,50 @@ MQSADLQ = {
 }
 
 
+MQSACBK = {
+    "member": "MQSACBK", **ERA,
+    "program_id": "MQSACBK", "author": AUTHOR,
+    "remarks": ["MQSACBK - REGISTER A CALLBACK ON THE ORDER QUEUE, START",
+                "DELIVERY, STOP IT, DEREGISTER. BATCH ONLY (NOT IMS ADAPTER)."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-GMO", copy=["MQSPMO"]),
+                     I(1, "WS-CBDESC", copy=["MQSCBD"], horror=H142),
+                     I(1, "WS-CTLOPTS", copy=["MQSCTLO"], horror=H142),
+                     I(1, "WS-CB-OP", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-CTL-OP", "S9(9)", "COMP", value="0")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSACBK", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 1 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSACBK", "OPEN FAILED"),
+             perform("1000-REGISTER"),
+             perform("2000-RUN"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H142),
+        para("1000-REGISTER",
+             raw("MOVE 1 TO WS-CB-OP"),
+             call("MQCB", using=["WS-HCONN", "WS-CB-OP", "WS-CBDESC", "WS-HOBJ", "WS-MD", "WS-GMO",
+                                 "WS-COMPCODE", "WS-REASON"], horror=H142),
+             _fail("MQSACBK", "REGISTER FAILED")),
+        para("2000-RUN",
+             raw("MOVE 1 TO WS-CTL-OP"),
+             call("MQCTL", using=["WS-HCONN", "WS-CTL-OP", "WS-CTLOPTS", "WS-COMPCODE", "WS-REASON"],
+                  horror=H142),
+             _fail("MQSACBK", "START FAILED"),
+             raw("MOVE 2 TO WS-CTL-OP"),
+             call("MQCTL", using=["WS-HCONN", "WS-CTL-OP", "WS-CTLOPTS", "WS-COMPCODE", "WS-REASON"],
+                  horror=H142),
+             raw("MOVE 2 TO WS-CB-OP"),
+             call("MQCB", using=["WS-HCONN", "WS-CB-OP", "WS-CBDESC", "WS-HOBJ", "WS-MD", "WS-GMO",
+                                 "WS-COMPCODE", "WS-REASON"], horror=H142)),
+    ],
+}
+
+
 def _dd(name, dsn=None, disp=("SHR",), **kw):
     return {"name": name, "dsn": dsn, "disp": disp, **kw}
 
@@ -590,6 +643,7 @@ JOBS = [{
         {"name": "SUB120", "pgm": "MQSASUB", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "PRP130", "pgm": "MQSAPRP", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "DLQ140", "pgm": "MQSADLQ", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "CBK150", "pgm": "MQSACBK", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -632,7 +686,7 @@ APP = {
     "style": "batch COBOL over the MQ programming interface: MQPUT1, MQGET with wait, MQCMIT / MQBACK, MQINQ, MQCONNX, MQSET",
     "copybooks": COPYBOOKS,
     "dclgen": [],
-    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ],
+    "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK],
     "jcl": JOBS,
     "procs": [],
 }
