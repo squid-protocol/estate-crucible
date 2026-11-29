@@ -67,4 +67,10 @@ MQCTL pages, `release` set). Those pages confirm z/OS use: CICS special values, 
 for asynchronous callbacks, and "not supported within the IMS adapter". The key asserts call shapes only. The callback
 routine itself (the CALLBACKFUNCTION target) is not planted.
 
-Remaining slices: MQSTAT, MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).
+Slice 8 (MQSTAT) plants nothing. The IBM MQ 9.4 MQSTAT page (`topic=calls-mqstat-retrieve-status-information`) and the MQSTS page
+state no platform support for z/OS, either way: the only z/OS text is the CICS `MQHC_DEF_HCONN` note shared by every MQI call, and
+the MQI call index names man pages for AIX and Linux only. Absence of a "not supported" line is not confirmation, so MQSTAT stays out
+(as distribution lists do) until an IBM page for a z/OS release, such as the z/OS COBOL copy-file reference (CMQSTSV) or a z/OS
+availability table, confirms it. Page shape for when it does: `CALL 'MQSTAT' USING HCONN, STATTYPE, STAT, COMPCODE, REASON`.
+
+Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above), MQSUBRQ, the message-handle option on MQPUT / MQGET (needs z/OS support check per call); the `levels.json` rows for slice 4 (gitgalaxy side, separate PR).
