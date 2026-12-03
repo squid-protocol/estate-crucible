@@ -272,7 +272,7 @@
      {
       "record": "WS-CBDESC",
       "line": 26,
-      "bytes": 16,
+      "bytes": 136,
       "fields": [
        {
         "name": "MQS-CBD-OPTIONS",
@@ -293,12 +293,12 @@
         "file": "apps/MQSA/copybook/MQSCBD.cpy"
        },
        {
-        "name": "MQS-CBD-FUNCTION",
+        "name": "MQS-CBD-NAME",
         "level": 5,
-        "pic": "X(8)",
+        "pic": "X(128)",
         "usage": null,
         "offset": 8,
-        "bytes": 8,
+        "bytes": 128,
         "file": "apps/MQSA/copybook/MQSCBD.cpy"
        }
       ],
