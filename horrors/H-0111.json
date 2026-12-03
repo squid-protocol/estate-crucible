@@ -101,7 +101,7 @@
       "form": "literal",
       "operand": "IEWL",
       "target": "IEWL",
-      "line": 5,
+      "line": 6,
       "resolves_to": null,
       "horror": "H-0111"
      }
@@ -115,7 +115,7 @@
       "program": "IEWL",
       "exec_proc": null,
       "cond": null,
-      "line": 5,
+      "line": 6,
       "parm": "LIST,MAP",
       "horror": "H-0111"
      }
@@ -131,7 +131,7 @@
       "disp": "SHR",
       "disp_normal": null,
       "sysout": null,
-      "line": 8,
+      "line": 9,
       "concat_of": "SYSLIB",
       "horror": "H-0111"
      },
@@ -145,7 +145,7 @@
       "disp": null,
       "disp_normal": null,
       "sysout": null,
-      "line": 11,
+      "line": 12,
       "inline_lines": 4,
       "horror": "H-0111"
      }
@@ -156,7 +156,7 @@
       "generation": null,
       "step": "LKRRS10",
       "dd": "SYSLIB",
-      "line": 7,
+      "line": 8,
       "horror": "H-0111"
      },
      {
@@ -164,7 +164,7 @@
       "generation": null,
       "step": "LKRRS10",
       "dd": "SYSLIB",
-      "line": 8,
+      "line": 9,
       "horror": "H-0111"
      }
     ],
@@ -172,7 +172,7 @@
      {
       "kind": "exec",
       "name": "IEWL",
-      "line": 5,
+      "line": 6,
       "why": "no member of the estate holds the program",
       "horror": "H-0111"
      }
@@ -186,17 +186,6 @@
       "dd": "SYSLIN",
       "verb": "INCLUDE",
       "operands": "SYSLIB(CSQBRSTB)",
-      "line": 12,
-      "horror": "H-0111"
-     },
-     {
-      "job": "MQSALNK",
-      "proc": null,
-      "step": "LKRRS10",
-      "utility": "IEWL",
-      "dd": "SYSLIN",
-      "verb": "INCLUDE",
-      "operands": "SYSLIB(ATRSCSS)",
       "line": 13,
       "horror": "H-0111"
      },
@@ -207,8 +196,19 @@
       "utility": "IEWL",
       "dd": "SYSLIN",
       "verb": "INCLUDE",
-      "operands": "OBJLIB(MQSARRS)",
+      "operands": "SYSLIB(ATRSCSS)",
       "line": 14,
+      "horror": "H-0111"
+     },
+     {
+      "job": "MQSALNK",
+      "proc": null,
+      "step": "LKRRS10",
+      "utility": "IEWL",
+      "dd": "SYSLIN",
+      "verb": "INCLUDE",
+      "operands": "OBJLIB(MQSARRS)",
+      "line": 15,
       "horror": "H-0111"
      },
      {
@@ -219,7 +219,7 @@
       "dd": "SYSLIN",
       "verb": "NAME",
       "operands": "MQSARRS(R)",
-      "line": 15,
+      "line": 16,
       "horror": "H-0111"
      }
     ]

@@ -208,6 +208,7 @@ Guide, "Examples: numeric data and internal representation":
 * BINARY / COMP / COMP-4 / COMP-5: 2, 4 or 8 bytes for 1-4, 5-9 or 10-18 digits.
 * PACKED-DECIMAL / COMP-3: digits / 2 + 1 bytes (integer division).
 * COMP-1: 4 bytes. COMP-2: 8 bytes.
+* FUNCTION-POINTER: 4 bytes (LP(32)). It has no PICTURE, so its `pic` is null.
 
 ## 7. Versioning
 

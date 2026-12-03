@@ -27,6 +27,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAMHG` + `MQSARUN` step `MHG170` | MQCRTMH, then MQGET with the message handle in the version-4 get options (`COPY MQSGMOH`, 8-byte `S9(18)` handle), MQINQMP on it, MQDLTMH | H-0144 |
 | `MQSACB2` | the callback routine `MQSCBD` names: five LINKAGE parameters, MQCMIT inside it; no CALL and no step names it | H-0145 |
 | `MQSAPMH` + `MQSARUN` step `PMH180` | MQPUT with message handles in the version-3 put options (`COPY MQSPMOH`, 8-byte `S9(18)` handles) | H-0146 |
+| `MQSACBF` + `MQSACB3` + `MQSARUN` step `CBF190`, `MQSALNK` step `LKCBF30` | callback named by function pointer: `SET ... TO ENTRY`, `COPY MQSCBDF` (`FUNCTION-POINTER`), both objects link-edited into one load module | H-0147 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -97,5 +98,13 @@ function pointer and the name field is CallbackName, `PIC X(128)`, so the item i
 MQSTAT, re-read in slice 10: the MQSTAT, MQSTS, structure data types and COBOL programming (copy files) pages of IBM MQ 9.4
 still give no z/OS statement, so it stays out.
 
-Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145 and H-0146
+Slice 11 adds `MQSACBF`, `MQSACB3` (H-0147), the stand-in copybook `MQSCBDF`, `MQSARUN` step `CBF190` and `MQSALNK` step
+`LKCBF30`. z/OS: the MQCBD page's CallbackFunction field says "On z/OS, the function must expect to be called with OS linkage
+conventions". The Enterprise COBOL Programming Guide says that under NODYNAM and NODLL a `SET ... TO ENTRY` literal must name an
+entry point in the same program object, hence the link step that includes both objects. The IBM i (RPG) description of the same
+field names CICS on z/OS as unsupported; the plant is batch. GnuCOBOL has no `FUNCTION-POINTER`, so `MQSACBF` is `ibm-only` with
+a compile-check variant (`PROGRAM-POINTER`). `generator/data.py` now sizes a `FUNCTION-POINTER` item (4 bytes, LP(32)). The key
+asserts no call and no reference edge from `MQSACBF` to `MQSACB3`.
+
+Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).
