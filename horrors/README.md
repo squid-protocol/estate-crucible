@@ -150,6 +150,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0142 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ callback consumer: MQCB registers a callback for an object handle and MQCTL starts and stops its delivery, in z/OS batch | `apps/MQSA/cobol/MQSACBK.cbl` |
 | H-0143 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ subscription request: MQSUBRQ asks for the retained publication of a subscription made with publications on request, with a subscription request options structure from COPY | `apps/MQSA/cobol/MQSASRQ.cbl` |
 | H-0144 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ message handle on MQGET: the version-4 get options carry an 8-byte message handle created by MQCRTMH, and MQINQMP reads a property from it after the get | `apps/MQSA/cobol/MQSAMHG.cbl` |
+| H-0145 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ callback routine: a program named only by the callback descriptor, entered by the queue manager with five parameters, that no CALL names and no step runs | `apps/MQSA/cobol/MQSACB2.cbl` |
+| H-0146 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ message handles on MQPUT: the version-3 put options carry the original and new 8-byte message handles | `apps/MQSA/cobol/MQSAPMH.cbl` |
 
 ## Field-testing defects not planted
 

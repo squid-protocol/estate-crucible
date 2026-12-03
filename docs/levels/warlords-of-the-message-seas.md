@@ -25,6 +25,8 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSACBK` + `MQSARUN` step `CBK150` | MQCB register / deregister and MQCTL start / stop over `COPY MQSCBD` and `COPY MQSCTLO` (z/OS batch; IBM: not supported in the IMS adapter) | H-0142 |
 | `MQSASRQ` + `MQSARUN` step `SRQ160` | MQSUB with publications on request, MQSUBRQ (action 1) over `COPY MQSSRO`, then MQGET of the retained publication | H-0143 |
 | `MQSAMHG` + `MQSARUN` step `MHG170` | MQCRTMH, then MQGET with the message handle in the version-4 get options (`COPY MQSGMOH`, 8-byte `S9(18)` handle), MQINQMP on it, MQDLTMH | H-0144 |
+| `MQSACB2` | the callback routine `MQSCBD` names: five LINKAGE parameters, MQCMIT inside it; no CALL and no step names it | H-0145 |
+| `MQSAPMH` + `MQSARUN` step `PMH180` | MQPUT with message handles in the version-3 put options (`COPY MQSPMOH`, 8-byte `S9(18)` handles) | H-0146 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -84,5 +86,16 @@ as MsgHandle, and the MQGMO option notes "On z/OS, ..."), and MQGET is a core z/
 structure, so the handle on MQGET is planted. The key asserts call shapes, the COPYs and the 8-byte handle width only. Not
 planted: the OriginalMsgHandle / NewMsgHandle fields of MQPMO (the MQPMO page was not read for z/OS in this slice).
 
-Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above), the message handle on MQPUT (MQPMO OriginalMsgHandle /
-NewMsgHandle, needs its own z/OS check), the callback routine target of MQCB; the `levels.json` rows for slices 4-9 (gitgalaxy side, separate PR, after the owner tags).
+Slice 10 adds `MQSACB2` (the callback routine, H-0145), `MQSAPMH` with `MQSARUN` step `PMH180` (message handles on MQPUT,
+H-0146) and the stand-in copybooks `MQSCBC` and `MQSPMOH`. z/OS: the MQCBC page's availability list names z/OS, and the MQPMO
+page says version 3 "is supported in all environments" (version 2, the distribution-list one, is not listed for z/OS). Two
+slice 7 corrections: `MQSCBD` held the routine name in an 8-byte item called `MQS-CBD-FUNCTION`, but IBM's CallbackFunction is a
+function pointer and the name field is CallbackName, `PIC X(128)`, so the item is now `MQS-CBD-NAME PIC X(128)`; and
+`MQSACBK` declared its get options with the put-options stand-in `MQSPMO`, now `MQSGMO`. The key asserts no call edge from
+`MQSACBK` to `MQSACB2`.
+
+MQSTAT, re-read in slice 10: the MQSTAT, MQSTS, structure data types and COBOL programming (copy files) pages of IBM MQ 9.4
+still give no z/OS statement, so it stays out.
+
+Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145 and H-0146
+(gitgalaxy side, after the next tag).

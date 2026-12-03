@@ -22,7 +22,7 @@
        01  WS-OD.
            COPY MQSOD.
        01  WS-GMO.
-           COPY MQSPMO.
+           COPY MQSGMO.
        01  WS-CBDESC.
            COPY MQSCBD.
        01  WS-CTLOPTS.

@@ -4034,6 +4034,96 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0145",
+   "title": "MQ callback routine: a program named only by the callback descriptor, entered by the queue manager with five parameters, that no CALL names and no step runs",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACB2: PROCEDURE DIVISION USING LK-HCONN LK-MD LK-GMO LK-BUFFER LK-CBC; CALL 'MQCMIT' USING LK-HCONN ...; LK-CBC from COPY MQSCBC",
+    "MQSA copybook MQSCBD: MQS-CBD-NAME PIC X(128) VALUE 'MQSACB2', passed to MQCB by MQSACBK; no CALL 'MQSACB2' and no EXEC PGM=MQSACB2 anywhere"
+   ],
+   "asserts": "MQSACB2 is a program of the app whose PROCEDURE entry point takes five parameters in the order of IBM's MQCB_FUNCTION (connection handle, message descriptor, get options, buffer, context). Its MQCMIT CALL is one call_sites fact (form literal, called from 1000-CONSUME, resolves_to null) with a gaps entry, and LK-MD, LK-GMO and LK-CBC carry copy_members of the estate's stand-ins. No call_sites fact and no JCL step names MQSACB2: its only reference is a VALUE literal in the callback descriptor copybook. The key does not assert a call edge from MQSACBK to MQSACB2, and does not model how the queue manager loads it.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Callback function",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "The MQCB_FUNCTION function call is the callback function for event handling and asynchronous message consumption."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Syntax",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "MQCB_FUNCTION (Hconn, MsgDesc, GetMsgOpts, Buffer, Context)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Callback function",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "The specification of the actual function to be called is an input to the MQCB call and is passed in through the MQCBD structure."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Fields",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "CallbackName (whether the function is invoked as a dynamically-linked program)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Language declarations (COBOL)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "15 MQCBD-CALLBACKNAME PIC X(128)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBC - Callback context, Availability (the list includes z/OS)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094330_.html",
+     "quote": "The MQCBC structure is available on the following platforms:"
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0146",
+   "title": "MQ message handles on MQPUT: the version-3 put options carry the original and new 8-byte message handles",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAPMH: CALL 'MQCRTMH' ... WS-HMSG; CALL 'MQSETMP' ...; MOVE WS-HMSG TO MQS-PMOH-NEWHANDLE; CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MD WS-PMOH ...; WS-PMOH from COPY MQSPMOH",
+    "MQSA jcl/MQSARUN.jcl PMH180: EXEC PGM=MQSAPMH"
+   ],
+   "asserts": "MQSAPMH's MQPUT CALL is one call_sites fact (form literal, called from 2000-PUT, resolves_to null) with a gaps entry. WS-PMOH carries copy_members MQSPMOH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQS-PMOH-ORIGHANDLE and MQS-PMOH-NEWHANDLE are data_items of PIC S9(18) COMP (8 bytes, as IBM declares them PIC S9(18) BINARY), the same width as WS-HMSG. The key asserts the call shapes, the COPY and the handle widths only; it does not model property propagation, the Action values or the version-3 field offsets.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, Version (MQPMO_VERSION_3)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This version is supported in all environments."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, OriginalMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This is an optional handle to a message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, NewMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This is an optional handle to the message being put subject to the value of the Action field."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, NewMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This field is ignored if Version is less than MQPMO_VERSION_3."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [
