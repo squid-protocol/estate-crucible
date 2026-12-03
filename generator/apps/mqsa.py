@@ -18,6 +18,7 @@ Slice 6: H-0140 (message handle and properties: MQCRTMH, MQSETMP, MQINQMP, MQDLT
 Slice 7: H-0142 (MQCB registers a message-consumer callback, MQCTL starts and stops its delivery; z/OS batch).
 Slice 9: H-0143 (MQSUBRQ asks for the retained publication of a subscription made with publications on request) and
 H-0144 (a message handle in the version-4 get options of MQGET, 8-byte MsgHandle).
+Slice 11: H-0147 (the callback routine named by function pointer: SET ... TO ENTRY, linked into the registrar).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -33,6 +34,7 @@ H140, H141 = "H-0140", "H-0141"
 H142 = "H-0142"
 H143, H144 = "H-0143", "H-0144"
 H145, H146 = "H-0145", "H-0146"
+H147 = "H-0147"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -126,6 +128,12 @@ COPYBOOKS = [
      "items": [I(5, "MQS-CBD-OPTIONS", "S9(9)", "COMP", value="0"),
                I(5, "MQS-CBD-TYPE", "S9(9)", "COMP", value="1"),
                I(5, "MQS-CBD-NAME", "X(128)", value="'MQSACB2'")]},
+    {"member": "MQSCBDF",
+     "header": [" MQSCBDF  - CALLBACK DESCRIPTOR BY POINTER, STAND-IN"],
+     "items": [I(5, "MQS-CBDF-OPTIONS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-CBDF-TYPE", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-CBDF-FUNCTION", usage="FUNCTION-POINTER"),
+               I(5, "MQS-CBDF-NAME", "X(128)", value="SPACES")]},
     {"member": "MQSCBC",
      "header": [" MQSCBC   - CALLBACK CONTEXT, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-CBC-CALLTYPE", "S9(9)", "COMP", value="0"),
@@ -795,6 +803,82 @@ MQSAPMH = {
 }
 
 
+MQSACBF = {
+    "member": "MQSACBF", **ERA,
+    "program_id": "MQSACBF", "author": AUTHOR,
+    "remarks": ["MQSACBF - REGISTER A CALLBACK NAMED BY FUNCTION POINTER, START",
+                "DELIVERY, STOP IT, DEREGISTER. BATCH ONLY. LINKED WITH MQSACB3."],
+    "compile": "ibm-only",
+    "compile_reason": "USAGE FUNCTION-POINTER (Enterprise COBOL) is not supported by GnuCOBOL",
+    "compile_check": ("function-pointer", "FUNCTION-POINTER becomes PROGRAM-POINTER for the check; the rest compiles as written"),
+    "phantoms": [{"channel": "call_sites", "verb": "CALL", "operand": "MQSACB3", "horror": H147,
+                  "why": "SET ... TO ENTRY takes the address of the entry point; it is not a CALL statement"}],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-GMO", copy=["MQSGMO"]),
+                     I(1, "WS-CBDESCF", copy=["MQSCBDF"], horror=H147),
+                     I(1, "WS-CTLOPTS", copy=["MQSCTLO"], horror=H147),
+                     I(1, "WS-CB-OP", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-CTL-OP", "S9(9)", "COMP", value="0")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSACBF", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 1 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSACBF", "OPEN FAILED"),
+             perform("1000-REGISTER"),
+             perform("2000-RUN"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H147),
+        para("1000-REGISTER",
+             raw("SET MQS-CBDF-FUNCTION TO ENTRY 'MQSACB3'", horror=H147),
+             raw("MOVE 1 TO WS-CB-OP"),
+             call("MQCB", using=["WS-HCONN", "WS-CB-OP", "WS-CBDESCF", "WS-HOBJ", "WS-MD", "WS-GMO",
+                                 "WS-COMPCODE", "WS-REASON"], horror=H147),
+             _fail("MQSACBF", "REGISTER FAILED")),
+        para("2000-RUN",
+             raw("MOVE 1 TO WS-CTL-OP"),
+             call("MQCTL", using=["WS-HCONN", "WS-CTL-OP", "WS-CTLOPTS", "WS-COMPCODE", "WS-REASON"],
+                  horror=H147),
+             _fail("MQSACBF", "START FAILED"),
+             raw("MOVE 2 TO WS-CTL-OP"),
+             call("MQCTL", using=["WS-HCONN", "WS-CTL-OP", "WS-CTLOPTS", "WS-COMPCODE", "WS-REASON"],
+                  horror=H147),
+             raw("MOVE 2 TO WS-CB-OP"),
+             call("MQCB", using=["WS-HCONN", "WS-CB-OP", "WS-CBDESCF", "WS-HOBJ", "WS-MD", "WS-GMO",
+                                 "WS-COMPCODE", "WS-REASON"], horror=H147)),
+    ],
+}
+
+
+MQSACB3 = {
+    "member": "MQSACB3", **ERA,
+    "program_id": "MQSACB3", "author": AUTHOR,
+    "remarks": ["MQSACB3 - THE MESSAGE CONSUMER MQSACBF REGISTERS BY POINTER.",
+                "LINK-EDITED INTO MQSACBF; THE QUEUE MANAGER ENTERS IT."],
+    "ws": [I(1, "WS-COMPCODE", "S9(9)", "COMP", value="0"),
+           I(1, "WS-REASON", "S9(9)", "COMP", value="0")],
+    "linkage": [I(1, "LK-HCONN", "S9(9)", "COMP", horror=H147),
+                I(1, "LK-MD", copy=["MQSMD"], horror=H147),
+                I(1, "LK-GMO", copy=["MQSGMO"], horror=H147),
+                I(1, "LK-BUFFER", "X(80)", horror=H147),
+                I(1, "LK-CBC", copy=["MQSCBC"], horror=H147)],
+    "using": ["LK-HCONN", "LK-MD", "LK-GMO", "LK-BUFFER", "LK-CBC"],
+    "units": [
+        para("0000-MAIN",
+             if_("MQS-CBC-COMPCODE = 0", [perform("1000-CONSUME")],
+                 [raw("DISPLAY 'MQSACB3 DELIVERY FAILED ' MQS-CBC-REASON")]),
+             goback(), horror=H147),
+        para("1000-CONSUME",
+             raw("DISPLAY 'MQSACB3 ORDER ' LK-BUFFER"),
+             call("MQCMIT", using=["LK-HCONN", "WS-COMPCODE", "WS-REASON"], horror=H147),
+             if_("WS-COMPCODE NOT = 0", [raw("DISPLAY 'MQSACB3 COMMIT FAILED ' WS-REASON")]), horror=H147),
+    ],
+}
+
+
 def _dd(name, dsn=None, disp=("SHR",), **kw):
     return {"name": name, "dsn": dsn, "disp": disp, **kw}
 
@@ -832,12 +916,14 @@ JOBS = [{
         {"name": "SRQ160", "pgm": "MQSASRQ", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "MHG170", "pgm": "MQSAMHG", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "PMH180", "pgm": "MQSAPMH", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "CBF190", "pgm": "MQSACBF", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
     "title": "MQSA LINK-EDIT WITH THE MQ STUBS",
     "accounting": "(MQSA,0100)",
-    "comments": ["LINK THE RRS PROGRAM WITH CSQBRSTB AND THE CALLABLE SERVICES STUB, THE MQ-ONLY PROGRAM WITH CSQBSTUB"],
+    "comments": ["LINK THE RRS PROGRAM WITH CSQBRSTB AND THE CALLABLE SERVICES STUB, THE MQ-ONLY PROGRAM WITH CSQBSTUB",
+                 "LINK THE POINTER CALLBACK ROUTINE INTO ITS REGISTRAR"],
     "steps": [
         {"name": "LKRRS10", "pgm": "IEWL", "parm": "LIST,MAP", "horror": H111, "dds": [
             {"name": "SYSPRINT", "sysout": "*"},
@@ -863,6 +949,19 @@ JOBS = [{
                 ("NAME", " NAME MQSABKO(R)"),
             ]},
         ]},
+        {"name": "LKCBF30", "pgm": "IEWL", "parm": "LIST,MAP", "horror": H147, "dds": [
+            {"name": "SYSPRINT", "sysout": "*"},
+            _dd("SYSLIB", "MQM.SCSQLOAD"),
+            _dd("SYSLMOD", LOADLIB),
+            _dd("OBJLIB", "PROD.MQSA.OBJLIB"),
+            {"name": "SYSLIN", "horror": H147, "inline": [
+                ("INCLUDE", " INCLUDE SYSLIB(CSQBSTUB)"),
+                ("INCLUDE", " INCLUDE OBJLIB(MQSACBF)"),
+                ("INCLUDE", " INCLUDE OBJLIB(MQSACB3)"),
+                ("ENTRY", " ENTRY MQSACBF"),
+                ("NAME", " NAME MQSACBF(R)"),
+            ]},
+        ]},
     ],
 }]
 
@@ -875,7 +974,7 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH],
+                 MQSAPMH, MQSACBF, MQSACB3],
     "jcl": JOBS,
     "procs": [],
 }

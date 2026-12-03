@@ -4124,6 +4124,65 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0147",
+   "title": "MQ callback named by function pointer: SET ... TO ENTRY puts the routine's address in the callback descriptor, and the link-edit puts the routine in the registrar's load module",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACBF: SET MQS-CBDF-FUNCTION TO ENTRY 'MQSACB3'; CALL 'MQCB' USING WS-HCONN WS-CB-OP WS-CBDESCF ... (register, then deregister); CALL 'MQCTL' (start, then stop); WS-CBDESCF from COPY MQSCBDF",
+    "MQSA copybook MQSCBDF: MQS-CBDF-FUNCTION USAGE FUNCTION-POINTER beside MQS-CBDF-NAME PIC X(128) VALUE SPACES",
+    "MQSA MQSACB3: PROCEDURE DIVISION USING LK-HCONN LK-MD LK-GMO LK-BUFFER LK-CBC; CALL 'MQCMIT' USING LK-HCONN ...",
+    "MQSA jcl/MQSALNK.jcl LKCBF30: IEWL INCLUDE OBJLIB(MQSACBF), INCLUDE OBJLIB(MQSACB3), NAME MQSACBF(R); jcl/MQSARUN.jcl CBF190: EXEC PGM=MQSACBF"
+   ],
+   "asserts": "MQSACB3 is a program of the app whose PROCEDURE entry point takes five parameters. MQSACBF holds call_sites facts for MQCB and MQCTL and none for MQSACB3: its SET ... TO ENTRY 'MQSACB3' takes an address and is not a CALL (a phantom). MQS-CBDF-FUNCTION is a data_item with usage FUNCTION-POINTER and no PICTURE (4 bytes under LP(32)); WS-CBDESCF carries copy_members MQSCBDF. MQSACB3's MQCMIT is one call_sites fact. The key does not assert a call edge or any other reference edge from MQSACBF to MQSACB3, does not assert which compiler options the estate uses, and does not model the queue manager calling the pointer.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "Use this field to specify a pointer to the callback function."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "You must specify either CallbackFunction or CallbackName."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction (z/OS)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "On z/OS, the function must expect to be called with OS linkage conventions."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Language declarations (COBOL)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "15 MQCBD-CALLBACKFUNCTION FUNCTION-POINTER"
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference",
+     "section": "Format 6: SET for procedure-pointer and function-pointer data items",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlpssetf.html",
+     "quote": "identifier-8 or literal-1 must refer to one of the following types of entry points:"
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference",
+     "section": "FUNCTION-POINTER phrase",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlddefnc.html",
+     "quote": "A function-pointer is a 4-byte elementary item or an 8-byte elementary item depending on whether the LP(32) or LP(64) is in effect."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Programming Guide",
+     "section": "Using procedure and function pointers",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/pg/tasks/tpsub20.html",
+     "quote": "If you compile a program with the NODYNAM and NODLL options and set a pointer item to a literal value (to an actual name of an entry point), the value must refer to an entry point in the same program object."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

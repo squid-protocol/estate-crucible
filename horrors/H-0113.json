@@ -306,7 +306,7 @@
       "form": "literal",
       "operand": "IEWL",
       "target": "IEWL",
-      "line": 18,
+      "line": 19,
       "resolves_to": null,
       "horror": "H-0113"
      }
@@ -320,7 +320,7 @@
       "program": "IEWL",
       "exec_proc": null,
       "cond": null,
-      "line": 18,
+      "line": 19,
       "parm": "LIST,MAP",
       "horror": "H-0113"
      }
@@ -336,7 +336,7 @@
       "disp": null,
       "disp_normal": null,
       "sysout": null,
-      "line": 23,
+      "line": 24,
       "inline_lines": 3,
       "horror": "H-0113"
      }
@@ -345,7 +345,7 @@
      {
       "kind": "exec",
       "name": "IEWL",
-      "line": 18,
+      "line": 19,
       "why": "no member of the estate holds the program",
       "horror": "H-0113"
      }
@@ -359,7 +359,7 @@
       "dd": "SYSLIN",
       "verb": "INCLUDE",
       "operands": "SYSLIB(CSQBSTUB)",
-      "line": 24,
+      "line": 25,
       "horror": "H-0113"
      },
      {
@@ -370,7 +370,7 @@
       "dd": "SYSLIN",
       "verb": "INCLUDE",
       "operands": "OBJLIB(MQSABKO)",
-      "line": 25,
+      "line": 26,
       "horror": "H-0113"
      },
      {
@@ -381,7 +381,7 @@
       "dd": "SYSLIN",
       "verb": "NAME",
       "operands": "MQSABKO(R)",
-      "line": 26,
+      "line": 27,
       "horror": "H-0113"
      }
     ]

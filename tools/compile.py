@@ -132,6 +132,8 @@ def variant(text: str, kind: str) -> str:
     if kind == "service-reload":  # OS/VS COBOL compiler control statement; it moves no data
         # padded to the statement's width, so the deck name in cols 73-80 stays where it is
         return re.sub(r"\bSERVICE\s+RELOAD\s+[A-Z0-9-]+", lambda m: "CONTINUE".ljust(len(m.group(0))), text, flags=re.I)
+    if kind == "function-pointer":  # GnuCOBOL has PROGRAM-POINTER only; padded to keep the columns
+        return re.sub(r"\bFUNCTION-POINTER\b", "PROGRAM-POINTER ", text)
     raise ValueError(kind)
 
 
