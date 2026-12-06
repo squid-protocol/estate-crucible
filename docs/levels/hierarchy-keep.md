@@ -35,9 +35,18 @@ Channel `ims_gen` gains FIELD, LCHILD, PCB, SENSEG and PSB kinds (SPEC section 3
 
 Not asserted: status codes, PROCOPT sensitivity (the PSB stays PROCOPT=G), dependents removed by the DLET.
 
+## Slice 4 (IMS 15.4 Application Programming APIs read; quotes in `spec/horrors.json`)
+
+| horror | planted | IBM text it rests on |
+|---|---|---|
+| H-0150 | `HKEPADD.cbl`: ISRT of a root with one unqualified SSA | ISRT call, Usage (an unqualified SSA is used when a root is inserted) |
+| H-0151 | `HKEPADD.cbl`: ISRT of a child with a qualified parent SSA, then an unqualified SSA | ISRT call, Usage (qualified SSAs for higher levels, the last SSA unqualified) |
+
+Not asserted: status codes, insert rules (FIRST / LAST / HERE), PROCOPT sensitivity (the PSB stays PROCOPT=G), command codes.
+
 ## Not yet planted (no IBM quote verified yet, so nothing planted)
 
-DBD DATASET / XDFLD, PROCOPT values, SENSEG PARENT=, LCHILD POINTER= / PAIR=, command codes, multiple qualification statements, GNP / ISRT, PROCOPT=A / R on a SENSEG,
+DBD DATASET / XDFLD, PROCOPT values, SENSEG PARENT=, LCHILD POINTER= / PAIR=, command codes, multiple qualification statements, GNP, PROCOPT=A / R on a SENSEG,
 EXEC DLI, the `DFSRRC00` batch step and its `PARM`. Each needs its manual page read and quoted verbatim first.
 
 ## First-time run

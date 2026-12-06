@@ -8,7 +8,9 @@ H-0097 (an unqualified GN repeated until the GB status code), H-0098 (a GN issue
 Slice 2 (a quote read from the IMS 15.1 manual for each): H-0117 (PSBGEN with a database PCB and SENSEGs),
 H-0118 (DBD FIELD after its SEGM), H-0119 (DBD LCHILD after its SEGM/FIELD), H-0120 (a qualified SSA).
 Slice 3 (IMS 15.4 Application Programming APIs read for each): H-0148 (GHU then REPL), H-0149 (GHU then DLET).
-EXEC DLI, ISRT, and the DFSRRC00 step are later slices."""
+Slice 4 (IMS 15.4 Application Programming APIs read for each): H-0150 (ISRT of a root with one unqualified SSA),
+H-0151 (ISRT of a child with a qualified parent SSA and an unqualified SSA for the new segment).
+EXEC DLI and the DFSRRC00 step are later slices."""
 
 from ..data import I
 from ..stmt import call, goback, if_, para, perform, raw
@@ -16,6 +18,7 @@ from ..stmt import call, goback, if_, para, perform, raw
 H96, H97, H98 = "H-0096", "H-0097", "H-0098"
 H117, H118, H119, H120 = "H-0117", "H-0118", "H-0119", "H-0120"
 H148, H149 = "H-0148", "H-0149"
+H150, H151 = "H-0150", "H-0151"
 
 AUTHOR = "KEEP SYSTEMS"
 ERA = {"era": 2, "era_evidence": "END-IF (COBOL-85); DL/I is a static CALL interface to CBLTDLI"}
@@ -190,6 +193,47 @@ HKEPUPD = {
 }
 
 
+# ---- slice 4: ISRT of a root (H-0150) and of a child under a qualified parent SSA (H-0151)
+
+HKEPADD = {
+    "member": "HKEPADD", **ERA,
+    "program_id": "HKEPADD", "author": AUTHOR,
+    "remarks": ["HKEPADD - ADD A KEEP, THEN ADD A WALL UNDER ANOTHER KEEP BY KEY."],
+    "ws": [
+        I(1, "WS-ISRT", "X(4)", value="'ISRT'"),
+        I(1, "WS-IO-AREA", "X(80)"),
+        I(1, "SSA-KEEP-U", "X(9)", value="'KEEP     '"),
+        I(1, "SSA-WALL-U", "X(9)", value="'WALL     '"),
+        I(1, "SSA-KEEP", kids=[
+            I(5, "SSA-SEGNAME", "X(8)", value="'KEEP    '"),
+            I(5, "SSA-LPAREN", "X", value="'('"),
+            I(5, "SSA-FLDNAME", "X(8)", value="'KEEPKEY '"),
+            I(5, "SSA-OPER", "XX", value="' ='"),
+            I(5, "SSA-FLDVAL", "X(8)", value="'K0001234'"),
+            I(5, "SSA-RPAREN", "X", value="')'"),
+        ]),
+    ],
+    "linkage": [
+        I(1, "IO-PCB", kids=[I(5, "IO-LTERM", "X(8)"), I(5, "IO-RSV", "X(2)"), I(5, "IO-STATUS", "X(2)")]),
+        I(1, "DB-PCB", kids=[I(5, "DB-DBD", "X(8)"), I(5, "DB-LEVEL", "X(2)"), I(5, "DB-STATUS", "X(2)")]),
+    ],
+    "using": ["IO-PCB", "DB-PCB"],
+    "units": [
+        para("0000-MAIN",
+             perform("1000-ADD-ROOT"),
+             perform("2000-ADD-CHILD"),
+             goback()),
+        para("1000-ADD-ROOT",
+             raw("MOVE 'K0005678 NEW KEEP' TO WS-IO-AREA"),
+             call("CBLTDLI", using=["WS-ISRT", "DB-PCB", "WS-IO-AREA", "SSA-KEEP-U"], horror=H150)),
+        para("2000-ADD-CHILD",
+             raw("MOVE 'W0000001 NEW WALL' TO WS-IO-AREA"),
+             call("CBLTDLI", using=["WS-ISRT", "DB-PCB", "WS-IO-AREA", "SSA-KEEP", "SSA-WALL-U"], horror=H151),
+             if_("DB-STATUS = 'GE'", [raw("DISPLAY 'PARENT KEEP MISSING'")])),
+    ],
+}
+
+
 APP = {
     "id": "HKEP",
     "era": 2,
@@ -198,7 +242,7 @@ APP = {
     "style": "batch COBOL over DL/I (CBLTDLI) with a DBDGEN member",
     "copybooks": [],
     "dclgen": [],
-    "programs": [HKEPWALK, HKEPFIND, HKEPUPD],
+    "programs": [HKEPWALK, HKEPFIND, HKEPUPD, HKEPADD],
     "jcl": [],
     "procs": [],
     "macro_tables": [HKEPDBD, HKEPDB2, HKEPPSB],
