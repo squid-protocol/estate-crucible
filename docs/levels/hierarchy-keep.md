@@ -26,9 +26,18 @@ New channels: `dli_calls`, `ims_gen` (SPEC section 3).
 Channel `ims_gen` gains FIELD, LCHILD, PCB, SENSEG and PSB kinds (SPEC section 3). New ids start at H-0117
 (H-0114..H-0116 are the Bridge Road horrors; H-0111..H-0113 are on an open Warlords PR).
 
+## Slice 3 (IMS 15.4 Application Programming APIs read; quotes in `spec/horrors.json`)
+
+| horror | planted | IBM text it rests on |
+|---|---|---|
+| H-0148 | `HKEPUPD.cbl`: GHU with `SSA-KEEP`, then REPL on the held segment | REPL call, Usage (a Get Hold must precede REPL) |
+| H-0149 | `HKEPUPD.cbl`: GHU again, then DLET on the held segment | DLET call, Usage (a Get Hold must precede DLET) |
+
+Not asserted: status codes, PROCOPT sensitivity (the PSB stays PROCOPT=G), dependents removed by the DLET.
+
 ## Not yet planted (no IBM quote verified yet, so nothing planted)
 
-DBD DATASET / XDFLD, PROCOPT values, SENSEG PARENT=, LCHILD POINTER= / PAIR=, command codes, multiple qualification statements, GHU / GNP / ISRT / REPL / DLET,
+DBD DATASET / XDFLD, PROCOPT values, SENSEG PARENT=, LCHILD POINTER= / PAIR=, command codes, multiple qualification statements, GNP / ISRT, PROCOPT=A / R on a SENSEG,
 EXEC DLI, the `DFSRRC00` batch step and its `PARM`. Each needs its manual page read and quoted verbatim first.
 
 ## First-time run

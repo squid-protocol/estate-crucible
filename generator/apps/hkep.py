@@ -7,13 +7,15 @@ Slice 1, only what an IBM quote was verified for: H-0096 (DBDGEN: SEGM statement
 H-0097 (an unqualified GN repeated until the GB status code), H-0098 (a GN issued again after GB).
 Slice 2 (a quote read from the IMS 15.1 manual for each): H-0117 (PSBGEN with a database PCB and SENSEGs),
 H-0118 (DBD FIELD after its SEGM), H-0119 (DBD LCHILD after its SEGM/FIELD), H-0120 (a qualified SSA).
-EXEC DLI, GU/ISRT/REPL/DLET beyond the one GU here, and the DFSRRC00 step are later slices."""
+Slice 3 (IMS 15.4 Application Programming APIs read for each): H-0148 (GHU then REPL), H-0149 (GHU then DLET).
+EXEC DLI, ISRT, and the DFSRRC00 step are later slices."""
 
 from ..data import I
 from ..stmt import call, goback, if_, para, perform, raw
 
 H96, H97, H98 = "H-0096", "H-0097", "H-0098"
 H117, H118, H119, H120 = "H-0117", "H-0118", "H-0119", "H-0120"
+H148, H149 = "H-0148", "H-0149"
 
 AUTHOR = "KEEP SYSTEMS"
 ERA = {"era": 2, "era_evidence": "END-IF (COBOL-85); DL/I is a static CALL interface to CBLTDLI"}
@@ -145,6 +147,49 @@ HKEPFIND = {
 }
 
 
+# ---- slice 3: a Get Hold, then REPL (H-0148) and DLET (H-0149) on the held segment
+
+HKEPUPD = {
+    "member": "HKEPUPD", **ERA,
+    "program_id": "HKEPUPD", "author": AUTHOR,
+    "remarks": ["HKEPUPD - HOLD A KEEP, REPLACE IT, HOLD IT AGAIN, DELETE IT."],
+    "ws": [
+        I(1, "WS-GHU", "X(4)", value="'GHU '"),
+        I(1, "WS-REPL", "X(4)", value="'REPL'"),
+        I(1, "WS-DLET", "X(4)", value="'DLET'"),
+        I(1, "WS-IO-AREA", "X(80)"),
+        I(1, "SSA-KEEP", kids=[
+            I(5, "SSA-SEGNAME", "X(8)", value="'KEEP    '"),
+            I(5, "SSA-LPAREN", "X", value="'('"),
+            I(5, "SSA-FLDNAME", "X(8)", value="'KEEPKEY '"),
+            I(5, "SSA-OPER", "XX", value="' ='"),
+            I(5, "SSA-FLDVAL", "X(8)", value="'K0001234'"),
+            I(5, "SSA-RPAREN", "X", value="')'"),
+        ]),
+    ],
+    "linkage": [
+        I(1, "IO-PCB", kids=[I(5, "IO-LTERM", "X(8)"), I(5, "IO-RSV", "X(2)"), I(5, "IO-STATUS", "X(2)")]),
+        I(1, "DB-PCB", kids=[I(5, "DB-DBD", "X(8)"), I(5, "DB-LEVEL", "X(2)"), I(5, "DB-STATUS", "X(2)")]),
+    ],
+    "using": ["IO-PCB", "DB-PCB"],
+    "units": [
+        para("0000-MAIN",
+             perform("1000-REPLACE"),
+             perform("2000-DELETE"),
+             goback()),
+        para("1000-REPLACE",
+             call("CBLTDLI", using=["WS-GHU", "DB-PCB", "WS-IO-AREA", "SSA-KEEP"]),
+             if_("DB-STATUS = SPACES",
+                 [raw("MOVE 'KEEP REVISED' TO WS-IO-AREA"),
+                  call("CBLTDLI", using=["WS-REPL", "DB-PCB", "WS-IO-AREA"], horror=H148)])),
+        para("2000-DELETE",
+             call("CBLTDLI", using=["WS-GHU", "DB-PCB", "WS-IO-AREA", "SSA-KEEP"]),
+             if_("DB-STATUS = SPACES",
+                 [call("CBLTDLI", using=["WS-DLET", "DB-PCB", "WS-IO-AREA"], horror=H149)])),
+    ],
+}
+
+
 APP = {
     "id": "HKEP",
     "era": 2,
@@ -153,7 +198,7 @@ APP = {
     "style": "batch COBOL over DL/I (CBLTDLI) with a DBDGEN member",
     "copybooks": [],
     "dclgen": [],
-    "programs": [HKEPWALK, HKEPFIND],
+    "programs": [HKEPWALK, HKEPFIND, HKEPUPD],
     "jcl": [],
     "procs": [],
     "macro_tables": [HKEPDBD, HKEPDB2, HKEPPSB],

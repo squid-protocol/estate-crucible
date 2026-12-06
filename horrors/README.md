@@ -153,6 +153,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0145 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ callback routine: a program named only by the callback descriptor, entered by the queue manager with five parameters, that no CALL names and no step runs | `apps/MQSA/cobol/MQSACB2.cbl` |
 | H-0146 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ message handles on MQPUT: the version-3 put options carry the original and new 8-byte message handles | `apps/MQSA/cobol/MQSAPMH.cbl` |
 | H-0147 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ callback named by function pointer: SET ... TO ENTRY puts the routine's address in the callback descriptor, and the link-edit puts the routine in the registrar's load module | `apps/MQSA/cobol/MQSACB3.cbl`, `apps/MQSA/cobol/MQSACBF.cbl`, `apps/MQSA/jcl/MQSALNK.jcl` |
+| H-0148 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | REPL: a Get Hold call (GHU) retrieves the segment, then REPL replaces it from the I/O area | `apps/HKEP/cobol/HKEPUPD.cbl` |
+| H-0149 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | DLET: a Get Hold call (GHU) places the segment in the I/O area, then DLET deletes it and its dependents | `apps/HKEP/cobol/HKEPUPD.cbl` |
 
 ## Field-testing defects not planted
 

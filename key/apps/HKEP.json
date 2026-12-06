@@ -605,6 +605,632 @@
     "H-0120"
    ]
   },
+  "apps/HKEP/cobol/HKEPUPD.cbl": {
+   "app": "HKEP",
+   "library": "cobol",
+   "language": "cobol",
+   "numbered": false,
+   "lines": 44,
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); DL/I is a static CALL interface to CBLTDLI",
+   "programs": [
+    {
+     "program_id": "HKEPUPD",
+     "line": 2
+    }
+   ],
+   "units": [
+    {
+     "name": "0000-MAIN",
+     "kind": "paragraph",
+     "section": null,
+     "start_line": 30,
+     "end_line": 33
+    },
+    {
+     "name": "1000-REPLACE",
+     "kind": "paragraph",
+     "section": null,
+     "start_line": 34,
+     "end_line": 39
+    },
+    {
+     "name": "2000-DELETE",
+     "kind": "paragraph",
+     "section": null,
+     "start_line": 40,
+     "end_line": 44
+    }
+   ],
+   "edges": [
+    {
+     "kind": "perform",
+     "from": "0000-MAIN",
+     "target": "1000-REPLACE",
+     "line": 31
+    },
+    {
+     "kind": "perform",
+     "from": "0000-MAIN",
+     "target": "2000-DELETE",
+     "line": 32
+    },
+    {
+     "kind": "call",
+     "from": "1000-REPLACE",
+     "target": "CBLTDLI",
+     "line": 35,
+     "form": "literal"
+    },
+    {
+     "kind": "call",
+     "from": "1000-REPLACE",
+     "target": "CBLTDLI",
+     "line": 38,
+     "form": "literal",
+     "horror": "H-0148"
+    },
+    {
+     "kind": "call",
+     "from": "2000-DELETE",
+     "target": "CBLTDLI",
+     "line": 41,
+     "form": "literal"
+    },
+    {
+     "kind": "call",
+     "from": "2000-DELETE",
+     "target": "CBLTDLI",
+     "line": 43,
+     "form": "literal",
+     "horror": "H-0149"
+    }
+   ],
+   "call_sites": [
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "CBLTDLI",
+     "target": "CBLTDLI",
+     "line": 35,
+     "resolves_to": null
+    },
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "CBLTDLI",
+     "target": "CBLTDLI",
+     "line": 38,
+     "resolves_to": null,
+     "horror": "H-0148"
+    },
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "CBLTDLI",
+     "target": "CBLTDLI",
+     "line": 41,
+     "resolves_to": null
+    },
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "CBLTDLI",
+     "target": "CBLTDLI",
+     "line": 43,
+     "resolves_to": null,
+     "horror": "H-0149"
+    }
+   ],
+   "data_items": [
+    {
+     "level": 1,
+     "name": "WS-GHU",
+     "pic": "X(4)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'GHU '",
+     "section": "WORKING-STORAGE",
+     "line": 9
+    },
+    {
+     "level": 1,
+     "name": "WS-REPL",
+     "pic": "X(4)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'REPL'",
+     "section": "WORKING-STORAGE",
+     "line": 10
+    },
+    {
+     "level": 1,
+     "name": "WS-DLET",
+     "pic": "X(4)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'DLET'",
+     "section": "WORKING-STORAGE",
+     "line": 11
+    },
+    {
+     "level": 1,
+     "name": "WS-IO-AREA",
+     "pic": "X(80)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "WORKING-STORAGE",
+     "line": 12
+    },
+    {
+     "level": 1,
+     "name": "SSA-KEEP",
+     "pic": null,
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "WORKING-STORAGE",
+     "line": 13
+    },
+    {
+     "level": 5,
+     "name": "SSA-SEGNAME",
+     "pic": "X(8)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'KEEP    '",
+     "section": "WORKING-STORAGE",
+     "line": 14
+    },
+    {
+     "level": 5,
+     "name": "SSA-LPAREN",
+     "pic": "X",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'('",
+     "section": "WORKING-STORAGE",
+     "line": 15
+    },
+    {
+     "level": 5,
+     "name": "SSA-FLDNAME",
+     "pic": "X(8)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'KEEPKEY '",
+     "section": "WORKING-STORAGE",
+     "line": 16
+    },
+    {
+     "level": 5,
+     "name": "SSA-OPER",
+     "pic": "XX",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "' ='",
+     "section": "WORKING-STORAGE",
+     "line": 17
+    },
+    {
+     "level": 5,
+     "name": "SSA-FLDVAL",
+     "pic": "X(8)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'K0001234'",
+     "section": "WORKING-STORAGE",
+     "line": 18
+    },
+    {
+     "level": 5,
+     "name": "SSA-RPAREN",
+     "pic": "X",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "')'",
+     "section": "WORKING-STORAGE",
+     "line": 19
+    },
+    {
+     "level": 1,
+     "name": "IO-PCB",
+     "pic": null,
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 21
+    },
+    {
+     "level": 5,
+     "name": "IO-LTERM",
+     "pic": "X(8)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 22
+    },
+    {
+     "level": 5,
+     "name": "IO-RSV",
+     "pic": "X(2)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 23
+    },
+    {
+     "level": 5,
+     "name": "IO-STATUS",
+     "pic": "X(2)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 24
+    },
+    {
+     "level": 1,
+     "name": "DB-PCB",
+     "pic": null,
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 25
+    },
+    {
+     "level": 5,
+     "name": "DB-DBD",
+     "pic": "X(8)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 26
+    },
+    {
+     "level": 5,
+     "name": "DB-LEVEL",
+     "pic": "X(2)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 27
+    },
+    {
+     "level": 5,
+     "name": "DB-STATUS",
+     "pic": "X(2)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "LINKAGE",
+     "line": 28,
+     "depends_on": [
+      "H-0009"
+     ]
+    }
+   ],
+   "layouts": [
+    {
+     "record": "WS-GHU",
+     "line": 9,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-GHU",
+       "level": 1,
+       "pic": "X(4)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-REPL",
+     "line": 10,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-REPL",
+       "level": 1,
+       "pic": "X(4)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-DLET",
+     "line": 11,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-DLET",
+       "level": 1,
+       "pic": "X(4)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-IO-AREA",
+     "line": 12,
+     "bytes": 80,
+     "fields": [
+      {
+       "name": "WS-IO-AREA",
+       "level": 1,
+       "pic": "X(80)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 80,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "SSA-KEEP",
+     "line": 13,
+     "bytes": 28,
+     "fields": [
+      {
+       "name": "SSA-SEGNAME",
+       "level": 5,
+       "pic": "X(8)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 8,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "SSA-LPAREN",
+       "level": 5,
+       "pic": "X",
+       "usage": null,
+       "offset": 8,
+       "bytes": 1,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "SSA-FLDNAME",
+       "level": 5,
+       "pic": "X(8)",
+       "usage": null,
+       "offset": 9,
+       "bytes": 8,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "SSA-OPER",
+       "level": 5,
+       "pic": "XX",
+       "usage": null,
+       "offset": 17,
+       "bytes": 2,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "SSA-FLDVAL",
+       "level": 5,
+       "pic": "X(8)",
+       "usage": null,
+       "offset": 19,
+       "bytes": 8,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "SSA-RPAREN",
+       "level": 5,
+       "pic": "X",
+       "usage": null,
+       "offset": 27,
+       "bytes": 1,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "IO-PCB",
+     "line": 21,
+     "bytes": 12,
+     "fields": [
+      {
+       "name": "IO-LTERM",
+       "level": 5,
+       "pic": "X(8)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 8,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "IO-RSV",
+       "level": 5,
+       "pic": "X(2)",
+       "usage": null,
+       "offset": 8,
+       "bytes": 2,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "IO-STATUS",
+       "level": 5,
+       "pic": "X(2)",
+       "usage": null,
+       "offset": 10,
+       "bytes": 2,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ]
+    },
+    {
+     "record": "DB-PCB",
+     "line": 25,
+     "bytes": 12,
+     "fields": [
+      {
+       "name": "DB-DBD",
+       "level": 5,
+       "pic": "X(8)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 8,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "DB-LEVEL",
+       "level": 5,
+       "pic": "X(2)",
+       "usage": null,
+       "offset": 8,
+       "bytes": 2,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      },
+      {
+       "name": "DB-STATUS",
+       "level": 5,
+       "pic": "X(2)",
+       "usage": null,
+       "offset": 10,
+       "bytes": 2,
+       "file": "apps/HKEP/cobol/HKEPUPD.cbl"
+      }
+     ],
+     "depends_on": [
+      "H-0009"
+     ]
+    }
+   ],
+   "entry_points": [
+    {
+     "kind": "PROCEDURE",
+     "program": "HKEPUPD",
+     "params": [
+      "IO-PCB",
+      "DB-PCB"
+     ],
+     "line": 29
+    }
+   ],
+   "data_moves": [
+    {
+     "verb": "MOVE",
+     "source": "'KEEP REVISED'",
+     "source_kind": "literal",
+     "target": "WS-IO-AREA",
+     "corresponding": false,
+     "source_refmod": false,
+     "target_refmod": false,
+     "source_refmod_text": null,
+     "target_refmod_text": null,
+     "line": 37
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "call",
+     "name": "CBLTDLI",
+     "line": 35,
+     "why": "no member of the estate holds the program"
+    },
+    {
+     "kind": "call",
+     "name": "CBLTDLI",
+     "line": 38,
+     "why": "no member of the estate holds the program",
+     "horror": "H-0148"
+    },
+    {
+     "kind": "call",
+     "name": "CBLTDLI",
+     "line": 41,
+     "why": "no member of the estate holds the program"
+    },
+    {
+     "kind": "call",
+     "name": "CBLTDLI",
+     "line": 43,
+     "why": "no member of the estate holds the program",
+     "horror": "H-0149"
+    }
+   ],
+   "dli_calls": [
+    {
+     "function": "GHU",
+     "pcb": "DB-PCB",
+     "io_area": "WS-IO-AREA",
+     "ssas": [
+      "SSA-KEEP"
+     ],
+     "line": 35
+    },
+    {
+     "function": "REPL",
+     "pcb": "DB-PCB",
+     "io_area": "WS-IO-AREA",
+     "ssas": [],
+     "line": 38,
+     "horror": "H-0148"
+    },
+    {
+     "function": "GHU",
+     "pcb": "DB-PCB",
+     "io_area": "WS-IO-AREA",
+     "ssas": [
+      "SSA-KEEP"
+     ],
+     "line": 41
+    },
+    {
+     "function": "DLET",
+     "pcb": "DB-PCB",
+     "io_area": "WS-IO-AREA",
+     "ssas": [],
+     "line": 43,
+     "horror": "H-0149"
+    }
+   ],
+   "horrors": [
+    "H-0148",
+    "H-0149"
+   ]
+  },
   "apps/HKEP/cobol/HKEPWALK.cbl": {
    "app": "HKEP",
    "library": "cobol",
