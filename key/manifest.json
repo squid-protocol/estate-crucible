@@ -220,13 +220,13 @@
   "ims_gen"
  ],
  "fact_totals": {
-  "programs": 94,
-  "units": 256,
-  "edges": 308,
-  "call_sites": 266,
+  "programs": 95,
+  "units": 259,
+  "edges": 314,
+  "call_sites": 270,
   "copies": 141,
-  "data_items": 1186,
-  "layouts": 593,
+  "data_items": 1205,
+  "layouts": 600,
   "sql_statements": 6,
   "sql_tables": 3,
   "jcl_steps": 111,
@@ -237,15 +237,15 @@
   "cics_resources": 13,
   "jcl_datasets": 202,
   "file_control": 33,
-  "entry_points": 94,
+  "entry_points": 95,
   "file_edges": 65,
-  "data_moves": 385,
+  "data_moves": 386,
   "copy_collisions": 9,
-  "gaps": 153,
+  "gaps": 157,
   "dead": 11,
   "jcl_utility_cards": 92,
   "jcl_outputs": 3,
-  "dli_calls": 5,
+  "dli_calls": 9,
   "ims_gen": 14,
   "phantoms": 62
  },
@@ -670,7 +670,9 @@
   "H-0144",
   "H-0145",
   "H-0146",
-  "H-0147"
+  "H-0147",
+  "H-0148",
+  "H-0149"
  ],
  "members": {
   "apps/ACCT/cobol/ACCTAUD.cbl": {
@@ -2099,6 +2101,25 @@
    "era_evidence": "END-IF (COBOL-85); DL/I is a static CALL interface to CBLTDLI",
    "horrors": [
     "H-0120"
+   ]
+  },
+  "apps/HKEP/cobol/HKEPUPD.cbl": {
+   "app": "HKEP",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "1406940c7debfc1b7341a9f5a0aa5ab08ed96818694af0e3f52138d6fa635944",
+   "bytes": 1900,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/HKEP.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); DL/I is a static CALL interface to CBLTDLI",
+   "horrors": [
+    "H-0148",
+    "H-0149"
    ]
   },
   "apps/HKEP/cobol/HKEPWALK.cbl": {

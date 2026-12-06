@@ -4183,6 +4183,70 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0148",
+   "title": "REPL: a Get Hold call (GHU) retrieves the segment, then REPL replaces it from the I/O area",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPUPD 1000-REPLACE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-REPL DB-PCB WS-IO-AREA"
+   ],
+   "asserts": "HKEPUPD's REPL CALL is one call_sites fact and one dli_calls fact: function REPL, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the REPL carries no SSA). The key asserts the REPL call only; it does not assert the status code, PROCOPT sensitivity, or that a REPL is valid after the GHU.",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "A REPL call must be preceded by one of the three Get Hold calls: GHN, GHNP, or GHU."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Then issue a REPL call to replace the segment in the database with the"
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, ssa",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Specifies any segment search arguments (SSAs) to be used in the call. This parameter is an input parameter and is optional for the REPL call."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
+  },
+  {
+   "id": "H-0149",
+   "title": "DLET: a Get Hold call (GHU) places the segment in the I/O area, then DLET deletes it and its dependents",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPUPD 2000-DELETE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-DLET DB-PCB WS-IO-AREA"
+   ],
+   "asserts": "HKEPUPD's DLET CALL is one call_sites fact and one dli_calls fact: function DLET, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the SSA is optional for DLET). The key asserts the DLET call only; it does not assert the status code or which dependents are removed.",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "The DLET call must be preceded by one of the three Get Hold calls."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, i/o area",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "You can then issue the DLET call to delete the segment and its dependents in the database."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, ssa",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "You can use only one SSA in the parameter. This parameter is optional for the DLET call."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
   }
  ],
  "not_planted": [
