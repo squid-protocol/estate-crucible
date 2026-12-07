@@ -106,5 +106,22 @@ field names CICS on z/OS as unsupported; the plant is batch. GnuCOBOL has no `FU
 a compile-check variant (`PROGRAM-POINTER`). `generator/data.py` now sizes a `FUNCTION-POINTER` item (4 bytes, LP(32)). The key
 asserts no call and no reference edge from `MQSACBF` to `MQSACB3`.
 
-Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
-(gitgalaxy side, after the next tag).
+Slice 12 plants nothing (MQBEGIN z/OS check, as slice 8 did for MQSTAT) and records the stand-in copybooks as an assumption.
+IBM MQ 9.4 *Developing applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use
+"MQCMIT and MQBACK or SRRCMIT and SRRBACK as appropriate". MQBEGIN, which starts a queue-manager-coordinated global unit of work,
+is described under "Global units of work on AIX, Linux, and Windows"; the MQBEGIN page has no z/OS statement. Absence of a "not
+supported" line is not confirmation, so MQBEGIN stays out until a z/OS release page confirms it. Page shape for when it does:
+`CALL 'MQBEGIN' USING HCONN, BEGINOPTIONS, COMPCODE, REASON` (MQBO begin options). The z/OS unit-of-work calls are already planted
+(MQCMIT / MQBACK, H-0088; SRRCMIT / SRRBACK, H-0111; MQ-only MQBACK, H-0113).
+
+## Stand-in copybooks: an assumption (owner ruling 2026-12-07, gitgalaxy#7065)
+
+Every `MQS*` / `MQB*` copybook in `MQSA` and `MQBR` is an estate-written stand-in laid out from the public IBM MQ 9.3 / 9.4
+*Developing applications reference* field tables (the estate's own names, IBM's field lengths, versions and the 8-byte message
+handle). IBM's copybooks (`CMQV`, `CMQMDV`, ...) are never copied or shipped. The owner's exception to the "MQ copybooks stay
+refused" wording is scoped to this level estate: the stand-ins are not translator support and appear in no burned estate. The key
+asserts call shapes, COPYs, handle widths and copybook field lengths only; values it does not assert are the estate's own. The
+register entry is gitgalaxy `docs/language_status/register/W9.md`. Case and proof work on a non-burned MQ program stays out of
+scope (mainframe-evidence-policy section 2).
+
+Remaining slices: MQSTAT and MQBEGIN (both blocked on a z/OS confirmation, see above).
