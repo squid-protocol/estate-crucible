@@ -1,0 +1,350 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0143",
+ "title": "MQ subscription request: MQSUBRQ asks for the retained publication of a subscription made with publications on request, with a subscription request options structure from COPY",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSASRQ: MOVE 2082 TO MQS-SD-OPTIONS; CALL 'MQSUB' ...; CALL 'MQSUBRQ' USING WS-HCONN WS-HSUB WS-SRQ-ACTION WS-SRO WS-COMPCODE WS-REASON; WS-SRO from COPY MQSSRO",
+  "MQSA jcl/MQSARUN.jcl SRQ160: EXEC PGM=MQSASRQ"
+ ],
+ "asserts": "MQSASRQ holds one call_sites fact for MQSUBRQ (form literal, called from 1000-REQUEST, resolves_to null) with a gaps entry (no estate member holds the MQ stub). WS-SRO carries copy_members MQSSRO, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSSRO holds the four MQSRO fields at IBM's lengths (4, 4, 4, 4 = 16 bytes). The key asserts the call shape and the COPY only; the option value 2082 (create, managed, publications on request) is the estate's own and is not asserted, and no retained-publication behaviour is modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSUBRQ - Subscription request",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsubrq-subscription-request",
+   "quote": "Use the MQSUBRQ call to make a request for the retained publication, when the subscriber has been registered with MQSO_PUBLICATIONS_ON_REQUEST."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSUBRQ - Subscription request, COBOL invocation",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsubrq-subscription-request",
+   "quote": "CALL 'MQSUBRQ' USING HCONN, HSUB, ACTION, SUBRQOPTS, COMPCODE, REASON."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSRO - Subscription request options, Availability",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsro-subscription-request-options",
+   "quote": "The MQSRO structure is available on the following platforms: AIX, IBM i, Linux, Windows, z/OS"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSRO - Subscription request options, COBOL declaration",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsro-subscription-request-options",
+   "quote": "15 MQSRO-NUMPUBS PIC S9(9) BINARY."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSASRQ.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 31,
+      "end_line": 56,
+      "horror": "H-0143"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 32,
+      "form": "literal",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQSUB",
+      "line": 40,
+      "form": "literal",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-REQUEST",
+      "line": 48,
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 49,
+      "form": "literal",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 52,
+      "form": "literal",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 55,
+      "form": "literal",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "from": "1000-REQUEST",
+      "target": "MQSUBRQ",
+      "line": 58,
+      "form": "literal",
+      "horror": "H-0143"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 32,
+      "resolves_to": null,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQSUB",
+      "target": "MQSUB",
+      "line": 40,
+      "resolves_to": null,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 49,
+      "resolves_to": null,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 52,
+      "resolves_to": null,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 55,
+      "resolves_to": null,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQSUBRQ",
+      "target": "MQSUBRQ",
+      "line": 58,
+      "resolves_to": null,
+      "horror": "H-0143"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSSRO",
+      "kind": "copy",
+      "line": 29,
+      "resolves_to": "apps/MQSA/copybook/MQSSRO.cpy",
+      "horror": "H-0143"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-SRO",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 28,
+      "copy_members": [
+       "MQSSRO"
+      ],
+      "horror": "H-0143",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-SRO",
+      "line": 28,
+      "bytes": 16,
+      "fields": [
+       {
+        "name": "MQS-SRO-STRUCID",
+        "level": 5,
+        "pic": "X(4)",
+        "usage": null,
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSSRO.cpy"
+       },
+       {
+        "name": "MQS-SRO-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSSRO.cpy"
+       },
+       {
+        "name": "MQS-SRO-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSSRO.cpy"
+       },
+       {
+        "name": "MQS-SRO-NUMPUBS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSSRO.cpy"
+       }
+      ],
+      "horror": "H-0143",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 35,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS/STATUS'",
+      "source_kind": "literal",
+      "target": "MQS-SD-TOPICSTR",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 38,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2082",
+      "source_kind": "literal",
+      "target": "MQS-SD-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 39,
+      "horror": "H-0143"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 45,
+      "horror": "H-0143"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 32,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "name": "MQSUB",
+      "line": 40,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 49,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 52,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 55,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     },
+     {
+      "kind": "call",
+      "name": "MQSUBRQ",
+      "line": 58,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0143"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

@@ -1,0 +1,361 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0141",
+ "title": "MQ dead-letter header: a message put on the dead-letter queue carries an MQDLH structure (from COPY) in front of the application data, in one 01 buffer",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSADLQ: 01 WS-DLMSG holding 05 WS-DLH from COPY MQSDLH (stand-in MQDLH: 172 bytes) and 05 WS-DL-BODY X(80); MQMD format set to MQDEAD; CALL 'MQPUT' USING ... WS-DLMSG ... on SYSTEM.DEAD.LETTER.QUEUE",
+  "MQSA jcl/MQSARUN.jcl DLQ140: EXEC PGM=MQSADLQ"
+ ],
+ "asserts": "MQSADLQ's MQPUT CALL is one call_sites fact (form literal, resolves_to null, called from 1000-PUT-DLQ) with a gaps entry. The 01 WS-DLMSG is a group whose child WS-DLH carries copy_members MQSDLH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSDLH holds the twelve MQDLH fields at the lengths IBM states (4, 10-digit integer, 10-digit integer, 48, 48, 10-digit integer, 10-digit integer, 8, 10-digit integer, 28, 8, 8 = 172 bytes), as data_items of the copybook. The key asserts the call shape and the layout only; it does not assert what the queue manager does with a dead-letter message.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQDLH - Dead letter header",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+   "quote": "The MQDLH structure describes the information that prefixes the application message data of messages on the dead letter (undelivered-message) queue."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQDLH - Dead letter header, Usage",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+   "quote": "Applications that put messages directly on the dead letter queue must prefix the message data with an MQDLH structure, and initialize the fields with appropriate values."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQDLH - Dead letter header, Putting messages on the dead letter queue",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+   "quote": "Set the Format field to MQFMT_DEAD_LETTER_HEADER to indicate that the data begins with a MQDLH structure."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQDLH - Dead letter header, assembler declaration",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+   "quote": "MQDLH_DESTQNAME DS CL48 Name of original destination queue"
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSADLQ.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-PUT-DLQ",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 55,
+      "end_line": 69,
+      "horror": "H-0141"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-PUT-DLQ",
+      "target": "MQPUT",
+      "line": 62,
+      "form": "literal",
+      "horror": "H-0141"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 62,
+      "resolves_to": null,
+      "horror": "H-0141"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSDLH",
+      "kind": "copy",
+      "line": 28,
+      "resolves_to": "apps/MQSA/copybook/MQSDLH.cpy",
+      "horror": "H-0141"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-DLMSG",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 26,
+      "horror": "H-0141"
+     },
+     {
+      "level": 3,
+      "name": "WS-DLH",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 27,
+      "copy_members": [
+       "MQSDLH"
+      ],
+      "horror": "H-0141"
+     },
+     {
+      "level": 3,
+      "name": "WS-DL-BODY",
+      "pic": "X(80)",
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 29,
+      "horror": "H-0141"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-DLMSG",
+      "line": 26,
+      "bytes": 252,
+      "fields": [
+       {
+        "name": "MQS-DLH-STRUCID",
+        "level": 5,
+        "pic": "X(4)",
+        "usage": null,
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-REASON",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-DESTQ",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 12,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-DESTQMGR",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 60,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-ENCODING",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 108,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-CCSID",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 112,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-FORMAT",
+        "level": 5,
+        "pic": "X(8)",
+        "usage": null,
+        "offset": 116,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-APPLTYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 124,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-APPLNAME",
+        "level": 5,
+        "pic": "X(28)",
+        "usage": null,
+        "offset": 128,
+        "bytes": 28,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-PUTDATE",
+        "level": 5,
+        "pic": "X(8)",
+        "usage": null,
+        "offset": 156,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "MQS-DLH-PUTTIME",
+        "level": 5,
+        "pic": "X(8)",
+        "usage": null,
+        "offset": 164,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSDLH.cpy"
+       },
+       {
+        "name": "WS-DL-BODY",
+        "level": 3,
+        "pic": "X(80)",
+        "usage": null,
+        "offset": 172,
+        "bytes": 80,
+        "file": "apps/MQSA/cobol/MQSADLQ.cbl"
+       }
+      ],
+      "horror": "H-0141"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS.IN'",
+      "source_kind": "literal",
+      "target": "MQS-DLH-DESTQ",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 56,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "WS-QMGR",
+      "source_kind": "item",
+      "target": "MQS-DLH-DESTQMGR",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 57,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2053",
+      "source_kind": "literal",
+      "target": "MQS-DLH-REASON",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 58,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00007 REJECTED'",
+      "source_kind": "literal",
+      "target": "WS-DL-BODY",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 59,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'MQDEAD '",
+      "source_kind": "literal",
+      "target": "MQS-FORMAT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 60,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "MQS-PMO-CONTEXT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 61,
+      "horror": "H-0141"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 67,
+      "horror": "H-0141"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 62,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0141"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

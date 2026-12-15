@@ -1,0 +1,84 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0149",
+ "title": "DLET: a Get Hold call (GHU) places the segment in the I/O area, then DLET deletes it and its dependents",
+ "category": "ims",
+ "issue": 4893,
+ "shapes": [
+  "HKEP HKEPUPD 2000-DELETE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-DLET DB-PCB WS-IO-AREA"
+ ],
+ "asserts": "HKEPUPD's DLET CALL is one call_sites fact and one dli_calls fact: function DLET, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the SSA is optional for DLET). The key asserts the DLET call only; it does not assert the status code or which dependents are removed.",
+ "citations": [
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "DLET call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "The DLET call must be preceded by one of the three Get Hold calls."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "DLET call, i/o area",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "You can then issue the DLET call to delete the segment and its dependents in the database."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "DLET call, ssa",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "You can use only one SSA in the parameter. This parameter is optional for the DLET call."
+  }
+ ],
+ "era": 2,
+ "release": "IMS 15.4",
+ "planted": [
+  {
+   "member": "apps/HKEP/cobol/HKEPUPD.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-DELETE",
+      "target": "CBLTDLI",
+      "line": 43,
+      "form": "literal",
+      "horror": "H-0149"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "CBLTDLI",
+      "target": "CBLTDLI",
+      "line": 43,
+      "resolves_to": null,
+      "horror": "H-0149"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "CBLTDLI",
+      "line": 43,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0149"
+     }
+    ],
+    "dli_calls": [
+     {
+      "function": "DLET",
+      "pcb": "DB-PCB",
+      "io_area": "WS-IO-AREA",
+      "ssas": [],
+      "line": 43,
+      "horror": "H-0149"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

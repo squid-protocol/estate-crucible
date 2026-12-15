@@ -16,6 +16,18 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSASET` | MQSET (opened with the set option) over one-word selector and integer blocks | H-0093 |
 | `MQSADYN` | the MQI verbs called through data items: `CALL WS-V-CONN USING ...` with `VALUE 'MQCONN'` | H-0100 |
 | `MQSATRG` | MQGET of the trigger message structure from an initiation queue, `COPY MQSTM` | H-0101 |
+| `MQSARRS` + `MQSALNK` step `LKRRS10` | SRRCMIT / SRRBACK; IEWL link-edit with CSQBRSTB and ATRSCSS | H-0111 |
+| `MQSATMC` | LINKAGE `COPY MQSTMC2` (MQTMC2 character trigger message), `PROCEDURE DIVISION USING` | H-0112 |
+| `MQSABKO` + `MQSALNK` step `LKBKO20` | MQ-only MQBACK; link-edit with CSQBSTUB | H-0113 |
+| `MQSASUB` + `MQSARUN` step `SUB120` | MQSUB with a managed queue (`COPY MQSSD`), MQGET on the returned handle, MQCLOSE of the queue and subscription handles | H-0139 |
+| `MQSAPRP` + `MQSARUN` step `PRP130` | MQCRTMH / MQSETMP / MQINQMP / MQDLTMH over an 8-byte `S9(18)` message handle, property descriptor `COPY MQSPD` | H-0140 |
+| `MQSADLQ` + `MQSARUN` step `DLQ140` | MQPUT to the dead-letter queue of a buffer that starts with the MQDLH structure (`COPY MQSDLH`, 172 bytes) | H-0141 |
+| `MQSACBK` + `MQSARUN` step `CBK150` | MQCB register / deregister and MQCTL start / stop over `COPY MQSCBD` and `COPY MQSCTLO` (z/OS batch; IBM: not supported in the IMS adapter) | H-0142 |
+| `MQSASRQ` + `MQSARUN` step `SRQ160` | MQSUB with publications on request, MQSUBRQ (action 1) over `COPY MQSSRO`, then MQGET of the retained publication | H-0143 |
+| `MQSAMHG` + `MQSARUN` step `MHG170` | MQCRTMH, then MQGET with the message handle in the version-4 get options (`COPY MQSGMOH`, 8-byte `S9(18)` handle), MQINQMP on it, MQDLTMH | H-0144 |
+| `MQSACB2` | the callback routine `MQSCBD` names: five LINKAGE parameters, MQCMIT inside it; no CALL and no step names it | H-0145 |
+| `MQSAPMH` + `MQSARUN` step `PMH180` | MQPUT with message handles in the version-3 put options (`COPY MQSPMOH`, 8-byte `S9(18)` handles) | H-0146 |
+| `MQSACBF` + `MQSACB3` + `MQSARUN` step `CBF190`, `MQSALNK` step `LKCBF30` | callback named by function pointer: `SET ... TO ENTRY`, `COPY MQSCBDF` (`FUNCTION-POINTER`), both objects link-edited into one load module | H-0147 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -43,5 +55,56 @@ targets a distributed queue manager.
 
 The first run needs the owner's estate-crucible release and pin bump.
 
-Remaining slices: RRS stubs (CSQBRSTB, CSQBSTUB link-edit); IMS and CICS-MQ bridge programs; an MQ-only
-back-out fixture; trigger monitor start-up (MQTMC2, the character form passed to the started program).
+Slice 4 adds `MQSARRS`, `MQSATMC`, `MQSABKO`, the stand-in copybook `MQSTMC2` (ten character fields, 732 bytes),
+`MQSARUN` steps `RRS090`, `TMC100`, `BKO110`, and the link-edit job `MQSALNK`. Citations are from IBM MQ 9.3
+(`release` set on each horror). H-0110 is taken by the Alternate Index Archipelago slice 3 (PR #25).
+
+Slice 5 adds `MQSASUB`, the stand-in copybook `MQSSD` and `MQSARUN` step `SUB120` (citations: IBM MQ 9.3 MQSUB page,
+`release` set). The key asserts the call shapes only; the MQSD option values are the estate's own and unasserted.
+
+Slice 6 adds `MQSAPRP`, `MQSADLQ`, the stand-in copybooks `MQSPD` and `MQSDLH` and `MQSARUN` steps `PRP130`, `DLQ140`
+(citations: IBM MQ 9.4, `release` set; the MQ 9.4 developing-applications reference is the local copy the layouts were
+read from). The key asserts call shapes, the 8-byte handle width and the copybook field lengths; it models no
+property storage and no dead-letter behaviour.
+
+Slice 7 adds `MQSACBK`, the stand-in copybooks `MQSCBD` and `MQSCTLO` and `MQSARUN` step `CBK150` (citations: IBM MQ 9.4 MQCB and
+MQCTL pages, `release` set). Those pages confirm z/OS use: CICS special values, the z/OS UNIX and POSIX(ON) requirements
+for asynchronous callbacks, and "not supported within the IMS adapter". The key asserts call shapes only. The callback
+routine itself (the CALLBACKFUNCTION target) is not planted.
+
+Slice 8 (MQSTAT) plants nothing. The IBM MQ 9.4 MQSTAT page (`topic=calls-mqstat-retrieve-status-information`) and the MQSTS page
+state no platform support for z/OS, either way: the only z/OS text is the CICS `MQHC_DEF_HCONN` note shared by every MQI call, and
+the MQI call index names man pages for AIX and Linux only. Absence of a "not supported" line is not confirmation, so MQSTAT stays out
+(as distribution lists do) until an IBM page for a z/OS release, such as the z/OS COBOL copy-file reference (CMQSTSV) or a z/OS
+availability table, confirms it. Page shape for when it does: `CALL 'MQSTAT' USING HCONN, STATTYPE, STAT, COMPCODE, REASON`.
+
+Slice 9 adds `MQSASRQ` (MQSUBRQ, H-0143), `MQSAMHG` (message handle in the MQGET get options, H-0144), the stand-in copybooks
+`MQSSRO` (16 bytes) and `MQSGMOH` (version, options, wait interval, 8-byte handle) and `MQSARUN` steps `SRQ160`, `MHG170`.
+Per-call z/OS check against the IBM MQ 9.4 developing applications reference: MQSRO's availability list names z/OS and the
+MQSUBRQ page gives the COBOL invocation with the CMQSROV copy file, so MQSUBRQ is planted. The MQGMO page has no availability
+list, but it documents z/OS behaviour for the structure (the Signal1 field declared as a pointer on z/OS, in the same field table
+as MsgHandle, and the MQGMO option notes "On z/OS, ..."), and MQGET is a core z/OS call; MsgHandle is a version-4 field of that
+structure, so the handle on MQGET is planted. The key asserts call shapes, the COPYs and the 8-byte handle width only. Not
+planted: the OriginalMsgHandle / NewMsgHandle fields of MQPMO (the MQPMO page was not read for z/OS in this slice).
+
+Slice 10 adds `MQSACB2` (the callback routine, H-0145), `MQSAPMH` with `MQSARUN` step `PMH180` (message handles on MQPUT,
+H-0146) and the stand-in copybooks `MQSCBC` and `MQSPMOH`. z/OS: the MQCBC page's availability list names z/OS, and the MQPMO
+page says version 3 "is supported in all environments" (version 2, the distribution-list one, is not listed for z/OS). Two
+slice 7 corrections: `MQSCBD` held the routine name in an 8-byte item called `MQS-CBD-FUNCTION`, but IBM's CallbackFunction is a
+function pointer and the name field is CallbackName, `PIC X(128)`, so the item is now `MQS-CBD-NAME PIC X(128)`; and
+`MQSACBK` declared its get options with the put-options stand-in `MQSPMO`, now `MQSGMO`. The key asserts no call edge from
+`MQSACBK` to `MQSACB2`.
+
+MQSTAT, re-read in slice 10: the MQSTAT, MQSTS, structure data types and COBOL programming (copy files) pages of IBM MQ 9.4
+still give no z/OS statement, so it stays out.
+
+Slice 11 adds `MQSACBF`, `MQSACB3` (H-0147), the stand-in copybook `MQSCBDF`, `MQSARUN` step `CBF190` and `MQSALNK` step
+`LKCBF30`. z/OS: the MQCBD page's CallbackFunction field says "On z/OS, the function must expect to be called with OS linkage
+conventions". The Enterprise COBOL Programming Guide says that under NODYNAM and NODLL a `SET ... TO ENTRY` literal must name an
+entry point in the same program object, hence the link step that includes both objects. The IBM i (RPG) description of the same
+field names CICS on z/OS as unsupported; the plant is batch. GnuCOBOL has no `FUNCTION-POINTER`, so `MQSACBF` is `ibm-only` with
+a compile-check variant (`PROGRAM-POINTER`). `generator/data.py` now sizes a `FUNCTION-POINTER` item (4 bytes, LP(32)). The key
+asserts no call and no reference edge from `MQSACBF` to `MQSACB3`.
+
+Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
+(gitgalaxy side, after the next tag).

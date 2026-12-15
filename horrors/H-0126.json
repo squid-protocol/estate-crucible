@@ -13,23 +13,23 @@
    "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
    "section": "I-O status > File status key (Table 34)",
    "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-   "quote": "the ascending key requirement of successive record key values has been violated"
+   "quote": "Or the ascending requirements for successive record key values were violated."
   },
   {
    "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
    "section": "I-O status > File status key (Table 34)",
    "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-   "quote": "was not a successfully executed READ statement"
+   "quote": "For relative and indexed files in the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement."
   },
   {
    "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
    "section": "I-O status > File status key (Table 34)",
    "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-   "quote": "no valid next record had been established"
+   "quote": "A sequential READ statement was attempted on a file open in the input or I-O mode and no valid next record had been established because: The preceding READ statement was unsuccessful but did not cause an at-end condition. The preceding READ statement caused an at-end condition."
   }
  ],
  "era": 2,
- "notes": "Quotes are fragments of the Table 34 entries for 21, 43 and 46, to be re-read against the PDF when it is next at hand; the key asserts the three status values and the paragraph, not the wording of the full entries. The runtime outcome of the program is not asserted beyond these three statuses.",
+ "notes": "Quotes are the Table 34 entries for 21 (second sentence), 43 (indexed and relative files, sequential access) and 46 (second bullet: the preceding READ caused an at-end condition) from igy6lr40.pdf via pdftotext, joined across line breaks and with the bullet markers dropped. The key asserts the three status values and the paragraph. The runtime outcome of the program is not asserted beyond these three statuses. GnuCOBOL statuses were not compared.",
  "planted": [
   {
    "member": "apps/AIXA/cobol/AIXAFSQ.cbl",

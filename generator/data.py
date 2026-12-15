@@ -70,9 +70,9 @@ def pic_positions(pic: str) -> str:
     return _PIC_REPEAT.sub(lambda m: m.group(1) * int(m.group(2)), pic.upper())
 
 
-def elementary_bytes(pic: str, usage: Optional[str], sign: Optional[str] = None) -> int:
+def elementary_bytes(pic: Optional[str], usage: Optional[str], sign: Optional[str] = None) -> int:
     """Bytes of one elementary item. SIGN ... SEPARATE gives the sign a byte of its own."""
-    expanded = pic_positions(pic)
+    expanded = pic_positions(pic or "")
     if "N" in expanded or "G" in expanded:
         # national (USAGE NATIONAL) and DBCS (USAGE DISPLAY-1): 2 bytes per character position
         return 2 * sum(1 for ch in expanded if ch in "NG")
@@ -80,6 +80,8 @@ def elementary_bytes(pic: str, usage: Optional[str], sign: Optional[str] = None)
         return sum(1 for ch in expanded if ch not in "SVP") + 1
     u = norm_usage(usage) or "DISPLAY"
     digits = expanded.count("9")
+    if u in ("FUNCTION-POINTER",):
+        return 4  # LP(32); Enterprise COBOL LR, "FUNCTION-POINTER phrase"
     if u in ("COMP-1",):
         return 4
     if u in ("COMP-2",):
@@ -89,6 +91,11 @@ def elementary_bytes(pic: str, usage: Optional[str], sign: Optional[str] = None)
     if u in ("COMP-3", "PACKED-DECIMAL"):
         return digits // 2 + 1
     return sum(1 for ch in expanded if ch not in "SVP")
+
+
+def is_elementary(it: Item) -> bool:
+    """An item with no subordinates that takes storage: a PICTURE, or a USAGE that needs none."""
+    return bool(it.get("pic")) or norm_usage(it.get("usage")) == "FUNCTION-POINTER"
 
 
 def implied_usage(pic: Optional[str]) -> Optional[str]:
@@ -328,13 +335,13 @@ def layout(root: Item, owner_path: str, resolve: Resolver, line: int) -> dict[st
         if kids:
             own = sum(size_of(k, p) for k, p in kids if not k.get("redefines") and k["lvl"] != 88)
         else:
-            own = elementary_bytes(it["pic"], it.get("usage"), it.get("sign")) if it.get("pic") else 0
+            own = elementary_bytes(it["pic"], it.get("usage"), it.get("sign")) if is_elementary(it) else 0
         return own * (it.get("occurs") or 1)
 
     def walk(it: Item, path: str, offset: int, overlay: bool) -> None:
         kids = kids_of(it, path)
         if not kids:
-            if it.get("pic"):
+            if is_elementary(it):
                 fields.append({
                     "name": it["name"] or "FILLER", "level": it["lvl"], "pic": it["pic"],
                     "usage": norm_usage(it.get("usage")) or implied_usage(it["pic"]),

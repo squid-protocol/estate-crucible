@@ -1,0 +1,395 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0145",
+ "title": "MQ callback routine: a program named only by the callback descriptor, entered by the queue manager with five parameters, that no CALL names and no step runs",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSACB2: PROCEDURE DIVISION USING LK-HCONN LK-MD LK-GMO LK-BUFFER LK-CBC; CALL 'MQCMIT' USING LK-HCONN ...; LK-CBC from COPY MQSCBC",
+  "MQSA copybook MQSCBD: MQS-CBD-NAME PIC X(128) VALUE 'MQSACB2', passed to MQCB by MQSACBK; no CALL 'MQSACB2' and no EXEC PGM=MQSACB2 anywhere"
+ ],
+ "asserts": "MQSACB2 is a program of the app whose PROCEDURE entry point takes five parameters in the order of IBM's MQCB_FUNCTION (connection handle, message descriptor, get options, buffer, context). Its MQCMIT CALL is one call_sites fact (form literal, called from 1000-CONSUME, resolves_to null) with a gaps entry, and LK-MD, LK-GMO and LK-CBC carry copy_members of the estate's stand-ins. No call_sites fact and no JCL step names MQSACB2: its only reference is a VALUE literal in the callback descriptor copybook. The key does not assert a call edge from MQSACBK to MQSACB2, and does not model how the queue manager loads it.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB_FUNCTION - Callback function",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+   "quote": "The MQCB_FUNCTION function call is the callback function for event handling and asynchronous message consumption."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB_FUNCTION - Syntax",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+   "quote": "MQCB_FUNCTION (Hconn, MsgDesc, GetMsgOpts, Buffer, Context)"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCB_FUNCTION - Callback function",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+   "quote": "The specification of the actual function to be called is an input to the MQCB call and is passed in through the MQCBD structure."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCBD - Callback descriptor, Fields",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+   "quote": "CallbackName (whether the function is invoked as a dynamically-linked program)"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCBD - Callback descriptor, Language declarations (COBOL)",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+   "quote": "15 MQCBD-CALLBACKNAME PIC X(128)"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCBC - Callback context, Availability (the list includes z/OS)",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094330_.html",
+   "quote": "The MQCBC structure is available on the following platforms:"
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSACB2.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 22,
+      "end_line": 28,
+      "horror": "H-0145"
+     },
+     {
+      "name": "1000-CONSUME",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 29,
+      "end_line": 34,
+      "horror": "H-0145"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-CONSUME",
+      "line": 24,
+      "horror": "H-0145"
+     },
+     {
+      "kind": "call",
+      "from": "1000-CONSUME",
+      "target": "MQCMIT",
+      "line": 31,
+      "form": "literal",
+      "horror": "H-0145"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCMIT",
+      "target": "MQCMIT",
+      "line": 31,
+      "resolves_to": null,
+      "horror": "H-0145"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSMD",
+      "kind": "copy",
+      "line": 15,
+      "resolves_to": "apps/MQSA/copybook/MQSMD.cpy",
+      "horror": "H-0145"
+     },
+     {
+      "member": "MQSGMO",
+      "kind": "copy",
+      "line": 17,
+      "resolves_to": "apps/MQSA/copybook/MQSGMO.cpy",
+      "horror": "H-0145"
+     },
+     {
+      "member": "MQSCBC",
+      "kind": "copy",
+      "line": 20,
+      "resolves_to": "apps/MQSA/copybook/MQSCBC.cpy",
+      "horror": "H-0145"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "LK-HCONN",
+      "pic": "S9(9)",
+      "usage": "COMP",
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "LINKAGE",
+      "line": 13,
+      "horror": "H-0145"
+     },
+     {
+      "level": 1,
+      "name": "LK-MD",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "LINKAGE",
+      "line": 14,
+      "copy_members": [
+       "MQSMD"
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "level": 1,
+      "name": "LK-GMO",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "LINKAGE",
+      "line": 16,
+      "copy_members": [
+       "MQSGMO"
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "level": 1,
+      "name": "LK-BUFFER",
+      "pic": "X(80)",
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "LINKAGE",
+      "line": 18,
+      "horror": "H-0145"
+     },
+     {
+      "level": 1,
+      "name": "LK-CBC",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "LINKAGE",
+      "line": 19,
+      "copy_members": [
+       "MQSCBC"
+      ],
+      "horror": "H-0145",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "layouts": [
+     {
+      "record": "LK-HCONN",
+      "line": 13,
+      "bytes": 4,
+      "fields": [
+       {
+        "name": "LK-HCONN",
+        "level": 1,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/cobol/MQSACB2.cbl"
+       }
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "record": "LK-MD",
+      "line": 14,
+      "bytes": 112,
+      "fields": [
+       {
+        "name": "MQS-MSGTYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-FORMAT",
+        "level": 5,
+        "pic": "X(8)",
+        "usage": null,
+        "offset": 4,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-PERSIST",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-MSGID",
+        "level": 5,
+        "pic": "X(24)",
+        "usage": null,
+        "offset": 16,
+        "bytes": 24,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-CORRELID",
+        "level": 5,
+        "pic": "X(24)",
+        "usage": null,
+        "offset": 40,
+        "bytes": 24,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-REPLYQ",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 64,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       }
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "record": "LK-GMO",
+      "line": 16,
+      "bytes": 12,
+      "fields": [
+       {
+        "name": "MQS-GMO-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-WAITINT",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-MATCH",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       }
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "record": "LK-BUFFER",
+      "line": 18,
+      "bytes": 80,
+      "fields": [
+       {
+        "name": "LK-BUFFER",
+        "level": 1,
+        "pic": "X(80)",
+        "usage": null,
+        "offset": 0,
+        "bytes": 80,
+        "file": "apps/MQSA/cobol/MQSACB2.cbl"
+       }
+      ],
+      "horror": "H-0145"
+     },
+     {
+      "record": "LK-CBC",
+      "line": 19,
+      "bytes": 16,
+      "fields": [
+       {
+        "name": "MQS-CBC-CALLTYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBC.cpy"
+       },
+       {
+        "name": "MQS-CBC-COMPCODE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBC.cpy"
+       },
+       {
+        "name": "MQS-CBC-REASON",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBC.cpy"
+       },
+       {
+        "name": "MQS-CBC-DATALENGTH",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSCBC.cpy"
+       }
+      ],
+      "horror": "H-0145",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCMIT",
+      "line": 31,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0145"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

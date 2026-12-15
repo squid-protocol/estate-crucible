@@ -2927,6 +2927,99 @@
    "notes": "The ZFS definition (a z/OS UNIX zFS file system) is on the same page; only the restriction sentence is quoted verbatim. CONTROLINTERVALSIZE(4096) is legal (the page rounds a linear data set's size up to a 4096 multiple); the key asserts the cards, not the rounding. The DEFINE CLUSTER overview page carries only the syntax table, so the parameter page is cited."
   },
   {
+   "id": "H-0111",
+   "title": "RRS batch: a program that commits with SRRCMIT / SRRBACK, linked with the CSQBRSTB stub and the ATRSCSS callable services stub",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSARRS: CALL 'SRRCMIT' USING WS-RRS-RC after a good MQPUT, CALL 'SRRBACK' otherwise; no MQCMIT or MQBACK",
+    "MQSA jcl/MQSALNK.jcl LKRRS10: IEWL with SYSLIB MQM.SCSQLOAD and SYS1.CSSLIB, SYSLIN INCLUDE SYSLIB(CSQBRSTB), INCLUDE SYSLIB(ATRSCSS)"
+   ],
+   "asserts": "MQSARRS holds two call_sites facts to SRRCMIT and SRRBACK (form literal, resolves_to null, a gaps entry each) and none to MQCMIT or MQBACK. Step LKRRS10 of MQSALNK is a jcl_steps fact (program IEWL, parm LIST,MAP; IEWL is a gaps entry, no member holds it); its SYSLIB DD is MQM.SCSQLOAD with SYS1.CSSLIB concatenated (two jcl_datasets entries), and its SYSLIN instream data yields jcl_utility_cards facts (utility IEWL, verb INCLUDE) for SYSLIB(CSQBRSTB) and SYSLIB(ATRSCSS), then INCLUDE OBJLIB(MQSARRS) and NAME. The pairing is the fact: the program is linked with the RRS stub, so MQCMIT / MQBACK would fail with MQRC_ENVIRONMENT_ERROR.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "The RRS batch adapter",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/develop/q027130_.html",
+     "quote": "This adapter requires you to change any MQCMIT statement to SRRCMIT and any MQBACK statement to SRRBACK in your IBM MQ application. (If you code MQCMIT or MQBACK in an application linked with CSQBRSTB, you receive MQRC_ENVIRONMENT_ERROR.)"
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "IBM MQ for z/OS stub programs",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/develop/q025760_.html",
+     "quote": "If you use the CSQBRSTB stub program, link-edit with ATRSCSS from SYS1.CSSLIB."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.3"
+  },
+  {
+   "id": "H-0112",
+   "title": "Trigger monitor start-up: a program started by a trigger monitor receives the MQTMC2 character form of the trigger message through PROCEDURE DIVISION USING",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSATMC: LINKAGE 01 LK-TMC from COPY MQSTMC2 (stand-in MQTMC2: ten character fields, 732 bytes); PROCEDURE DIVISION USING LK-TMC",
+    "MQSA jcl/MQSARUN.jcl TMC100: EXEC PGM=MQSATMC"
+   ],
+   "asserts": "MQSATMC's procedure division USING list is [LK-TMC]; the 01 LK-TMC in the LINKAGE SECTION carries copy_members MQSTMC2, which resolves to the estate's stand-in copybook under apps/MQSA/copybook. MQSTMC2 holds the ten MQTMC2 fields as alphanumeric items at IBM's lengths (4, 4, 48, 48, 64, 4, 256, 128, 128, 48): every non-character field of MQTM is a character field here, and the queue manager name is last. Step TMC100 of MQSARUN executes MQSATMC.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "MQTMC2 - Trigger message 2 (character format)",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/refdev/q100940_.html",
+     "quote": "The MQTMC2 structure is very similar to the format of the MQTM structure. The difference is that the non-character fields in MQTM are changed in MQTMC2 to character fields of the same length, and the queue manager name is added at the end of the structure."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "MQTMC2 - Trigger message 2 (character format)",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/refdev/q100940_.html",
+     "quote": "The trigger monitor application can pass the MQTM structure directly to the started application, or pass an MQTMC2 structure instead, depending on what is permitted by the environment and convenient for the started application."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "ApplType (MQCHAR4) for MQTMC2",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/refdev/q100980_.html",
+     "quote": "This field always contains blanks, whatever the value in the ApplType field in the MQTM structure of the original trigger message."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.3"
+  },
+  {
+   "id": "H-0113",
+   "title": "MQ-only back-out fixture: a put under syncpoint undone with MQBACK in a program linked with the plain batch stub CSQBSTUB",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSABKO: MQPUT then CALL 'MQBACK' USING WS-HCONN WS-COMPCODE WS-REASON; no MQCMIT, no SRRBACK",
+    "MQSA jcl/MQSALNK.jcl LKBKO20: IEWL, SYSLIN INCLUDE SYSLIB(CSQBSTUB), INCLUDE OBJLIB(MQSABKO)"
+   ],
+   "asserts": "MQSABKO holds one MQBACK call_sites fact (form literal, resolves_to null, a gaps entry), called from 0000-MAIN, and no SRRCMIT / SRRBACK / MQCMIT call. Step LKBKO20 of MQSALNK is a jcl_steps fact (program IEWL) whose SYSLIN instream data yields jcl_utility_cards facts INCLUDE SYSLIB(CSQBSTUB), INCLUDE OBJLIB(MQSABKO) and NAME MQSABKO(R): it is linked with CSQBSTUB, not CSQBRSTB. The unit of work touches only MQ resources, which is the case IBM gives for MQBACK in a batch program. Contrast H-0111, where the back-out is SRRBACK because the program is linked with the RRS stub.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "MQBACK - Back out changes",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/refdev/q101690_.html",
+     "quote": "Batch programs (including IMS batch DL/I programs) can use the MQBACK call if the unit of work affects only MQ resources."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "MQBACK - Back out changes",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/refdev/q101690_.html",
+     "quote": "On z/OS, this call is used only by batch programs (including IMS batch DL/I programs)."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications",
+     "section": "IBM MQ for z/OS stub programs",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/SSFKSJ_9.3.0/develop/q025760_.html",
+     "quote": "Before you can run a program written with IBM MQ for z/OS, you must link-edit it to the stub program supplied with IBM MQ for z/OS for the environment in which you are running the application."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.3"
+  },
+  {
    "id": "H-0114",
    "title": "IMS bridge message: MQMD format MQFMT_IMS, an MQIIH structure, then LLZZ-framed transaction data in one MQPUT buffer",
    "category": "mq",
@@ -3395,23 +3488,861 @@
      "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
      "section": "I-O status > File status key (Table 34)",
      "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-     "quote": "the ascending key requirement of successive record key values has been violated"
+     "quote": "Or the ascending requirements for successive record key values were violated."
     },
     {
      "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
      "section": "I-O status > File status key (Table 34)",
      "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-     "quote": "was not a successfully executed READ statement"
+     "quote": "For relative and indexed files in the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement."
     },
     {
      "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
      "section": "I-O status > File status key (Table 34)",
      "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
-     "quote": "no valid next record had been established"
+     "quote": "A sequential READ statement was attempted on a file open in the input or I-O mode and no valid next record had been established because: The preceding READ statement was unsuccessful but did not cause an at-end condition. The preceding READ statement caused an at-end condition."
     }
    ],
    "era": 2,
-   "notes": "Quotes are fragments of the Table 34 entries for 21, 43 and 46, to be re-read against the PDF when it is next at hand; the key asserts the three status values and the paragraph, not the wording of the full entries. The runtime outcome of the program is not asserted beyond these three statuses."
+   "notes": "Quotes are the Table 34 entries for 21 (second sentence), 43 (indexed and relative files, sequential access) and 46 (second bullet: the preceding READ caused an at-end condition) from igy6lr40.pdf via pdftotext, joined across line breaks and with the bullet markers dropped. The key asserts the three status values and the paragraph. The runtime outcome of the program is not asserted beyond these three statuses. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0129",
+   "title": "Open-time file statuses 05, 35 and 39 over KSDS files: an OPTIONAL file with no data set, a nonoptional one, and a record key that disagrees with the cluster",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAFOP: SELECT OPTIONAL CTL-FILE and SELECT CHK-FILE, both ORGANIZATION IS INDEXED over DDs with no data set behind them, and SELECT ORD-FILE over DD ORDKSD with RECORD KEY IS ORD-CUST (offset 8); 0000-MAIN OPEN INPUTs each and PERFORMs 1000-CTL-STATUS (tests '05'), 2000-CHK-STATUS (tests '35'), 3000-ORD-STATUS (tests '39')"
+   ],
+   "asserts": "The SELECT of CTL-FILE carries OPTIONAL (file_control optional = true; the other two carry no optional field). Each of 1000-, 2000-, 3000- is one units fact, PERFORMed once from 0000-MAIN as plain edges facts, and each tests the FILE STATUS item named in its own SELECT (WS-CTL-STATUS, WS-CHK-STATUS, WS-ORD-STATUS). At run time, OPEN INPUT of the optional file with no data set present ends in 05 (success, file unavailable); OPEN INPUT of the nonoptional file with no data set ends in 35 (permanent error); OPEN INPUT of ORD-FILE, whose key starts at offset 8 while the PROD.AIXA.ORDER cluster is defined KEYS(8 0), ends in 39 (fixed-attribute conflict). 05 has high-order digit 0 (successful), 35 and 39 digit 3 (permanent error). No READ is issued: the statuses are open-time only.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "An OPEN statement was successfully executed, but the referenced optional file was unavailable at the time the OPEN statement was executed."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "An OPEN statement with the INPUT, I-O, or EXTEND phrase was attempted on a nonoptional file that was unavailable."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The OPEN statement was unsuccessful because a conflict was detected between the fixed file attributes and the attributes specified for that file in the program. These attributes include the organization of the file (sequential, relative, or indexed), the prime record key, the alternate record keys, the code set, the maximum record size, the record type (fixed or variable), and the blocking factor."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 05, 35 and 39 from igy6lr40.pdf via pdftotext, joined across line breaks. Table 34 says 05 does not apply to VSAM sequential files, so the optional plant is a KSDS. 04 (record length conflict on READ) is not planted here: it needs a variable-length record, which this generator's FDs (RECORDING MODE F) do not render. The JCL does not allocate CTLKSD or CHKKSD and no step runs AIXAFOP; the statuses are what IBM says for that allocation. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0130",
+   "title": "File status 14 on a sequential READ of an RRDS with a too-small relative key item, 34 on a WRITE past the end of an ESDS, and 38 on an OPEN of a file closed WITH LOCK",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAFLK: SELECT SLOT-FILE ORGANIZATION IS RELATIVE ACCESS MODE IS SEQUENTIAL with RELATIVE KEY IS WS-SLOT-NO PIC 9(2), and SELECT LOG-FILE ORGANIZATION IS SEQUENTIAL over DD LOGESD (an ESDS); 0000-MAIN OPEN INPUTs SLOT-FILE, PERFORMs 1000-SCAN-SLOTS UNTIL WS-SLOT-STATUS NOT = '00' then 1100-SLOT-STATUS (tests '14'); OPEN EXTENDs LOG-FILE, PERFORMs 2000-FILL-LOG UNTIL WS-LOG-STATUS NOT = '00' then 2100-LOG-STATUS (tests '34'); CLOSE LOG-FILE WITH LOCK, OPEN INPUT LOG-FILE, PERFORM 3000-LOCK-STATUS (tests '38')"
+   ],
+   "asserts": "The two SELECTs are one file_control fact each: SLOT-FILE is org RELATIVE, access SEQUENTIAL, with relative_key WS-SLOT-NO (a PIC 9(2) item, so relative record numbers above 99 do not fit); LOG-FILE is org SEQUENTIAL. 1100-, 2100- and 3000- are each one units fact, PERFORMed once from 0000-MAIN as plain edges facts (1000- and 2000- are PERFORMed UNTIL), and each tests the FILE STATUS item named in its own SELECT (WS-SLOT-STATUS, WS-LOG-STATUS, WS-LOG-STATUS). At run time, the sequential READ of a relative file whose next relative record number has more significant digits than WS-SLOT-NO ends in 14 (high-order digit 1, at-end condition); a WRITE past the externally defined boundary of the ESDS ends in 34 (digit 3, permanent error); an OPEN of a file previously closed WITH LOCK ends in 38 (digit 3). No INVALID KEY phrase is coded, so status alone reports each condition.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A sequential READ statement was attempted for a relative file, and the number of significant digits in the relative record number was larger than the size of the relative key data item described for the file."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A permanent error exists because of a boundary violation; an attempt was made to write beyond the externally defined boundaries of a sequential file."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "An OPEN statement was attempted on a file previously closed with lock."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 14, 34 and 38 from igy6lr40.pdf via pdftotext, joined across line breaks. Table 34 words 34 for a sequential file; an ESDS is the VSAM sequential file, and how many records fill the extent depends on the cluster's space, so the key asserts the status the loop ends in, not a count. The slot RRDS must hold a record numbered above 99 for 14 to occur; no JCL step runs AIXAFLK and the statuses are what IBM says for such a data set. 37 (open mode the file cannot support) and 44 (record size on REWRITE or a RECORD IS VARYING bound) are not planted: 37 depends on how the data set is allocated and 44 needs a variable-length FD this generator does not render. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0131",
+   "title": "A sequential-access KSDS: REWRITE with no READ before it ends in file status 43, and REWRITE that gives a unique alternate key a duplicate value ends in 22",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAKS3: SELECT CUS-FILE ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL with ALTERNATE RECORD KEY IS CUS-TAX (no DUPLICATES) and CUS-NAME WITH DUPLICATES; 0000-MAIN OPEN I-O, PERFORMs 1000-BLIND (REWRITE straight after OPEN, tests '43') then 2000-CLASH (READ NEXT, MOVE a TAX ID another record holds to CUS-TAX, REWRITE, tests '22')",
+    "AIXA jcl/AIXARU2.jcl KS3040: //CUSKSD, //CUSKSD1 (TAX path) and //CUSKSD2 (NAME path) on the same clusters as KS2030"
+   ],
+   "asserts": "The SELECT is one file_control fact (select CUS-FILE, assign CUSKSD, organization INDEXED, access_mode SEQUENTIAL, record_key CUS-ID) with alternate_keys [{name CUS-TAX, duplicates false}, {name CUS-NAME, duplicates true}]. 1000-BLIND and 2000-CLASH are each one units fact, PERFORMed once from 0000-MAIN as plain edges facts, and each tests the FILE STATUS item named in the SELECT (WS-CUS-STATUS). At run time, REWRITE of an indexed file in sequential access mode when the last I-O statement was not a successfully executed READ ends in 43 (high-order digit 4, logic error); REWRITE of a record after a successful READ NEXT, with CUS-TAX changed to a value another record already holds, ends in 22 (digit 2, invalid key) because CUS-TAX has no DUPLICATES phrase. CUS-NAME WITH DUPLICATES would not raise 22 for the same change. Step KS3040 has four jcl_dds facts: STEPLIB, CUSKSD, CUSKSD1, CUSKSD2, the latter two naming the paths.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "For relative and indexed files in the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "Or an attempt was made to write or rewrite a record that would create a duplicate prime record key or a duplicate alternate record key without the DUPLICATES phrase in an indexed file."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 43 and 22 from igy6lr40.pdf via pdftotext, joined across line breaks. The 22 quote starts mid-sentence because Table 34 continues the entry for relative files. The 22 outcome assumes the data set holds a record with tax id 987654321 other than the one read (AIXAKS2 writes one); no step orders the two programs' data beyond that and the statuses are what IBM says for such a data set. Changing the prime key on REWRITE is a different case, not planted. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0132",
+   "title": "Logic-error file statuses on a sequential KSDS: WRITE (48) and REWRITE (49) on a file open INPUT, READ past the at-end condition (46), OPEN of an open file (41), READ (47) and CLOSE (42) of a closed file",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAMOD: SELECT CUS-FILE ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL; 0000-MAIN OPEN INPUT, then PERFORMs 1000-WRONG-MODE (WRITE tests '48', REWRITE tests '49'), 2000-DRAIN UNTIL the status is not '00', 2100-PAST-END (READ NEXT again, tests '46'), 3000-REOPEN (OPEN INPUT on the open file, tests '41'), CLOSE, then 4000-CLOSED (READ tests '47', CLOSE tests '42')",
+    "AIXA jcl/AIXARU2.jcl MD5050: //CUSKSD on the customer cluster"
+   ],
+   "asserts": "The SELECT is one file_control fact (select CUS-FILE, assign CUSKSD, organization INDEXED, access_mode SEQUENTIAL, record_key CUS-ID). 1000-WRONG-MODE, 2000-DRAIN, 2100-PAST-END, 3000-REOPEN and 4000-CLOSED are each one units fact, PERFORMed once from 0000-MAIN as plain edges facts (2000-DRAIN with an UNTIL), and each paragraph that tests a status tests the FILE STATUS item named in the SELECT (WS-CUS-STATUS). At run time, each statement ends in the logic-error status (high-order digit 4) IBM gives it: WRITE on a file open INPUT 48, REWRITE on a file open INPUT 49, a READ NEXT after the at-end condition 46, OPEN INPUT of a file already open 41, READ on a file that is not open 47, CLOSE of a file not open 42. Step MD5050 has two jcl_dds facts: STEPLIB and CUSKSD.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "An OPEN statement was attempted for a file in the open mode."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A CLOSE statement was attempted for a file not in the open mode."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A sequential READ statement was attempted on a file open in the input or I-O mode and no valid next record had been established because: The preceding READ statement was unsuccessful but did not cause an at-end condition. The preceding READ statement caused an at-end condition."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The execution of a READ statement was attempted on a file not open in the input or I-O mode."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The execution of a WRITE statement was attempted on a file not open in the I-O, output, or extend mode."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The execution of a DELETE or REWRITE statement was attempted on a file not open in the I-O mode."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 41, 42, 46, 47, 48 and 49 from igy6lr40.pdf via pdftotext, joined across line breaks (the 46 entry also joins its two bullets). 1000-WRONG-MODE sets CUS-ID before WRITE so the statement is otherwise well formed; 2000-DRAIN reads to the end of the file, so the READ in 2100-PAST-END follows an at-end condition. 43 (REWRITE with no READ) is H-0131; 44 and 37 stay out for the reasons in H-0130's notes. The statuses are what IBM says; GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0133",
+   "title": "An alternate index defined NOUPGRADE and a path over it defined NOUPDATE: the index is outside the base cluster's upgrade set",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA jcl/AIXADF4.jcl IDC010: DEFINE ALTERNATEINDEX (NAME(PROD.AIXA.AUDIT.AIX) RELATE(PROD.AIXA.AUDIT) KEYS(8 8) NONUNIQUEKEY NOUPGRADE ...)",
+    "AIXA jcl/AIXADF4.jcl IDC010: DEFINE PATH (NAME(PROD.AIXA.AUDIT.PATH) PATHENTRY(PROD.AIXA.AUDIT.AIX) NOUPDATE)"
+   ],
+   "asserts": "Step IDC010 of AIXADF4 has four jcl_utility_cards facts, utility IDCAMS: verbs DEFINE (the base cluster), DEFINE (the ALTERNATEINDEX with NOUPGRADE), DEFINE (the PATH with NOUPDATE) and BLDINDEX, in that order. Unlike the UPGRADE index of H-0079, this alternate index is not kept up to date when PROD.AIXA.AUDIT is modified, so after BLDINDEX it goes stale as soon as the base cluster changes until BLDINDEX is run again; NOUPDATE on the path means opening the path does not allocate the base cluster's upgrade set. The plant is JCL-only: no program in the estate reads PROD.AIXA.AUDIT.PATH, and the key asserts card facts, not run-time staleness.",
+   "citations": [
+    {
+     "doc": "z/OS DFSMS Access Method Services Commands (z/OS 2.5.0)",
+     "section": "DEFINE ALTERNATEINDEX > UPGRADE|NOUPGRADE",
+     "url": "https://www.ibm.com/docs/en/zos/2.5.0?topic=commands-define-alternateindex",
+     "quote": "Specifies whether or not the alternate index is to be upgraded (that is, kept up to date) when its base cluster is modified."
+    },
+    {
+     "doc": "z/OS DFSMS Access Method Services Commands (z/OS 2.5.0)",
+     "section": "DEFINE ALTERNATEINDEX > UPGRADE|NOUPGRADE",
+     "url": "https://www.ibm.com/docs/en/zos/2.5.0?topic=commands-define-alternateindex",
+     "quote": "Specifies that the alternate index does not upgrade when its base cluster is modified."
+    },
+    {
+     "doc": "z/OS DFSMS Access Method Services Commands (z/OS 2.5.0)",
+     "section": "DEFINE PATH > UPDATE|NOUPDATE",
+     "url": "https://www.ibm.com/docs/en/zos/2.5.0?topic=commands-define-path",
+     "quote": "specifies whether the base cluster's upgrade set is to be allocated when the path is opened for processing."
+    },
+    {
+     "doc": "z/OS DFSMS Access Method Services Commands (z/OS 2.5.0)",
+     "section": "DEFINE PATH > UPDATE|NOUPDATE",
+     "url": "https://www.ibm.com/docs/en/zos/2.5.0?topic=commands-define-path",
+     "quote": "the base cluster's upgrade set is not to be allocated."
+    }
+   ],
+   "era": 2
+  },
+  {
+   "id": "H-0134",
+   "title": "Variable-length FD over a KSDS: WRITE outside the RECORD IS VARYING bounds (file status 44) and READ of a record the FD cannot hold (04)",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAVAR: SELECT NOT-FILE ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL; FD NOT-FILE RECORDING MODE IS V RECORD IS VARYING IN SIZE FROM 30 TO 50 CHARACTERS DEPENDING ON WS-NOT-LEN; 0000-MAIN OPEN I-O, PERFORMs 1000-TOO-LONG (WS-NOT-LEN 60, WRITE, tests '44'), 2000-TOO-SHORT (WS-NOT-LEN 10, WRITE, tests '44'), 3000-ODD-READ (READ NEXT, tests '04')",
+    "AIXA jcl/AIXARU2.jcl VR6060: //NOTKSD on PROD.AIXA.NOTES"
+   ],
+   "asserts": "The SELECT is one file_control fact (select NOT-FILE, assign NOTKSD, organization INDEXED, access_mode SEQUENTIAL, record_key NOT-ID, file_status WS-NOT-STATUS). 1000-TOO-LONG, 2000-TOO-SHORT and 3000-ODD-READ are each one units fact, PERFORMed once from 0000-MAIN as plain edges facts, and each tests the FILE STATUS item named in the SELECT. The FD names its record NOT-REC (one layout fact, 50 bytes: NOT-ID X(8), NOT-TEXT X(42)); the variable-length clause adds no fact of its own. At run time, WRITE of a record whose length (WS-NOT-LEN 60) exceeds the largest the RECORD IS VARYING clause allows, and WRITE of one (WS-NOT-LEN 10) below the smallest, each end in 44 (high-order digit 4, logic error); a READ that returns a record whose length is outside 30 to 50 ends successfully with 04 (high-order digit 0). Step VR6060 has two jcl_dds facts: STEPLIB and NOTKSD.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A boundary violation exists because an attempt was made to rewrite a record to a file and the record was not the same size as the record being replaced. Or an attempt was made to write or rewrite a record that was larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A READ statement was successfully executed, but the number of character positions that were read was less than the minimum size or was greater than the maximum size specified by the record description entries associated with the FD for the file."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 44 and 04 from igy6lr40.pdf via pdftotext, joined across line breaks (the 04 entry's VLR(COMPAT) note, which turns the status into 00, is left out: the key assumes the default option). The 44 outcomes hold whatever the data set holds. The 04 outcome assumes PROD.AIXA.NOTES holds a record whose length is below 30 or above 50 bytes (no step in the estate loads one) and no JCL step orders that; the status is what IBM says for such a data set. The 44 clause for REWRITE of a record of a different size is not planted. Closes the 'variable-length FD the generator cannot render' gap named in H-0130's notes; the key does not record the FD's RECORD clause. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0135",
+   "title": "REWRITE of a record whose length differs from the record it replaces, over an ESDS (file status 44)",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAVRW: SELECT LOG-FILE ORGANIZATION IS SEQUENTIAL ACCESS MODE IS SEQUENTIAL; FD LOG-FILE RECORDING MODE IS V RECORD IS VARYING IN SIZE FROM 40 TO 60 CHARACTERS DEPENDING ON WS-LOG-LEN; 0000-MAIN OPEN I-O, PERFORMs 1000-SHRINK (READ NEXT of a 60-byte record, MOVE 50 TO WS-LOG-LEN, REWRITE, tests '44')",
+    "AIXA jcl/AIXARU2.jcl VW7070: //LOGUPD on PROD.AIXA.LOG"
+   ],
+   "asserts": "The SELECT is one file_control fact (select LOG-FILE, assign LOGUPD, organization SEQUENTIAL, access_mode SEQUENTIAL, file_status WS-LOG-STATUS). 1000-SHRINK is one units fact, PERFORMed once from 0000-MAIN as a plain edges fact, and tests the FILE STATUS item named in the SELECT. The FD names its record LOG-REC (one layout fact, 60 bytes: LOG-TS X(14), LOG-TEXT X(40), FILLER X(6)); the variable-length clause adds no fact of its own. At run time the REWRITE of a record of 50 bytes over the 60-byte record the READ returned is within the RECORD IS VARYING bounds (40 to 60) but not the size of the record being replaced, and ends in 44 (high-order digit 4, logic error). Step VW7070 has two jcl_dds facts: STEPLIB and LOGUPD.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A boundary violation exists because an attempt was made to rewrite a record to a file and the record was not the same size as the record being replaced. Or an attempt was made to write or rewrite a record that was larger than the largest or smaller than the smallest record allowed by the RECORD IS VARYING clause of the associated file-name."
+    }
+   ],
+   "era": 2,
+   "notes": "Quote is the Table 34 entry for 44 from igy6lr40.pdf via pdftotext, joined across line breaks (H-0134 plants the second sentence: WRITE outside the VARYING bounds). Planted over an ESDS (ORGANIZATION IS SEQUENTIAL), the case Table 34 names for REWRITE; a KSDS REWRITE of a different size is not planted (the Programming Guide's VSAM rules for indexed files were not checked). The outcome assumes PROD.AIXA.LOG holds a 60-byte record (AIXAESU reads it with the 60-byte fixed layout; nothing in the estate loads it). An empty data set would end the READ at end and the REWRITE in 43. The key does not record the FD's RECORD clause. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0136",
+   "title": "REWRITE of a record whose length differs from the record it replaces, over a KSDS (allowed: file status 00, not 44)",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAVKW: SELECT NOT-FILE ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL; FD NOT-FILE RECORDING MODE IS V RECORD IS VARYING IN SIZE FROM 30 TO 50 CHARACTERS DEPENDING ON WS-NOT-LEN; 0000-MAIN OPEN I-O, PERFORMs 1000-SHRINK (READ NEXT of a 50-byte record, MOVE 40 TO WS-NOT-LEN, REWRITE, tests '00')",
+    "AIXA jcl/AIXARU2.jcl VK8080: //NOTUPD on PROD.AIXA.NOTES"
+   ],
+   "asserts": "The SELECT is one file_control fact (select NOT-FILE, assign NOTUPD, organization INDEXED, access_mode SEQUENTIAL, record_key NOT-ID, file_status WS-NOT-STATUS). 1000-SHRINK is one units fact, PERFORMed once from 0000-MAIN as a plain edges fact, and tests the FILE STATUS item named in the SELECT. The FD names its record NOT-REC (one layout fact, 50 bytes: NOT-ID X(8), NOT-TEXT X(42)); the variable-length clause adds no fact of its own. At run time the REWRITE of a record of 40 bytes over the 50-byte record the READ returned is within the RECORD IS VARYING bounds (30 to 50), and for an indexed file the length may differ from the record being replaced, so it succeeds with 00 (high-order digit 0), unlike the ESDS REWRITE of H-0135 (44). Step VK8080 has two jcl_dds facts: STEPLIB and NOTUPD.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "REWRITE statement > Indexed files",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The number of character positions in record-name-1 can be different from the number of character positions in the record being replaced."
+    }
+   ],
+   "era": 2,
+   "notes": "Quote is the Indexed files paragraph of the REWRITE statement from igy6lr40.pdf via pdftotext (its Sequential files paragraph requires equal lengths: H-0135 plants that case over an ESDS). The manual does not state the resulting status outright; 00 follows from the statement completing with no exception condition, and the quoted rule is what makes a different length no exception for a KSDS, so a reader who applies the Table 34 entry for 44 ('not the same size as the record being replaced') to a KSDS would wrongly expect 44. The VSAM-level behaviour (Programming Guide) was not checked. The outcome assumes PROD.AIXA.NOTES holds a 50-byte record and is writable (nothing in the estate loads it); an empty data set would end the READ at end and the REWRITE in 43. The key does not record the FD's RECORD clause. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0137",
+   "title": "OPEN I-O of a z/OS UNIX byte-stream file read through QSAM (a DD with PATH=, not a VSAM PATH): file status 37",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAUXF: SELECT UX-FILE ASSIGN TO UXOUT ORGANIZATION IS SEQUENTIAL; 0000-MAIN OPEN I-O, PERFORMs 1000-CHECK (tests '37')",
+    "AIXA jcl/AIXARU2.jcl UX9090: //UXOUT DD PATH='/u/aixa/extract/orders.dat',FILEDATA=BINARY"
+   ],
+   "asserts": "The SELECT is one file_control fact (select UX-FILE, assign UXOUT, organization SEQUENTIAL, access_mode SEQUENTIAL, record_key null) with no alternate_keys and no relative_key. 1000-CHECK is one units fact, PERFORMed once from 0000-MAIN as a plain edges fact, and tests the FILE STATUS item named in the SELECT. DD UXOUT in step UX9090 is a jcl_dds fact with dsn null, no sysout and no disp: PATH= names a z/OS UNIX file, not a data set and not a VSAM PATH (H-0080 is the VSAM PATH, a DSN). At run time OPEN I-O of that file is not supported, so file status 37 (permanent error, the file would not support the open mode); the program takes the 37 branch and WS-BAD stays 0. Step UX9090 has three jcl_dds facts: STEPLIB, UXOUT and SYSOUT.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Programming Guide (SC27-8714-03)",
+     "section": "Coding input and output statements for QSAM files > OPEN",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6pg40.pdf",
+     "quote": "You cannot open z/OS UNIX files as I-O; a file status of 37 results if you attempt to do so."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "File status key, Table 34 (permanent error condition)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "An OPEN statement was attempted on a file that would not support the open mode specified in the OPEN statement."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are from igy6pg40.pdf and igy6lr40.pdf via pdftotext (the Programming Guide also lists 'OPEN I-O and REWRITE are not supported ... 37 from OPEN I-O' under Accessing z/OS UNIX files using QSAM). Not a VSAM case: it is planted here because the DD keyword PATH= collides with the VSAM PATH of H-0079/H-0080 and a reader must not take it for an alternate-index path. The edition number SC27-8714-03 is the one printed on the 6.4 Programming Guide cover as read locally; not re-verified online. The FD's record layout is nominal. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0138",
+   "title": "REWRITE of a record in a z/OS UNIX byte-stream file read through QSAM (the file cannot be open I-O): file status 49",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAUXR: SELECT UR-FILE ASSIGN TO UXRWR ORGANIZATION IS SEQUENTIAL; 0000-MAIN OPEN OUTPUT, WRITE, REWRITE, PERFORMs 1000-CHECK (tests '49')",
+    "AIXA jcl/AIXARU2.jcl UR9191: //UXRWR DD PATH='/u/aixa/extract/orders2.dat',FILEDATA=BINARY"
+   ],
+   "asserts": "The SELECT is one file_control fact (select UR-FILE, assign UXRWR, organization SEQUENTIAL, access_mode SEQUENTIAL, record_key null) with no alternate_keys and no relative_key. 1000-CHECK is one units fact, PERFORMed once from 0000-MAIN as a plain edges fact, and tests the FILE STATUS item named in the SELECT. DD UXRWR in step UR9191 is a jcl_dds fact with dsn null, no sysout and no disp (PATH= is a z/OS UNIX file, as in H-0137). At run time the OPEN OUTPUT and the WRITE succeed; the REWRITE cannot update a file in the z/OS UNIX file system, and since such a file can never be open I-O it ends in file status 49 (REWRITE on a file not open I-O); the program takes the 49 branch and WS-BAD stays 0. Step UR9191 has three jcl_dds facts: STEPLIB, UXRWR and SYSOUT.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Programming Guide (SC27-8714-03)",
+     "section": "Coding input and output statements for QSAM files > REWRITE",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6pg40.pdf",
+     "quote": "You cannot update a file in the z/OS UNIX file system using REWRITE."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Programming Guide (SC27-8714-03)",
+     "section": "Coding input and output statements for QSAM files > OPEN",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6pg40.pdf",
+     "quote": "You cannot open z/OS UNIX files as I-O; a file status of 37 results if you attempt to do so."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "The execution of a DELETE or REWRITE statement was attempted on a file not open in the I-O mode."
+    }
+   ],
+   "era": 2,
+   "notes": "The 49 is an inference from two quoted rules, not a sentence IBM prints: the Programming Guide says REWRITE cannot update a UNIX file and that such a file cannot be opened I-O (37), and Table 34 gives 49 for REWRITE on a file not open I-O; the manual does not name the status for this exact statement. Status 47 is not used for this case: Table 34 gives 47 to READ and START on a file not open input or I-O, not to REWRITE. The outcome assumes the OPEN OUTPUT of the PATH succeeds (PATHOPTS OWRONLY,OCREAT,OTRUNC and PATHMODE give the program write access to /u/aixa/extract). The FD's record layout is nominal. GnuCOBOL statuses were not compared."
+  },
+  {
+   "id": "H-0139",
+   "title": "MQSUB: a publish/subscribe subscription with a managed queue, a six-argument call that returns two handles, closed with two MQCLOSE calls",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSASUB: CALL 'MQSUB' USING WS-HCONN WS-SD WS-HOBJ WS-HSUB WS-COMPCODE WS-REASON; WS-SD from COPY MQSSD (stand-in subscription descriptor); MQGET on WS-HOBJ; MQCLOSE of WS-HOBJ then of WS-HSUB",
+    "MQSA jcl/MQSARUN.jcl SUB120: EXEC PGM=MQSASUB"
+   ],
+   "asserts": "MQSASUB's MQSUB CALL is one call_sites fact (form literal, resolves_to null) called from 0000-MAIN, with a gaps entry (no estate member holds the MQ stub). The 01 WS-SD carries copy_members MQSSD, which resolves to the estate's stand-in copybook under apps/MQSA/copybook. The program holds two MQCLOSE call_sites facts, one on the object handle WS-HOBJ and one on the subscription handle WS-HSUB, and one MQGET. The key asserts the call shapes and the COPY only; it does not model publish/subscribe or what MQSUB's options mean.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.3 developing applications reference",
+     "section": "MQSUB (Register subscription)",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=calls-mqsub-register-subscription",
+     "quote": "Use the MQSUB call to register the applications subscription to a particular topic."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications reference",
+     "section": "MQSUB (Register subscription), Hobj",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=calls-mqsub-register-subscription",
+     "quote": "If the queue manager is to manage the storage of messages sent to this subscription, this should be set when you create the subscription, by using the MQSO_MANAGED option. The queue manager then returns this handle as an output parameter on the call."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications reference",
+     "section": "MQSUB (Register subscription), Hobj",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=calls-mqsub-register-subscription",
+     "quote": "When a managed handle is returned to you by the queue manager, you can use it on an MQGET or MQCB call with or without browse options, on an MQINQ call, or on MQCLOSE."
+    },
+    {
+     "doc": "IBM MQ 9.3 developing applications reference",
+     "section": "MQSUB (Register subscription), Hobj",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.3?topic=calls-mqsub-register-subscription",
+     "quote": "An MQCLOSE of the Hobj handle does not affect the Hsub handle."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.3"
+  },
+  {
+   "id": "H-0140",
+   "title": "MQ message handle and properties: MQCRTMH returns an 8-byte binary handle that MQSETMP and MQINQMP address, released with MQDLTMH",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAPRP: CALL 'MQCRTMH' USING WS-HCONN WS-CMHO WS-HMSG ...; CALL 'MQSETMP' and 'MQINQMP' on WS-HMSG with a property name and descriptor from COPY MQSPD; CALL 'MQDLTMH' USING WS-HCONN WS-HMSG ...; WS-HMSG is PIC S9(18) COMP",
+    "MQSA jcl/MQSARUN.jcl PRP130: EXEC PGM=MQSAPRP"
+   ],
+   "asserts": "MQSAPRP holds four message-handle call_sites facts (MQCRTMH from 0000-MAIN, MQSETMP from 1000-SET, MQINQMP from 2000-INQ, MQDLTMH from 0000-MAIN), each form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub). WS-HMSG is a data_item of PIC S9(18) COMP (8 bytes, not the 4-byte S9(9) of the connection and object handles); WS-PD carries copy_members MQSPD, which resolves to the estate's stand-in copybook under apps/MQSA/copybook. The key asserts the call shapes, the handle's width and the COPY only; it does not model property storage.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCRTMH - Create message handle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+     "quote": "An application can use the MQCRTMH call on subsequent message queuing calls: Use the MQSETMP call to set a property of the message handle. Use the MQINQMP call to inquire on the value of a property of the message handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCRTMH - Create message handle, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcrtmh-create-message-handle",
+     "quote": "01  HMSG    PIC S9(18) BINARY."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLTMH - Delete message handle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqdltmh-delete-message-handle",
+     "quote": "The MQDLTMH call deletes a message handle and is the inverse of the MQCRTMH call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSETMP - Set message property",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsetmp-set-message-property",
+     "quote": "Use the MQSETMP call to set or modify a property of a message handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQINQMP - Inquire message property",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqinqmp-inquire-message-property",
+     "quote": "The MQINQMP call returns the value of a property of a message."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0141",
+   "title": "MQ dead-letter header: a message put on the dead-letter queue carries an MQDLH structure (from COPY) in front of the application data, in one 01 buffer",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSADLQ: 01 WS-DLMSG holding 05 WS-DLH from COPY MQSDLH (stand-in MQDLH: 172 bytes) and 05 WS-DL-BODY X(80); MQMD format set to MQDEAD; CALL 'MQPUT' USING ... WS-DLMSG ... on SYSTEM.DEAD.LETTER.QUEUE",
+    "MQSA jcl/MQSARUN.jcl DLQ140: EXEC PGM=MQSADLQ"
+   ],
+   "asserts": "MQSADLQ's MQPUT CALL is one call_sites fact (form literal, resolves_to null, called from 1000-PUT-DLQ) with a gaps entry. The 01 WS-DLMSG is a group whose child WS-DLH carries copy_members MQSDLH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSDLH holds the twelve MQDLH fields at the lengths IBM states (4, 10-digit integer, 10-digit integer, 48, 48, 10-digit integer, 10-digit integer, 8, 10-digit integer, 28, 8, 8 = 172 bytes), as data_items of the copybook. The key asserts the call shape and the layout only; it does not assert what the queue manager does with a dead-letter message.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "The MQDLH structure describes the information that prefixes the application message data of messages on the dead letter (undelivered-message) queue."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, Usage",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "Applications that put messages directly on the dead letter queue must prefix the message data with an MQDLH structure, and initialize the fields with appropriate values."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, Putting messages on the dead letter queue",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "Set the Format field to MQFMT_DEAD_LETTER_HEADER to indicate that the data begins with a MQDLH structure."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQDLH - Dead letter header, assembler declaration",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqdlh-dead-letter-header",
+     "quote": "MQDLH_DESTQNAME DS CL48 Name of original destination queue"
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0142",
+   "title": "MQ callback consumer: MQCB registers a callback for an object handle and MQCTL starts and stops its delivery, in z/OS batch",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACBK: CALL 'MQCB' USING WS-HCONN WS-CB-OP WS-CBDESC WS-HOBJ WS-MD WS-GMO ... (register, then deregister); CALL 'MQCTL' USING WS-HCONN WS-CTL-OP WS-CTLOPTS ... (start, then stop); WS-CBDESC from COPY MQSCBD, WS-CTLOPTS from COPY MQSCTLO",
+    "MQSA jcl/MQSARUN.jcl CBK150: EXEC PGM=MQSACBK"
+   ],
+   "asserts": "MQSACBK holds four call_sites facts for the callback verbs (MQCB from 1000-REGISTER and from 2000-RUN, MQCTL twice from 2000-RUN), each form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub). WS-CBDESC and WS-CTLOPTS carry copy_members MQSCBD and MQSCTLO, which resolve to the estate's stand-in copybooks under apps/MQSA/copybook. The key asserts the call shapes and the COPYs only; it does not assert operation values, which callback routine runs, or the threading the MQCTL page requires on z/OS.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB - Manage callback",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+     "quote": "The MQCB call registers a callback for the specified object handle and controls activation and changes to the callback."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB - Manage callback, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+     "quote": "CALL 'MQCB' USING HCONN, OPERATION, CBDESC, HOBJ, MSGDESC,"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB - Manage callback, Hconn",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcb-manage-callback",
+     "quote": "On z/OS for CICS applications you can specify the following special value for MQHC_DEF_HCONN to use the connection handle associated with this execution unit."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCTL - Control callbacks",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+     "quote": "The MQCTL call performs controlling actions on callbacks and the object handles opened for a connection."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCTL - Control callbacks, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+     "quote": "CALL 'MQCTL' USING HCONN, OPERATION, CTLOPTS, COMPCODE, REASON."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCTL - Control callbacks, Usage notes",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqctl-control-callbacks",
+     "quote": "Programs which use asynchronous callback routines must be authorized to use z/OS UNIX System Services (z/OS UNIX)."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0143",
+   "title": "MQ subscription request: MQSUBRQ asks for the retained publication of a subscription made with publications on request, with a subscription request options structure from COPY",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSASRQ: MOVE 2082 TO MQS-SD-OPTIONS; CALL 'MQSUB' ...; CALL 'MQSUBRQ' USING WS-HCONN WS-HSUB WS-SRQ-ACTION WS-SRO WS-COMPCODE WS-REASON; WS-SRO from COPY MQSSRO",
+    "MQSA jcl/MQSARUN.jcl SRQ160: EXEC PGM=MQSASRQ"
+   ],
+   "asserts": "MQSASRQ holds one call_sites fact for MQSUBRQ (form literal, called from 1000-REQUEST, resolves_to null) with a gaps entry (no estate member holds the MQ stub). WS-SRO carries copy_members MQSSRO, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSSRO holds the four MQSRO fields at IBM's lengths (4, 4, 4, 4 = 16 bytes). The key asserts the call shape and the COPY only; the option value 2082 (create, managed, publications on request) is the estate's own and is not asserted, and no retained-publication behaviour is modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSUBRQ - Subscription request",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsubrq-subscription-request",
+     "quote": "Use the MQSUBRQ call to make a request for the retained publication, when the subscriber has been registered with MQSO_PUBLICATIONS_ON_REQUEST."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSUBRQ - Subscription request, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqsubrq-subscription-request",
+     "quote": "CALL 'MQSUBRQ' USING HCONN, HSUB, ACTION, SUBRQOPTS, COMPCODE, REASON."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSRO - Subscription request options, Availability",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsro-subscription-request-options",
+     "quote": "The MQSRO structure is available on the following platforms: AIX, IBM i, Linux, Windows, z/OS"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSRO - Subscription request options, COBOL declaration",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsro-subscription-request-options",
+     "quote": "15 MQSRO-NUMPUBS PIC S9(9) BINARY."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0144",
+   "title": "MQ message handle on MQGET: the version-4 get options carry an 8-byte message handle created by MQCRTMH, and MQINQMP reads a property from it after the get",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAMHG: CALL 'MQCRTMH' USING ... WS-HMSG ...; MOVE WS-HMSG TO MQS-GMOH-MSGHANDLE; CALL 'MQGET' USING WS-HCONN WS-HOBJ WS-MD WS-GMOH ...; CALL 'MQINQMP' USING WS-HCONN WS-HMSG ...; WS-GMOH from COPY MQSGMOH; WS-HMSG is PIC S9(18) COMP",
+    "MQSA jcl/MQSARUN.jcl MHG170: EXEC PGM=MQSAMHG"
+   ],
+   "asserts": "MQSAMHG's MQGET CALL is one call_sites fact (form literal, called from 1000-GET, resolves_to null) with a gaps entry. WS-GMOH carries copy_members MQSGMOH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSGMOH ends in MQS-GMOH-MSGHANDLE, a data_item of PIC S9(18) COMP (8 bytes, as IBM's MsgHandle is an MQHMSG), and WS-HMSG is the same width. The key asserts the call shapes, the COPY and the handle width only; it does not model property storage, the version-4 field offsets or the PropertyControl behaviour.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Get-message options, MsgHandle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If the MQGMO_PROPERTIES_AS_Q_DEF option is specified and the PropertyControl queue attribute is not set to MQPROP_FORCE_MQRFH2 then this is the handle to a message which will be populated with the properties of the message being retrieved from the queue. The handle is created by an MQCRTMH call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Get-message options, MsgHandle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The properties of the message can then be inquired using the MQINQMP call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Get-message options, fields (z/OS: Signal1 declared on z/OS, same table as MsgHandle)",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Signal1 (signal) None Null pointer on z/OS ; 0"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Get-message options, MsgHandle",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "This is an always an input field. The initial value of this field is MQHM_NONE. This field is ignored if Version is less than MQGMO_VERSION_4."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0145",
+   "title": "MQ callback routine: a program named only by the callback descriptor, entered by the queue manager with five parameters, that no CALL names and no step runs",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACB2: PROCEDURE DIVISION USING LK-HCONN LK-MD LK-GMO LK-BUFFER LK-CBC; CALL 'MQCMIT' USING LK-HCONN ...; LK-CBC from COPY MQSCBC",
+    "MQSA copybook MQSCBD: MQS-CBD-NAME PIC X(128) VALUE 'MQSACB2', passed to MQCB by MQSACBK; no CALL 'MQSACB2' and no EXEC PGM=MQSACB2 anywhere"
+   ],
+   "asserts": "MQSACB2 is a program of the app whose PROCEDURE entry point takes five parameters in the order of IBM's MQCB_FUNCTION (connection handle, message descriptor, get options, buffer, context). Its MQCMIT CALL is one call_sites fact (form literal, called from 1000-CONSUME, resolves_to null) with a gaps entry, and LK-MD, LK-GMO and LK-CBC carry copy_members of the estate's stand-ins. No call_sites fact and no JCL step names MQSACB2: its only reference is a VALUE literal in the callback descriptor copybook. The key does not assert a call edge from MQSACBK to MQSACB2, and does not model how the queue manager loads it.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Callback function",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "The MQCB_FUNCTION function call is the callback function for event handling and asynchronous message consumption."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Syntax",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "MQCB_FUNCTION (Hconn, MsgDesc, GetMsgOpts, Buffer, Context)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCB_FUNCTION - Callback function",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q101730_.html",
+     "quote": "The specification of the actual function to be called is an input to the MQCB call and is passed in through the MQCBD structure."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Fields",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "CallbackName (whether the function is invoked as a dynamically-linked program)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Language declarations (COBOL)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "15 MQCBD-CALLBACKNAME PIC X(128)"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBC - Callback context, Availability (the list includes z/OS)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094330_.html",
+     "quote": "The MQCBC structure is available on the following platforms:"
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0146",
+   "title": "MQ message handles on MQPUT: the version-3 put options carry the original and new 8-byte message handles",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAPMH: CALL 'MQCRTMH' ... WS-HMSG; CALL 'MQSETMP' ...; MOVE WS-HMSG TO MQS-PMOH-NEWHANDLE; CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MD WS-PMOH ...; WS-PMOH from COPY MQSPMOH",
+    "MQSA jcl/MQSARUN.jcl PMH180: EXEC PGM=MQSAPMH"
+   ],
+   "asserts": "MQSAPMH's MQPUT CALL is one call_sites fact (form literal, called from 2000-PUT, resolves_to null) with a gaps entry. WS-PMOH carries copy_members MQSPMOH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQS-PMOH-ORIGHANDLE and MQS-PMOH-NEWHANDLE are data_items of PIC S9(18) COMP (8 bytes, as IBM declares them PIC S9(18) BINARY), the same width as WS-HMSG. The key asserts the call shapes, the COPY and the handle widths only; it does not model property propagation, the Action values or the version-3 field offsets.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, Version (MQPMO_VERSION_3)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This version is supported in all environments."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, OriginalMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This is an optional handle to a message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, NewMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This is an optional handle to the message being put subject to the value of the Action field."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Put-message options, NewMsgHandle",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+     "quote": "This field is ignored if Version is less than MQPMO_VERSION_3."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0147",
+   "title": "MQ callback named by function pointer: SET ... TO ENTRY puts the routine's address in the callback descriptor, and the link-edit puts the routine in the registrar's load module",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACBF: SET MQS-CBDF-FUNCTION TO ENTRY 'MQSACB3'; CALL 'MQCB' USING WS-HCONN WS-CB-OP WS-CBDESCF ... (register, then deregister); CALL 'MQCTL' (start, then stop); WS-CBDESCF from COPY MQSCBDF",
+    "MQSA copybook MQSCBDF: MQS-CBDF-FUNCTION USAGE FUNCTION-POINTER beside MQS-CBDF-NAME PIC X(128) VALUE SPACES",
+    "MQSA MQSACB3: PROCEDURE DIVISION USING LK-HCONN LK-MD LK-GMO LK-BUFFER LK-CBC; CALL 'MQCMIT' USING LK-HCONN ...",
+    "MQSA jcl/MQSALNK.jcl LKCBF30: IEWL INCLUDE OBJLIB(MQSACBF), INCLUDE OBJLIB(MQSACB3), NAME MQSACBF(R); jcl/MQSARUN.jcl CBF190: EXEC PGM=MQSACBF"
+   ],
+   "asserts": "MQSACB3 is a program of the app whose PROCEDURE entry point takes five parameters. MQSACBF holds call_sites facts for MQCB and MQCTL and none for MQSACB3: its SET ... TO ENTRY 'MQSACB3' takes an address and is not a CALL (a phantom). MQS-CBDF-FUNCTION is a data_item with usage FUNCTION-POINTER and no PICTURE (4 bytes under LP(32)); WS-CBDESCF carries copy_members MQSCBDF. MQSACB3's MQCMIT is one call_sites fact. The key does not assert a call edge or any other reference edge from MQSACBF to MQSACB3, does not assert which compiler options the estate uses, and does not model the queue manager calling the pointer.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "Use this field to specify a pointer to the callback function."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "You must specify either CallbackFunction or CallbackName."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, CallbackFunction (z/OS)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "On z/OS, the function must expect to be called with OS linkage conventions."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCBD - Callback descriptor, Language declarations (COBOL)",
+     "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q094540_.html",
+     "quote": "15 MQCBD-CALLBACKFUNCTION FUNCTION-POINTER"
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference",
+     "section": "Format 6: SET for procedure-pointer and function-pointer data items",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlpssetf.html",
+     "quote": "identifier-8 or literal-1 must refer to one of the following types of entry points:"
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference",
+     "section": "FUNCTION-POINTER phrase",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlddefnc.html",
+     "quote": "A function-pointer is a 4-byte elementary item or an 8-byte elementary item depending on whether the LP(32) or LP(64) is in effect."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Programming Guide",
+     "section": "Using procedure and function pointers",
+     "url": "https://www.ibm.com/docs/en/SS6SG3_6.4.0/pg/tasks/tpsub20.html",
+     "quote": "If you compile a program with the NODYNAM and NODLL options and set a pointer item to a literal value (to an actual name of an entry point), the value must refer to an entry point in the same program object."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0148",
+   "title": "REPL: a Get Hold call (GHU) retrieves the segment, then REPL replaces it from the I/O area",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPUPD 1000-REPLACE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-REPL DB-PCB WS-IO-AREA"
+   ],
+   "asserts": "HKEPUPD's REPL CALL is one call_sites fact and one dli_calls fact: function REPL, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the REPL carries no SSA). The key asserts the REPL call only; it does not assert the status code, PROCOPT sensitivity, or that a REPL is valid after the GHU.",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "A REPL call must be preceded by one of the three Get Hold calls: GHN, GHNP, or GHU."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Then issue a REPL call to replace the segment in the database with the"
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "REPL call, ssa",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Specifies any segment search arguments (SSAs) to be used in the call. This parameter is an input parameter and is optional for the REPL call."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
+  },
+  {
+   "id": "H-0149",
+   "title": "DLET: a Get Hold call (GHU) places the segment in the I/O area, then DLET deletes it and its dependents",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPUPD 2000-DELETE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-DLET DB-PCB WS-IO-AREA"
+   ],
+   "asserts": "HKEPUPD's DLET CALL is one call_sites fact and one dli_calls fact: function DLET, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the SSA is optional for DLET). The key asserts the DLET call only; it does not assert the status code or which dependents are removed.",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "The DLET call must be preceded by one of the three Get Hold calls."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, i/o area",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "You can then issue the DLET call to delete the segment and its dependents in the database."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "DLET call, ssa",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "You can use only one SSA in the parameter. This parameter is optional for the DLET call."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
+  },
+  {
+   "id": "H-0150",
+   "title": "ISRT of a root segment: one unqualified SSA names the segment type, the new segment is built in the I/O area",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPADD 1000-ADD-ROOT: CALL 'CBLTDLI' USING WS-ISRT DB-PCB WS-IO-AREA SSA-KEEP-U"
+   ],
+   "asserts": "HKEPADD's first ISRT CALL is one call_sites fact and one dli_calls fact: function ISRT, pcb DB-PCB, io_area WS-IO-AREA, ssas [SSA-KEEP-U] (one unqualified SSA). The key asserts the call only; it does not assert the status code, the insert rules, or PROCOPT sensitivity (the PSB stays PROCOPT=G).",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Also, you use an unqualified SSA when you insert a root."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "An ISRT call must have at least one unqualified SSA for each segment that is added to the database."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, i/o area",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "When you want to add a new segment to the database, you place the new segment in this area before issuing the ISRT call."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
+  },
+  {
+   "id": "H-0151",
+   "title": "ISRT of a child segment: a qualified SSA for the parent, then an unqualified SSA for the segment being inserted",
+   "category": "ims",
+   "issue": 4893,
+   "shapes": [
+    "HKEP HKEPADD 2000-ADD-CHILD: CALL 'CBLTDLI' USING WS-ISRT DB-PCB WS-IO-AREA SSA-KEEP SSA-WALL-U"
+   ],
+   "asserts": "HKEPADD's second ISRT CALL is one call_sites fact and one dli_calls fact: function ISRT, pcb DB-PCB, io_area WS-IO-AREA, ssas [SSA-KEEP, SSA-WALL-U] in that order (a qualified parent SSA, then the unqualified SSA of the new segment). The key asserts the call only; it does not assert the status code, or that the GE test after it names a missing parent.",
+   "citations": [
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Provide qualified SSAs for higher levels to establish the position of the segment being inserted."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "Qualified and unqualified SSAs can be used to specify the path to the segment, but the last SSA must be unqualified."
+    },
+    {
+     "doc": "IBM IMS 15.4 Application Programming APIs",
+     "section": "ISRT call, Usage",
+     "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+     "quote": "You cannot add a segment unless its parent segments exist in the database."
+    }
+   ],
+   "era": 2,
+   "release": "IMS 15.4"
   }
  ],
  "not_planted": [
