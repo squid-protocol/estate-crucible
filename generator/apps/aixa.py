@@ -24,7 +24,8 @@ Slice 16 adds H-0134 (a variable-length FD: file status 44 on WRITE outside the 
 Slice 17 adds H-0135 (file status 44 on REWRITE of a record whose length differs from the record it replaces, an ESDS).
 Slice 18 adds H-0136 (the same REWRITE over a KSDS is allowed: the length may change, file status 00).
 Slice 20 adds H-0137 (file status 37: OPEN I-O of a z/OS UNIX byte-stream file, a DD with PATH=, read through QSAM).
-Slice 21 adds H-0138 (file status 49: REWRITE of a record in a z/OS UNIX file, which can never be open I-O)."""
+Slice 21 adds H-0138 (file status 49: REWRITE of a record in a z/OS UNIX file, which can never be open I-O).
+Slice 9 adds H-0126 (FILE STATUS 21, 43 and 46 tested in one paragraph over a sequentially accessed KSDS)."""
 
 from ..data import I
 from ..stmt import cics, goback, if_, para, perform, raw, read
@@ -41,6 +42,54 @@ H135 = "H-0135"
 H136 = "H-0136"
 H137 = "H-0137"
 H138 = "H-0138"
+H126 = "H-0126"
+
+AIXAFSQ = {
+    "member": "AIXAFSQ",
+    "era": 2,
+    "era_evidence": "END-IF and END-READ (COBOL-85); no later construct",
+    "program_id": "AIXAFSQ",
+    "author": "ORDER SYSTEMS",
+    "remarks": ["AIXAFSQ - SEQUENTIAL LOAD AND UPDATE OF THE ORDER KSDS.",
+                "FILE STATUS 21, 43 AND 46 ARE TESTED IN ONE PARAGRAPH."],
+    "selects": [{"name": "SEQ-FILE", "assign": "ORDSEQ", "status": "WS-SEQ-STATUS", "org": "INDEXED",
+                 "access": "SEQUENTIAL", "record_key": "SEQ-ID", "horror": H126}],
+    "fds": [{"fd": "SEQ-FILE", "record": I(1, "SEQ-REC", kids=[
+        I(5, "SEQ-ID", "X(8)"), I(5, "SEQ-CUST", "X(8)"), I(5, "FILLER", "X(24)")])}],
+    "ws": [
+        I(1, "WS-SEQ-STATUS", "X(2)"),
+        I(1, "WS-EOF-FLAG", "X", value="'N'", kids=[I(88, "WS-EOF", value="'Y'")]),
+        I(1, "WS-BAD", "9(3)", value="ZERO"),
+    ],
+    "units": [
+        para("0000-MAIN",
+             raw("OPEN OUTPUT SEQ-FILE"),
+             perform("1000-LOAD"),
+             raw("CLOSE SEQ-FILE", "OPEN I-O SEQ-FILE"),
+             perform("2000-UPDATE"),
+             raw("CLOSE SEQ-FILE", "DISPLAY 'AIXAFSQ BAD ' WS-BAD"),
+             goback()),
+        para("1000-LOAD",
+             raw("MOVE 'ORD00002' TO SEQ-ID", "MOVE 'CUST0002' TO SEQ-CUST", "WRITE SEQ-REC"),
+             perform("9000-STATUS"),
+             raw("MOVE 'ORD00001' TO SEQ-ID", "WRITE SEQ-REC"),
+             perform("9000-STATUS")),
+        para("2000-UPDATE",
+             raw("MOVE 'CUST0009' TO SEQ-CUST", "REWRITE SEQ-REC"),
+             perform("9000-STATUS"),
+             raw("READ SEQ-FILE NEXT RECORD", "    AT END SET WS-EOF TO TRUE", "END-READ"),
+             perform("2100-NEXT", until="WS-EOF"),
+             raw("READ SEQ-FILE NEXT RECORD", "    AT END SET WS-EOF TO TRUE", "END-READ"),
+             perform("9000-STATUS")),
+        para("2100-NEXT",
+             raw("READ SEQ-FILE NEXT RECORD", "    AT END SET WS-EOF TO TRUE", "END-READ")),
+        para("9000-STATUS",
+             if_("WS-SEQ-STATUS = '21'", [raw("DISPLAY 'KEY OUT OF SEQUENCE'", "ADD 1 TO WS-BAD")],
+                 [if_("WS-SEQ-STATUS = '43'", [raw("DISPLAY 'REWRITE WITHOUT READ'", "ADD 1 TO WS-BAD")],
+                      [if_("WS-SEQ-STATUS = '46'", [raw("DISPLAY 'READ PAST END'", "ADD 1 TO WS-BAD")])])]),
+             horror=H126),
+    ],
+}
 
 AIXAKSD = {
     "member": "AIXAKSD",
@@ -958,7 +1007,7 @@ APP = {
     "style": "VSAM KSDS with an alternate index, RRDS, ESDS: SELECT clauses, IDCAMS cards, the PATH DD, file status",
     "copybooks": [],
     "dclgen": [],
-    "programs": [AIXAKSD, AIXARRD, AIXAESD, AIXARRS, AIXAESU, AIXAKS2, AIXAFOP, AIXAFLK, AIXAKS3, AIXAMOD, AIXAVAR, AIXAVRW, AIXAVKW, AIXAUXF, AIXAUXR, AIXACIC],
+    "programs": [AIXAFSQ, AIXAKSD, AIXARRD, AIXAESD, AIXARRS, AIXAESU, AIXAKS2, AIXAFOP, AIXAFLK, AIXAKS3, AIXAMOD, AIXAVAR, AIXAVRW, AIXAVKW, AIXAUXF, AIXAUXR, AIXACIC],
     "csd": CSD,
     "jcl": JOBS,
     "procs": [],

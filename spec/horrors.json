@@ -3475,6 +3475,38 @@
    "release": "Db2 13"
   },
   {
+   "id": "H-0126",
+   "title": "A paragraph that tells file status 21, 43 and 46 apart after sequential access to an indexed file",
+   "category": "vsam",
+   "issue": 4894,
+   "shapes": [
+    "AIXA AIXAFSQ: SELECT SEQ-FILE ORGANIZATION IS INDEXED ACCESS MODE IS SEQUENTIAL RECORD KEY IS SEQ-ID; 9000-STATUS: IF WS-SEQ-STATUS = '21' ... IF WS-SEQ-STATUS = '43' ... IF WS-SEQ-STATUS = '46', PERFORMed after each WRITE, after a REWRITE with no READ and after a READ past end"
+   ],
+   "asserts": "9000-STATUS is one units fact, PERFORMed from 1000-LOAD (twice) and 2000-UPDATE (twice) as plain edges facts. The comparisons are tests of the FILE STATUS item named in the SELECT (WS-SEQ-STATUS, file_status of SEQ-FILE), whose access mode is SEQUENTIAL over an INDEXED file. At run time the second WRITE (ORD00001 after ORD00002 on OPEN OUTPUT) ends in status 21 (ascending key order broken), the REWRITE issued right after OPEN I-O, before any READ, ends in 43, and the READ issued after the AT END condition ends in 46. All three are unsuccessful (first digit 2 or 4); none is a status the program can treat as success, unlike 02 of H-0081.",
+   "citations": [
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "Or the ascending requirements for successive record key values were violated."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "For relative and indexed files in the sequential access mode, the last input-output statement executed for the file prior to the execution of a DELETE or REWRITE statement was not a successfully executed READ statement."
+    },
+    {
+     "doc": "Enterprise COBOL for z/OS 6.4 Language Reference (SC27-8713-03)",
+     "section": "I-O status > File status key (Table 34)",
+     "url": "https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf",
+     "quote": "A sequential READ statement was attempted on a file open in the input or I-O mode and no valid next record had been established because: The preceding READ statement was unsuccessful but did not cause an at-end condition. The preceding READ statement caused an at-end condition."
+    }
+   ],
+   "era": 2,
+   "notes": "Quotes are the Table 34 entries for 21 (second sentence), 43 (indexed and relative files, sequential access) and 46 (second bullet: the preceding READ caused an at-end condition) from igy6lr40.pdf via pdftotext, joined across line breaks and with the bullet markers dropped. The key asserts the three status values and the paragraph. The runtime outcome of the program is not asserted beyond these three statuses. GnuCOBOL statuses were not compared."
+  },
+  {
    "id": "H-0129",
    "title": "Open-time file statuses 05, 35 and 39 over KSDS files: an OPTIONAL file with no data set, a nonoptional one, and a record key that disagrees with the cluster",
    "category": "vsam",
