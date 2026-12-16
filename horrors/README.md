@@ -159,6 +159,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0150 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | ISRT of a root segment: one unqualified SSA names the segment type, the new segment is built in the I/O area | `apps/HKEP/cobol/HKEPADD.cbl` |
 | H-0151 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | ISRT of a child segment: a qualified SSA for the parent, then an unqualified SSA for the segment being inserted | `apps/HKEP/cobol/HKEPADD.cbl` |
 | H-0152 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ status call: MQSTAT with MQSTAT_TYPE_ASYNC_ERROR reads the status of earlier asynchronous puts into an MQSTS structure from COPY, in a z/OS batch program | `apps/MQSA/cobol/MQSASTA.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0153 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse: a queue opened with MQOO_BROWSE is read with MQGET BROWSE_FIRST then BROWSE_NEXT in a loop, then a destructive MQGET matches on the correlation identifier | `apps/MQSA/cobol/MQSABRW.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0154 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ model queue: MQOPEN of a model queue with a dynamic queue name creates a temporary queue, closed by MQCLOSE with the delete option | `apps/MQSA/cobol/MQSAMDL.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 
 ## Field-testing defects not planted
 
