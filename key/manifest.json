@@ -220,28 +220,28 @@
   "ims_gen"
  ],
  "fact_totals": {
-  "programs": 101,
-  "units": 280,
-  "edges": 358,
-  "call_sites": 300,
-  "copies": 152,
-  "data_items": 1306,
-  "layouts": 668,
+  "programs": 104,
+  "units": 290,
+  "edges": 384,
+  "call_sites": 322,
+  "copies": 161,
+  "data_items": 1345,
+  "layouts": 707,
   "sql_statements": 6,
   "sql_tables": 3,
-  "jcl_steps": 115,
-  "jcl_dds": 380,
+  "jcl_steps": 118,
+  "jcl_dds": 392,
   "screen_fields": 16,
   "csd_resources": 48,
   "transactions": 8,
   "cics_resources": 13,
-  "jcl_datasets": 214,
+  "jcl_datasets": 223,
   "file_control": 34,
-  "entry_points": 101,
-  "file_edges": 69,
-  "data_moves": 431,
+  "entry_points": 104,
+  "file_edges": 72,
+  "data_moves": 459,
   "copy_collisions": 9,
-  "gaps": 183,
+  "gaps": 202,
   "dead": 11,
   "jcl_utility_cards": 92,
   "jcl_outputs": 3,
@@ -680,7 +680,10 @@
   "H-0153",
   "H-0154",
   "H-0155",
-  "H-0156"
+  "H-0156",
+  "H-0157",
+  "H-0158",
+  "H-0159"
  ],
  "members": {
   "apps/ACCT/cobol/ACCTAUD.cbl": {
@@ -2909,6 +2912,24 @@
     "H-0092"
    ]
   },
+  "apps/MQSA/cobol/MQSACOP.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "1a7a2f39e1e7fb466172791a08dbaedf89d9bef468fcb28608bb6515b66a1525",
+   "bytes": 2783,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "horrors": [
+    "H-0159"
+   ]
+  },
   "apps/MQSA/cobol/MQSADLQ.cbl": {
    "app": "MQSA",
    "library": "cobol",
@@ -3036,6 +3057,24 @@
    "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
    "horrors": [
     "H-0144"
+   ]
+  },
+  "apps/MQSA/cobol/MQSAMRK.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "31838ca2f2e53fd3911c8c1c1bfd11dfe9c8d7be23500bfb082b68c1b3119ebe",
+   "bytes": 3131,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "horrors": [
+    "H-0158"
    ]
   },
   "apps/MQSA/cobol/MQSAPMH.cbl": {
@@ -3231,6 +3270,24 @@
    "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
    "horrors": [
     "H-0101"
+   ]
+  },
+  "apps/MQSA/cobol/MQSAUCR.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "bb6c10cb79882d5677b2df211fb5a0e234754665e54a1c4da6574ae5bd34c9f8",
+   "bytes": 2819,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "horrors": [
+    "H-0157"
    ]
   },
   "apps/MQSA/copybook/MQSCBC.cpy": {
@@ -3502,8 +3559,8 @@
    "app": "MQSA",
    "library": "jcl",
    "language": "jcl",
-   "sha256": "00a0acc2bca83900b74238efdb4cf7afe80fc6e10edfb20e1a0d92e3793be6d1",
-   "bytes": 4326,
+   "sha256": "74ba37f29fe691a836d899c3e73e933fe272007d07588864c3d9b813bc57c27b",
+   "bytes": 4866,
    "encoding": "utf-8",
    "storage": "lf",
    "key": "key/apps/MQSA.json",
@@ -3515,7 +3572,10 @@
     "H-0152",
     "H-0153",
     "H-0154",
-    "H-0155"
+    "H-0155",
+    "H-0157",
+    "H-0158",
+    "H-0159"
    ]
   },
   "apps/NORD/cobol/KØBREG.cbl": {

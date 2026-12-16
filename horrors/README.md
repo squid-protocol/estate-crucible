@@ -163,6 +163,9 @@ era-neutral syntax horror; blank is untagged.
 | H-0154 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ model queue: MQOPEN of a model queue with a dynamic queue name creates a temporary queue, closed by MQCLOSE with the delete option | `apps/MQSA/cobol/MQSAMDL.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0155 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse with lock: MQGET with MQGMO_BROWSE_FIRST and MQGMO_LOCK locks the browsed message, MQGET with MQGMO_BROWSE_MSG_UNDER_CURSOR and MQGMO_LOCK reads it again | `apps/MQSA/cobol/MQSALCK.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0156 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ unlock: MQGET with MQGMO_UNLOCK alone releases the message locked earlier on the same queue handle | `apps/MQSA/cobol/MQSALCK.cbl` |
+| H-0157 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get under the browse cursor: MQGET with MQGMO_MSG_UNDER_CURSOR removes the message that a browse with MQGMO_LOCK last returned | `apps/MQSA/cobol/MQSAUCR.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0158 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse marks for one handle: MQGMO_MARK_BROWSE_HANDLE marks the browsed message, MQGMO_UNMARKED_BROWSE_MSG skips marked messages, MQGMO_UNMARK_BROWSE_HANDLE clears the mark | `apps/MQSA/cobol/MQSAMRK.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0159 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse marks for a cooperating set: MQOPEN with MQOO_CO_OP, MQGET with MQGMO_MARK_BROWSE_CO_OP, then MQGMO_UNMARK_BROWSE_CO_OP | `apps/MQSA/cobol/MQSACOP.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 
 ## Field-testing defects not planted
 

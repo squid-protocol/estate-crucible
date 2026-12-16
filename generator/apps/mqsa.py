@@ -25,6 +25,9 @@ matches on the correlation identifier) and H-0154 (MQOPEN of a model queue with 
 reply queue deleted by MQCLOSE with the delete option).
 Slice 15: H-0155 (MQGET browse with MQGMO_LOCK, then BROWSE_MSG_UNDER_CURSOR with LOCK to re-read the locked message) and
 H-0156 (MQGET with MQGMO_UNLOCK to release the lock).
+Slice 16: H-0157 (MQGET with MQGMO_MSG_UNDER_CURSOR removes the locked, browsed message), H-0158 (MQGMO_MARK_BROWSE_HANDLE,
+MQGMO_UNMARKED_BROWSE_MSG and MQGMO_UNMARK_BROWSE_HANDLE) and H-0159 (the cooperating-set marks: MQOO_CO_OP open,
+MQGMO_MARK_BROWSE_CO_OP, MQGMO_UNMARK_BROWSE_CO_OP).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -44,6 +47,7 @@ H147 = "H-0147"
 H152 = "H-0152"
 H153, H154 = "H-0153", "H-0154"
 H155, H156 = "H-0155", "H-0156"
+H157, H158, H159 = "H-0157", "H-0158", "H-0159"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -848,6 +852,126 @@ MQSALCK = {
     ],
 }
 
+MQSAUCR = {
+    "member": "MQSAUCR", **ERA,
+    "program_id": "MQSAUCR", "author": AUTHOR,
+    "remarks": ["MQSAUCR - BROWSE THE FIRST ORDER WITH A LOCK, THEN TAKE THAT",
+                "MESSAGE OFF THE QUEUE WITH A GET UNDER THE BROWSE CURSOR."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-GMO", copy=["MQSGMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAUCR", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 10 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSAUCR", "OPEN FAILED"),
+             perform("1000-LOCK"),
+             perform("2000-TAKE"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-LOCK",
+             raw("MOVE 528 TO MQS-GMO-OPTIONS", "MOVE 0 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"]),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSAUCR NOTHING TO TAKE ' WS-REASON", "MOVE 4 TO RETURN-CODE"), goback()])),
+        para("2000-TAKE",
+             raw("MOVE 256 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H157),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAUCR TOOK ' WS-BUF")],
+                 [raw("DISPLAY 'MQSAUCR TAKE FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H157),
+    ],
+}
+
+MQSAMRK = {
+    "member": "MQSAMRK", **ERA,
+    "program_id": "MQSAMRK", "author": AUTHOR,
+    "remarks": ["MQSAMRK - MARK THE FIRST ORDER FOR THIS HANDLE, BROWSE ON TO THE",
+                "NEXT UNMARKED ORDER, THEN CLEAR THE MARK UNDER THE CURSOR."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-GMO", copy=["MQSGMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMRK", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 10 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSAMRK", "OPEN FAILED"),
+             perform("1000-MARK"),
+             perform("2000-NEXT-UNMARKED"),
+             perform("3000-CLEAR"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-MARK",
+             raw("MOVE 1048592 TO MQS-GMO-OPTIONS", "MOVE 0 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H158),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSAMRK NOTHING TO MARK ' WS-REASON", "MOVE 4 TO RETURN-CODE"), goback()]),
+             horror=H158),
+        para("2000-NEXT-UNMARKED",
+             raw("MOVE 16777248 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H158),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAMRK NEXT UNMARKED ' WS-BUF")]),
+             horror=H158),
+        para("3000-CLEAR",
+             raw("MOVE 8390656 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H158),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSAMRK UNMARK FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H158),
+    ],
+}
+
+MQSACOP = {
+    "member": "MQSACOP", **ERA,
+    "program_id": "MQSACOP", "author": AUTHOR,
+    "remarks": ["MQSACOP - OPEN THE ORDER QUEUE AS ONE OF A COOPERATING SET OF",
+                "BROWSERS, MARK THE FIRST ORDER FOR THE SET, THEN UNMARK IT."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-GMO", copy=["MQSGMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSACOP", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 131082 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"], horror=H159),
+             _fail("MQSACOP", "OPEN FAILED"),
+             perform("1000-MARK"),
+             perform("2000-UNMARK"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H159),
+        para("1000-MARK",
+             raw("MOVE 2097168 TO MQS-GMO-OPTIONS", "MOVE 0 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H159),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSACOP NOTHING TO MARK ' WS-REASON", "MOVE 4 TO RETURN-CODE"), goback()]),
+             horror=H159),
+        para("2000-UNMARK",
+             raw("MOVE 4196352 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H159),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSACOP UNMARK FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H159),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1108,6 +1232,9 @@ JOBS = [{
         {"name": "BRW210", "pgm": "MQSABRW", "horror": H153, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "MDL220", "pgm": "MQSAMDL", "horror": H154, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "LCK230", "pgm": "MQSALCK", "horror": H155, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "UCR240", "pgm": "MQSAUCR", "horror": H157, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "MRK250", "pgm": "MQSAMRK", "horror": H158, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "COP260", "pgm": "MQSACOP", "horror": H159, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1165,7 +1292,7 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK],
+                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP],
     "jcl": JOBS,
     "procs": [],
 }
