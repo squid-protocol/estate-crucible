@@ -158,6 +158,7 @@ era-neutral syntax horror; blank is untagged.
 | H-0149 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | DLET: a Get Hold call (GHU) places the segment in the I/O area, then DLET deletes it and its dependents | `apps/HKEP/cobol/HKEPUPD.cbl` |
 | H-0150 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | ISRT of a root segment: one unqualified SSA names the segment type, the new segment is built in the I/O area | `apps/HKEP/cobol/HKEPADD.cbl` |
 | H-0151 | 2 | [#4893](https://github.com/squid-protocol/gitgalaxy/issues/4893) | ims | ISRT of a child segment: a qualified SSA for the parent, then an unqualified SSA for the segment being inserted | `apps/HKEP/cobol/HKEPADD.cbl` |
+| H-0152 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ status call: MQSTAT with MQSTAT_TYPE_ASYNC_ERROR reads the status of earlier asynchronous puts into an MQSTS structure from COPY, in a z/OS batch program | `apps/MQSA/cobol/MQSASTA.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 
 ## Field-testing defects not planted
 

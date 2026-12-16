@@ -1,0 +1,336 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0152",
+ "title": "MQ status call: MQSTAT with MQSTAT_TYPE_ASYNC_ERROR reads the status of earlier asynchronous puts into an MQSTS structure from COPY, in a z/OS batch program",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSASTA: CALL 'MQSTAT' USING WS-HCONN WS-STAT-TYPE WS-STAT WS-COMPCODE WS-REASON; WS-STAT from COPY MQSST; WS-STAT-TYPE is 0 (MQSTAT_TYPE_ASYNC_ERROR)",
+  "MQSA jcl/MQSARUN.jcl STA200: EXEC PGM=MQSASTA"
+ ],
+ "asserts": "MQSASTA holds one call_sites fact for MQSTAT (form literal, called from 1000-STATUS, resolves_to null) with a gaps entry (no estate member holds the MQ stub). WS-STAT carries copy_members MQSST, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSST holds the version-1 MQSTS fields at IBM's lengths (4, 4, 4, 4, 4, 4, 4, 4, 48, 48, 48, 48 = 224 bytes). The key asserts the call shape, the COPY and the field widths only; it models no asynchronous put and no counter value. The call is planted in a batch program because IBM's Table 159 gives MQSTAT a batch (non-RRS) stub name, CSQBSTAT.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications (Developing Applications)",
+   "section": "Table 159. Call names for dynamic linking",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=zos-calls-dynamic-linking",
+   "quote": "MQSTAT CSQBSTAT CSQCSTAT 1 MQSTAT"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications (Developing Applications)",
+   "section": "Table 159. Call names for dynamic linking, columns",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=zos-calls-dynamic-linking",
+   "quote": "MQI call Batch (non-RRS) CICS dynamic call IMS dynamic call"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSTAT - Retrieve status information, COBOL invocation",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqstat-retrieve-status-information",
+   "quote": "CALL 'MQSTAT' USING HCONN, STATTYPE, STAT, COMPCODE, REASON."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSTAT - Retrieve status information, Type",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqstat-retrieve-status-information",
+   "quote": "MQSTAT_TYPE_ASYNC_ERROR Return information about previous asynchronous put operations."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQSTS - Status reporting structure, COBOL declaration",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsts-status-reporting-structure",
+   "quote": "15 MQSTS-PUTSUCCESSCOUNT PIC S9(9) BINARY."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSASTA.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-STATUS",
+      "target": "MQSTAT",
+      "line": 35,
+      "form": "literal",
+      "horror": "H-0152"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQSTAT",
+      "target": "MQSTAT",
+      "line": 35,
+      "resolves_to": null,
+      "horror": "H-0152"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSST",
+      "kind": "copy",
+      "line": 22,
+      "resolves_to": "apps/MQSA/copybook/MQSST.cpy",
+      "horror": "H-0152"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-STAT-TYPE",
+      "pic": "S9(9)",
+      "usage": "COMP",
+      "occurs": null,
+      "redefines": null,
+      "value": "0",
+      "section": "WORKING-STORAGE",
+      "line": 20,
+      "horror": "H-0152"
+     },
+     {
+      "level": 1,
+      "name": "WS-STAT",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 21,
+      "copy_members": [
+       "MQSST"
+      ],
+      "horror": "H-0152",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-STAT-TYPE",
+      "line": 20,
+      "bytes": 4,
+      "fields": [
+       {
+        "name": "WS-STAT-TYPE",
+        "level": 1,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/cobol/MQSASTA.cbl"
+       }
+      ],
+      "horror": "H-0152"
+     },
+     {
+      "record": "WS-STAT",
+      "line": 21,
+      "bytes": 224,
+      "fields": [
+       {
+        "name": "MQS-ST-STRUCID",
+        "level": 5,
+        "pic": "X(4)",
+        "usage": null,
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-COMPCODE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-REASON",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-PUTOK",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 16,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-PUTWARN",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 20,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-PUTFAIL",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 24,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-OBJTYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 28,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-OBJNAME",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 32,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-OBJQMGR",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 80,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-RESOBJ",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 128,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       },
+       {
+        "name": "MQS-ST-RESQMGR",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 176,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSST.cpy"
+       }
+      ],
+      "horror": "H-0152",
+      "depends_on": [
+       "H-0009"
+      ]
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQSTAT",
+      "line": 35,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0152"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSASTA",
+      "target": "MQSASTA",
+      "line": 119,
+      "resolves_to": "apps/MQSA/cobol/MQSASTA.cbl",
+      "horror": "H-0152"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "STA200",
+      "ordinal": 20,
+      "program": "MQSASTA",
+      "exec_proc": null,
+      "cond": null,
+      "line": 119,
+      "horror": "H-0152"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "STA200",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 121,
+      "concat_of": "STEPLIB",
+      "horror": "H-0152"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "STA200",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 122,
+      "concat_of": "STEPLIB",
+      "horror": "H-0152"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSASTA.cbl",
+      "horror": "H-0152"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

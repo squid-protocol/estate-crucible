@@ -14641,6 +14641,604 @@
     "H-0143"
    ]
   },
+  "apps/MQSA/cobol/MQSASTA.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "numbered": false,
+   "lines": 43,
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "programs": [
+    {
+     "program_id": "MQSASTA",
+     "line": 2
+    }
+   ],
+   "units": [
+    {
+     "name": "0000-MAIN",
+     "kind": "paragraph",
+     "section": null,
+     "start_line": 24,
+     "end_line": 33
+    },
+    {
+     "name": "1000-STATUS",
+     "kind": "paragraph",
+     "section": null,
+     "start_line": 34,
+     "end_line": 43
+    }
+   ],
+   "edges": [
+    {
+     "kind": "call",
+     "from": "0000-MAIN",
+     "target": "MQCONN",
+     "line": 25,
+     "form": "literal"
+    },
+    {
+     "kind": "perform",
+     "from": "0000-MAIN",
+     "target": "1000-STATUS",
+     "line": 31
+    },
+    {
+     "kind": "call",
+     "from": "0000-MAIN",
+     "target": "MQDISC",
+     "line": 32,
+     "form": "literal"
+    },
+    {
+     "kind": "call",
+     "from": "1000-STATUS",
+     "target": "MQSTAT",
+     "line": 35,
+     "form": "literal",
+     "horror": "H-0152"
+    }
+   ],
+   "call_sites": [
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "MQCONN",
+     "target": "MQCONN",
+     "line": 25,
+     "resolves_to": null
+    },
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "MQDISC",
+     "target": "MQDISC",
+     "line": 32,
+     "resolves_to": null
+    },
+    {
+     "verb": "CALL",
+     "form": "literal",
+     "operand": "MQSTAT",
+     "target": "MQSTAT",
+     "line": 35,
+     "resolves_to": null,
+     "horror": "H-0152"
+    }
+   ],
+   "copies": [
+    {
+     "member": "MQSST",
+     "kind": "copy",
+     "line": 22,
+     "resolves_to": "apps/MQSA/copybook/MQSST.cpy",
+     "horror": "H-0152"
+    }
+   ],
+   "data_items": [
+    {
+     "level": 1,
+     "name": "WS-QMGR",
+     "pic": "X(48)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'QM01'",
+     "section": "WORKING-STORAGE",
+     "line": 10
+    },
+    {
+     "level": 1,
+     "name": "WS-HCONN",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 11
+    },
+    {
+     "level": 1,
+     "name": "WS-HOBJ",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 12
+    },
+    {
+     "level": 1,
+     "name": "WS-COMPCODE",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 13
+    },
+    {
+     "level": 1,
+     "name": "WS-REASON",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 14
+    },
+    {
+     "level": 1,
+     "name": "WS-OO-OPTIONS",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 15
+    },
+    {
+     "level": 1,
+     "name": "WS-CO-OPTIONS",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 16
+    },
+    {
+     "level": 1,
+     "name": "WS-BUFLEN",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "80",
+     "section": "WORKING-STORAGE",
+     "line": 17
+    },
+    {
+     "level": 1,
+     "name": "WS-DATALEN",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 18
+    },
+    {
+     "level": 1,
+     "name": "WS-BUF",
+     "pic": "X(80)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "WORKING-STORAGE",
+     "line": 19
+    },
+    {
+     "level": 1,
+     "name": "WS-STAT-TYPE",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": "WORKING-STORAGE",
+     "line": 20,
+     "horror": "H-0152"
+    },
+    {
+     "level": 1,
+     "name": "WS-STAT",
+     "pic": null,
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": "WORKING-STORAGE",
+     "line": 21,
+     "copy_members": [
+      "MQSST"
+     ],
+     "horror": "H-0152",
+     "depends_on": [
+      "H-0009"
+     ]
+    }
+   ],
+   "layouts": [
+    {
+     "record": "WS-QMGR",
+     "line": 10,
+     "bytes": 48,
+     "fields": [
+      {
+       "name": "WS-QMGR",
+       "level": 1,
+       "pic": "X(48)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 48,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-HCONN",
+     "line": 11,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-HCONN",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-HOBJ",
+     "line": 12,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-HOBJ",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-COMPCODE",
+     "line": 13,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-COMPCODE",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-REASON",
+     "line": 14,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-REASON",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-OO-OPTIONS",
+     "line": 15,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-OO-OPTIONS",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-CO-OPTIONS",
+     "line": 16,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-CO-OPTIONS",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-BUFLEN",
+     "line": 17,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-BUFLEN",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-DATALEN",
+     "line": 18,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-DATALEN",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-BUF",
+     "line": 19,
+     "bytes": 80,
+     "fields": [
+      {
+       "name": "WS-BUF",
+       "level": 1,
+       "pic": "X(80)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 80,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ]
+    },
+    {
+     "record": "WS-STAT-TYPE",
+     "line": 20,
+     "bytes": 4,
+     "fields": [
+      {
+       "name": "WS-STAT-TYPE",
+       "level": 1,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/cobol/MQSASTA.cbl"
+      }
+     ],
+     "horror": "H-0152"
+    },
+    {
+     "record": "WS-STAT",
+     "line": 21,
+     "bytes": 224,
+     "fields": [
+      {
+       "name": "MQS-ST-STRUCID",
+       "level": 5,
+       "pic": "X(4)",
+       "usage": null,
+       "offset": 0,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-VERSION",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 4,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-COMPCODE",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 8,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-REASON",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 12,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-PUTOK",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 16,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-PUTWARN",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 20,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-PUTFAIL",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 24,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-OBJTYPE",
+       "level": 5,
+       "pic": "S9(9)",
+       "usage": "COMP",
+       "offset": 28,
+       "bytes": 4,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-OBJNAME",
+       "level": 5,
+       "pic": "X(48)",
+       "usage": null,
+       "offset": 32,
+       "bytes": 48,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-OBJQMGR",
+       "level": 5,
+       "pic": "X(48)",
+       "usage": null,
+       "offset": 80,
+       "bytes": 48,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-RESOBJ",
+       "level": 5,
+       "pic": "X(48)",
+       "usage": null,
+       "offset": 128,
+       "bytes": 48,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      },
+      {
+       "name": "MQS-ST-RESQMGR",
+       "level": 5,
+       "pic": "X(48)",
+       "usage": null,
+       "offset": 176,
+       "bytes": 48,
+       "file": "apps/MQSA/copybook/MQSST.cpy"
+      }
+     ],
+     "horror": "H-0152",
+     "depends_on": [
+      "H-0009"
+     ]
+    }
+   ],
+   "entry_points": [
+    {
+     "kind": "PROCEDURE",
+     "program": "MQSASTA",
+     "params": [],
+     "line": 23
+    }
+   ],
+   "data_moves": [
+    {
+     "verb": "MOVE",
+     "source": "12",
+     "source_kind": "literal",
+     "target": "RETURN-CODE",
+     "corresponding": false,
+     "source_refmod": false,
+     "target_refmod": false,
+     "source_refmod_text": null,
+     "target_refmod_text": null,
+     "line": 28
+    },
+    {
+     "verb": "MOVE",
+     "source": "4",
+     "source_kind": "literal",
+     "target": "RETURN-CODE",
+     "corresponding": false,
+     "source_refmod": false,
+     "target_refmod": false,
+     "source_refmod_text": null,
+     "target_refmod_text": null,
+     "line": 42
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "call",
+     "name": "MQCONN",
+     "line": 25,
+     "why": "no member of the estate holds the program"
+    },
+    {
+     "kind": "call",
+     "name": "MQDISC",
+     "line": 32,
+     "why": "no member of the estate holds the program"
+    },
+    {
+     "kind": "call",
+     "name": "MQSTAT",
+     "line": 35,
+     "why": "no member of the estate holds the program",
+     "horror": "H-0152"
+    }
+   ],
+   "horrors": [
+    "H-0152"
+   ]
+  },
   "apps/MQSA/cobol/MQSASUB.cbl": {
    "app": "MQSA",
    "library": "cobol",
@@ -17917,6 +18515,150 @@
     }
    ]
   },
+  "apps/MQSA/copybook/MQSST.cpy": {
+   "app": "MQSA",
+   "library": "copybook",
+   "language": "cobol",
+   "numbered": false,
+   "lines": 13,
+   "compile": {
+    "status": "copybook"
+   },
+   "data_items": [
+    {
+     "level": 5,
+     "name": "MQS-ST-STRUCID",
+     "pic": "X(4)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": "'STAT'",
+     "section": null,
+     "line": 2
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-VERSION",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "1",
+     "section": null,
+     "line": 3
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-COMPCODE",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": null,
+     "line": 4
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-REASON",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": null,
+     "line": 5
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-PUTOK",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": null,
+     "line": 6
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-PUTWARN",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": null,
+     "line": 7
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-PUTFAIL",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "0",
+     "section": null,
+     "line": 8
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-OBJTYPE",
+     "pic": "S9(9)",
+     "usage": "COMP",
+     "occurs": null,
+     "redefines": null,
+     "value": "1",
+     "section": null,
+     "line": 9
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-OBJNAME",
+     "pic": "X(48)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": null,
+     "line": 10
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-OBJQMGR",
+     "pic": "X(48)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": null,
+     "line": 11
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-RESOBJ",
+     "pic": "X(48)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": null,
+     "line": 12
+    },
+    {
+     "level": 5,
+     "name": "MQS-ST-RESQMGR",
+     "pic": "X(48)",
+     "usage": null,
+     "occurs": null,
+     "redefines": null,
+     "value": null,
+     "section": null,
+     "line": 13
+    }
+   ]
+  },
   "apps/MQSA/copybook/MQSTM.cpy": {
    "app": "MQSA",
    "library": "copybook",
@@ -18670,7 +19412,7 @@
    "library": "jcl",
    "language": "jcl",
    "numbered": false,
-   "lines": 117,
+   "lines": 123,
    "compile": {
     "status": "not-cobol"
    },
@@ -18826,6 +19568,15 @@
      "target": "MQSACBF",
      "line": 113,
      "resolves_to": "apps/MQSA/cobol/MQSACBF.cbl"
+    },
+    {
+     "verb": "EXEC PGM",
+     "form": "literal",
+     "operand": "MQSASTA",
+     "target": "MQSASTA",
+     "line": 119,
+     "resolves_to": "apps/MQSA/cobol/MQSASTA.cbl",
+     "horror": "H-0152"
     }
    ],
    "jcl_steps": [
@@ -19018,6 +19769,17 @@
      "exec_proc": null,
      "cond": null,
      "line": 113
+    },
+    {
+     "job": "MQSARUN",
+     "proc": null,
+     "step": "STA200",
+     "ordinal": 20,
+     "program": "MQSASTA",
+     "exec_proc": null,
+     "cond": null,
+     "line": 119,
+     "horror": "H-0152"
     }
    ],
    "jcl_dds": [
@@ -19972,6 +20734,58 @@
      "disp_normal": null,
      "sysout": "*",
      "line": 117
+    },
+    {
+     "job": "MQSARUN",
+     "proc": null,
+     "step": "STA200",
+     "dd": "STEPLIB",
+     "dsn": "PROD.MQSA.LOADLIB",
+     "generation": null,
+     "disp": "SHR",
+     "disp_normal": null,
+     "sysout": null,
+     "line": 120
+    },
+    {
+     "job": "MQSARUN",
+     "proc": null,
+     "step": "STA200",
+     "dd": null,
+     "dsn": "MQM.SCSQAUTH",
+     "generation": null,
+     "disp": "SHR",
+     "disp_normal": null,
+     "sysout": null,
+     "line": 121,
+     "concat_of": "STEPLIB",
+     "horror": "H-0152"
+    },
+    {
+     "job": "MQSARUN",
+     "proc": null,
+     "step": "STA200",
+     "dd": null,
+     "dsn": "MQM.SCSQLOAD",
+     "generation": null,
+     "disp": "SHR",
+     "disp_normal": null,
+     "sysout": null,
+     "line": 122,
+     "concat_of": "STEPLIB",
+     "horror": "H-0152"
+    },
+    {
+     "job": "MQSARUN",
+     "proc": null,
+     "step": "STA200",
+     "dd": "SYSOUT",
+     "dsn": null,
+     "generation": null,
+     "disp": null,
+     "disp_normal": null,
+     "sysout": "*",
+     "line": 123
     }
    ],
    "jcl_datasets": [
@@ -20376,6 +21190,27 @@
      "step": "CBF190",
      "dd": "STEPLIB",
      "line": 116
+    },
+    {
+     "dsn": "PROD.MQSA.LOADLIB",
+     "generation": null,
+     "step": "STA200",
+     "dd": "STEPLIB",
+     "line": 120
+    },
+    {
+     "dsn": "MQM.SCSQAUTH",
+     "generation": null,
+     "step": "STA200",
+     "dd": "STEPLIB",
+     "line": 121
+    },
+    {
+     "dsn": "MQM.SCSQLOAD",
+     "generation": null,
+     "step": "STA200",
+     "dd": "STEPLIB",
+     "line": 122
     }
    ],
    "file_edges": [
@@ -20454,10 +21289,16 @@
     {
      "kind": "exec",
      "target": "apps/MQSA/cobol/MQSACBF.cbl"
+    },
+    {
+     "kind": "exec",
+     "target": "apps/MQSA/cobol/MQSASTA.cbl",
+     "horror": "H-0152"
     }
    ],
    "horrors": [
-    "H-0091"
+    "H-0091",
+    "H-0152"
    ]
   }
  }
