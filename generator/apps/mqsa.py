@@ -19,6 +19,7 @@ Slice 7: H-0142 (MQCB registers a message-consumer callback, MQCTL starts and st
 Slice 9: H-0143 (MQSUBRQ asks for the retained publication of a subscription made with publications on request) and
 H-0144 (a message handle in the version-4 get options of MQGET, 8-byte MsgHandle).
 Slice 11: H-0147 (the callback routine named by function pointer: SET ... TO ENTRY, linked into the registrar).
+Slice 13: H-0152 (MQSTAT reads the status of asynchronous puts into an MQSTS structure; z/OS batch stub CSQBSTAT).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -35,6 +36,7 @@ H142 = "H-0142"
 H143, H144 = "H-0143", "H-0144"
 H145, H146 = "H-0145", "H-0146"
 H147 = "H-0147"
+H152 = "H-0152"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -123,6 +125,20 @@ COPYBOOKS = [
                I(5, "MQS-DLH-APPLNAME", "X(28)"),
                I(5, "MQS-DLH-PUTDATE", "X(8)"),
                I(5, "MQS-DLH-PUTTIME", "X(8)")]},
+    {"member": "MQSST",
+     "header": [" MQSST    - STATUS STRUCTURE (V1), ESTATE STAND-IN"],
+     "items": [I(5, "MQS-ST-STRUCID", "X(4)", value="'STAT'"),
+               I(5, "MQS-ST-VERSION", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-ST-COMPCODE", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-ST-REASON", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-ST-PUTOK", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-ST-PUTWARN", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-ST-PUTFAIL", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-ST-OBJTYPE", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-ST-OBJNAME", "X(48)"),
+               I(5, "MQS-ST-OBJQMGR", "X(48)"),
+               I(5, "MQS-ST-RESOBJ", "X(48)"),
+               I(5, "MQS-ST-RESQMGR", "X(48)")]},
     {"member": "MQSCBD",
      "header": [" MQSCBD   - CALLBACK DESCRIPTOR, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-CBD-OPTIONS", "S9(9)", "COMP", value="0"),
@@ -731,6 +747,30 @@ MQSAMHG = {
 }
 
 
+MQSASTA = {
+    "member": "MQSASTA", **ERA,
+    "program_id": "MQSASTA", "author": AUTHOR,
+    "remarks": ["MQSASTA - ASK THE QUEUE MANAGER FOR THE STATUS OF THE",
+                "ASYNCHRONOUS PUTS MADE UNDER THIS CONNECTION (MQSTAT)."],
+    "ws": _common_ws(I(1, "WS-STAT-TYPE", "S9(9)", "COMP", value="0", horror=H152),
+                     I(1, "WS-STAT", copy=["MQSST"], horror=H152)),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSASTA", "CONNECT FAILED"),
+             perform("1000-STATUS"),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-STATUS",
+             call("MQSTAT", using=["WS-HCONN", "WS-STAT-TYPE", "WS-STAT", "WS-COMPCODE", "WS-REASON"],
+                  horror=H152),
+             if_("WS-COMPCODE = 0",
+                 [raw("DISPLAY 'MQSASTA PUTS OK ' MQS-ST-PUTOK", "DISPLAY 'MQSASTA PUTS FAILED ' MQS-ST-PUTFAIL")],
+                 [raw("DISPLAY 'MQSASTA STATUS FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")])),
+    ],
+}
+
+
 MQSACB2 = {
     "member": "MQSACB2", **ERA,
     "program_id": "MQSACB2", "author": AUTHOR,
@@ -917,6 +957,7 @@ JOBS = [{
         {"name": "MHG170", "pgm": "MQSAMHG", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "PMH180", "pgm": "MQSAPMH", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "CBF190", "pgm": "MQSACBF", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "STA200", "pgm": "MQSASTA", "horror": H152, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -974,7 +1015,7 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH, MQSACBF, MQSACB3],
+                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA],
     "jcl": JOBS,
     "procs": [],
 }

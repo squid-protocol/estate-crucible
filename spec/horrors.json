@@ -4343,6 +4343,51 @@
    ],
    "era": 2,
    "release": "IMS 15.4"
+  },
+  {
+   "id": "H-0152",
+   "title": "MQ status call: MQSTAT with MQSTAT_TYPE_ASYNC_ERROR reads the status of earlier asynchronous puts into an MQSTS structure from COPY, in a z/OS batch program",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSASTA: CALL 'MQSTAT' USING WS-HCONN WS-STAT-TYPE WS-STAT WS-COMPCODE WS-REASON; WS-STAT from COPY MQSST; WS-STAT-TYPE is 0 (MQSTAT_TYPE_ASYNC_ERROR)",
+    "MQSA jcl/MQSARUN.jcl STA200: EXEC PGM=MQSASTA"
+   ],
+   "asserts": "MQSASTA holds one call_sites fact for MQSTAT (form literal, called from 1000-STATUS, resolves_to null) with a gaps entry (no estate member holds the MQ stub). WS-STAT carries copy_members MQSST, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSST holds the version-1 MQSTS fields at IBM's lengths (4, 4, 4, 4, 4, 4, 4, 4, 48, 48, 48, 48 = 224 bytes). The key asserts the call shape, the COPY and the field widths only; it models no asynchronous put and no counter value. The call is planted in a batch program because IBM's Table 159 gives MQSTAT a batch (non-RRS) stub name, CSQBSTAT.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications (Developing Applications)",
+     "section": "Table 159. Call names for dynamic linking",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=zos-calls-dynamic-linking",
+     "quote": "MQSTAT CSQBSTAT CSQCSTAT 1 MQSTAT"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications (Developing Applications)",
+     "section": "Table 159. Call names for dynamic linking, columns",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=zos-calls-dynamic-linking",
+     "quote": "MQI call Batch (non-RRS) CICS dynamic call IMS dynamic call"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSTAT - Retrieve status information, COBOL invocation",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqstat-retrieve-status-information",
+     "quote": "CALL 'MQSTAT' USING HCONN, STATTYPE, STAT, COMPCODE, REASON."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSTAT - Retrieve status information, Type",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqstat-retrieve-status-information",
+     "quote": "MQSTAT_TYPE_ASYNC_ERROR Return information about previous asynchronous put operations."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQSTS - Status reporting structure, COBOL declaration",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqsts-status-reporting-structure",
+     "quote": "15 MQSTS-PUTSUCCESSCOUNT PIC S9(9) BINARY."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

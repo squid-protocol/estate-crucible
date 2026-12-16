@@ -106,5 +106,14 @@ field names CICS on z/OS as unsupported; the plant is batch. GnuCOBOL has no `FU
 a compile-check variant (`PROGRAM-POINTER`). `generator/data.py` now sizes a `FUNCTION-POINTER` item (4 bytes, LP(32)). The key
 asserts no call and no reference edge from `MQSACBF` to `MQSACB3`.
 
-Remaining slices: MQSTAT (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
+Slice 13 plants MQSTAT (`MQSASTA`, H-0152, the stand-in copybook `MQSST`, `MQSARUN` step `STA200`), superseding the "plants
+nothing" notes of slices 8 and 10. The earlier runs read the MQ 9.4 call pages, which carry no platform line. The z/OS confirmation
+is in the IBM MQ 9.4 Developing Applications book, Table 159 "Call names for dynamic linking": `MQSTAT  CSQBSTAT  CSQCSTAT  MQSTAT`
+(batch non-RRS, CICS, IMS), with the CICS footnote that MQSTAT needs the CICS-supplied stub `DFHMQSTB`. The reference's MQSTAT page
+gives the COBOL invocation and `MQSTAT_TYPE_ASYNC_ERROR` (0) as the type that works on every connection; the reconnection types are
+client-connection only (reason 2012 otherwise) and are not planted. The plant is batch and links nothing new. The key asserts the
+call shape, the COPY and the 224-byte version-1 MQSTS layout only. Still not planted: MQBEGIN (see PR #55) and MQPUT distribution
+lists (IBM: not supported on z/OS).
+
+Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).

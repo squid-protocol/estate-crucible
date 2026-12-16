@@ -220,28 +220,28 @@
   "ims_gen"
  ],
  "fact_totals": {
-  "programs": 97,
-  "units": 267,
-  "edges": 325,
-  "call_sites": 272,
-  "copies": 141,
-  "data_items": 1232,
-  "layouts": 611,
+  "programs": 98,
+  "units": 269,
+  "edges": 329,
+  "call_sites": 276,
+  "copies": 142,
+  "data_items": 1256,
+  "layouts": 623,
   "sql_statements": 6,
   "sql_tables": 3,
-  "jcl_steps": 111,
-  "jcl_dds": 364,
+  "jcl_steps": 112,
+  "jcl_dds": 368,
   "screen_fields": 16,
   "csd_resources": 48,
   "transactions": 8,
   "cics_resources": 13,
-  "jcl_datasets": 202,
+  "jcl_datasets": 205,
   "file_control": 34,
-  "entry_points": 97,
-  "file_edges": 65,
-  "data_moves": 395,
+  "entry_points": 98,
+  "file_edges": 66,
+  "data_moves": 397,
   "copy_collisions": 9,
-  "gaps": 159,
+  "gaps": 162,
   "dead": 11,
   "jcl_utility_cards": 92,
   "jcl_outputs": 3,
@@ -675,7 +675,8 @@
   "H-0148",
   "H-0149",
   "H-0150",
-  "H-0151"
+  "H-0151",
+  "H-0152"
  ],
  "members": {
   "apps/ACCT/cobol/ACCTAUD.cbl": {
@@ -3101,6 +3102,24 @@
     "H-0143"
    ]
   },
+  "apps/MQSA/cobol/MQSASTA.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "ad7601ca3ee60fd56151af411d47d01128fa730d9341982a5fce12295de5a94b",
+   "bytes": 1868,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "horrors": [
+    "H-0152"
+   ]
+  },
   "apps/MQSA/cobol/MQSASUB.cbl": {
    "app": "MQSA",
    "library": "cobol",
@@ -3350,6 +3369,19 @@
     "status": "copybook"
    }
   },
+  "apps/MQSA/copybook/MQSST.cpy": {
+   "app": "MQSA",
+   "library": "copybook",
+   "language": "cobol",
+   "sha256": "2a833f15b6b46ec4fca70825ab444e584692639c4d00c9ebf092e34bda1cd599",
+   "bytes": 749,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "copybook"
+   }
+  },
   "apps/MQSA/copybook/MQSTM.cpy": {
    "app": "MQSA",
    "library": "copybook",
@@ -3398,8 +3430,8 @@
    "app": "MQSA",
    "library": "jcl",
    "language": "jcl",
-   "sha256": "b4e9f04e4faf691e90e0657bee202b309bada3b269b8e9d7e851414211158635",
-   "bytes": 3606,
+   "sha256": "fde8276f29dce25ec80f33c082e4fca8f8a7453f8eefbdfe2f9378a21fe2bec1",
+   "bytes": 3786,
    "encoding": "utf-8",
    "storage": "lf",
    "key": "key/apps/MQSA.json",
@@ -3407,7 +3439,8 @@
     "status": "not-cobol"
    },
    "horrors": [
-    "H-0091"
+    "H-0091",
+    "H-0152"
    ]
   },
   "apps/NORD/cobol/KØBREG.cbl": {
