@@ -4388,6 +4388,72 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0153",
+   "title": "MQ browse: a queue opened with MQOO_BROWSE is read with MQGET BROWSE_FIRST then BROWSE_NEXT in a loop, then a destructive MQGET matches on the correlation identifier",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSABRW: MOVE 10 TO WS-OO-OPTIONS; CALL 'MQOPEN' ...; MOVE 16 / 32 TO MQS-GMO-OPTIONS before MQGET in 1000-BROWSE and 2000-NEXT; MOVE 2 TO MQS-GMO-MATCH and MOVE WS-WANT-CORREL TO MQS-CORRELID before the MQGET in 3000-TAKE",
+    "MQSA jcl/MQSARUN.jcl BRW210: EXEC PGM=MQSABRW"
+   ],
+   "asserts": "MQSABRW holds call_sites facts for MQOPEN (from 0000-MAIN), MQGET (one each from 1000-BROWSE, 2000-NEXT and 3000-TAKE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 2000-NEXT is the target of a PERFORM UNTIL loop in 0000-MAIN. The key asserts the call shapes and the control flow only: the option words 10, 16, 32, 1 and the match word 2 are the estate's own stand-in values and no browse-cursor or matching behaviour is modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options field, Browse options",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "When a queue is opened with the MQOO_BROWSE option, a browse cursor is established, positioned logically before the first message on the queue."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQOPEN - Options, MQOO_BROWSE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqopen-open-object",
+     "quote": "An MQOPEN call with the MQOO_BROWSE option establishes a browse cursor, and positions it logically before the first message on the queue"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_CORREL_ID",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message to be retrieved must have a correlation identifier that matches the value of the CorrelId field in the MsgDesc parameter of the MQGET call."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0154",
+   "title": "MQ model queue: MQOPEN of a model queue with a dynamic queue name creates a temporary queue, closed by MQCLOSE with the delete option",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAMDL: MOVE 'ORDREP.*' TO MQS-ODM-DYNQNAME; CALL 'MQOPEN' USING WS-HCONN WS-MODEL-OD ...; WS-MODEL-OD from COPY MQSODM; CALL 'MQCLOSE' USING WS-HCONN WS-HREPLY WS-DEL-OPTIONS ...",
+    "MQSA jcl/MQSARUN.jcl MDL220: EXEC PGM=MQSAMDL"
+   ],
+   "asserts": "MQSAMDL holds call_sites facts for MQCONN, MQOPEN (from 1000-MAKE-REPLYQ over the model descriptor, and from 2000-REQUEST), MQPUT, MQCLOSE (from 2000-REQUEST and from 0000-MAIN) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub). WS-MODEL-OD carries copy_members MQSODM, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSODM holds the object type, object name, queue manager name and dynamic queue name (4, 48, 48, 48 = 148 bytes). The key asserts the call shapes and the COPY only; the dynamic queue name, its asterisk expansion and the delete option value 1 are not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQOD - DynamicQName",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqod-object-descriptor",
+     "quote": "This is the name of a dynamic queue that is to be created by the MQOPEN call. This is of relevance only when ObjectName specifies the name of a model queue; in all other cases DynamicQName is ignored."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQCLOSE - Usage notes",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqclose-close-object",
+     "quote": "For a dynamic queue, you can specify the MQCO_DELETE and MQCO_DELETE_PURGE options regardless of the options specified on the corresponding MQOPEN call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQOD - COBOL declaration",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqod-object-descriptor",
+     "quote": "15 MQOD-DYNAMICQNAME PIC X(48)."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

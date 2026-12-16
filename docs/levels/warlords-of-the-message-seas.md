@@ -28,6 +28,8 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSACB2` | the callback routine `MQSCBD` names: five LINKAGE parameters, MQCMIT inside it; no CALL and no step names it | H-0145 |
 | `MQSAPMH` + `MQSARUN` step `PMH180` | MQPUT with message handles in the version-3 put options (`COPY MQSPMOH`, 8-byte `S9(18)` handles) | H-0146 |
 | `MQSACBF` + `MQSACB3` + `MQSARUN` step `CBF190`, `MQSALNK` step `LKCBF30` | callback named by function pointer: `SET ... TO ENTRY`, `COPY MQSCBDF` (`FUNCTION-POINTER`), both objects link-edited into one load module | H-0147 |
+| `MQSABRW` + `MQSARUN` step `BRW210` | MQOPEN with the browse option, MQGET BROWSE_FIRST then BROWSE_NEXT in a `PERFORM UNTIL` loop, then a destructive MQGET matching on the correlation id | H-0153 |
+| `MQSAMDL` + `MQSARUN` step `MDL220` | MQOPEN of a model queue (`COPY MQSODM`, dynamic queue name `ORDREP.*`), the temporary queue named as reply-to in an MQPUT, MQCLOSE with the delete option | H-0154 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -114,6 +116,13 @@ gives the COBOL invocation and `MQSTAT_TYPE_ASYNC_ERROR` (0) as the type that wo
 client-connection only (reason 2012 otherwise) and are not planted. The plant is batch and links nothing new. The key asserts the
 call shape, the COPY and the 224-byte version-1 MQSTS layout only. Still not planted: MQBEGIN (see PR #55) and MQPUT distribution
 lists (IBM: not supported on z/OS).
+
+Slice 14 adds `MQSABRW` (H-0153) and `MQSAMDL` (H-0154), the stand-in copybook `MQSODM` (148 bytes) and `MQSARUN` steps `BRW210`,
+`MDL220`. Citations are IBM MQ 9.4 (`release` set); the quotes were read from the local copy of the Developing Applications
+Reference (`mq94.refdev`), and the page URLs follow the topic slugs of the earlier slices (not fetched: the IBM site answers
+a redirect only). Browse, match-by-correlation-id and model queues are MQI behaviour on every platform, z/OS included (MQOPEN and
+MQGET are core z/OS calls); the plant is batch. Not planted: MQGMO_BROWSE_MSG_UNDER_CURSOR with MQGMO_LOCK and MQGMO_UNLOCK (the next
+browse slice would), MQPUT with grouping and segmentation, and MQBEGIN (PR #55). The key asserts call shapes and flow only.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).

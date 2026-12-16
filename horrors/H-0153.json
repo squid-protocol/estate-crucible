@@ -1,0 +1,515 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0153",
+ "title": "MQ browse: a queue opened with MQOO_BROWSE is read with MQGET BROWSE_FIRST then BROWSE_NEXT in a loop, then a destructive MQGET matches on the correlation identifier",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSABRW: MOVE 10 TO WS-OO-OPTIONS; CALL 'MQOPEN' ...; MOVE 16 / 32 TO MQS-GMO-OPTIONS before MQGET in 1000-BROWSE and 2000-NEXT; MOVE 2 TO MQS-GMO-MATCH and MOVE WS-WANT-CORREL TO MQS-CORRELID before the MQGET in 3000-TAKE",
+  "MQSA jcl/MQSARUN.jcl BRW210: EXEC PGM=MQSABRW"
+ ],
+ "asserts": "MQSABRW holds call_sites facts for MQOPEN (from 0000-MAIN), MQGET (one each from 1000-BROWSE, 2000-NEXT and 3000-TAKE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 2000-NEXT is the target of a PERFORM UNTIL loop in 0000-MAIN. The key asserts the call shapes and the control flow only: the option words 10, 16, 32, 1 and the match word 2 are the estate's own stand-in values and no browse-cursor or matching behaviour is modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options field, Browse options",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "When a queue is opened with the MQOO_BROWSE option, a browse cursor is established, positioned logically before the first message on the queue."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQOPEN - Options, MQOO_BROWSE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqopen-open-object",
+   "quote": "An MQOPEN call with the MQOO_BROWSE option establishes a browse cursor, and positions it logically before the first message on the queue"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - MatchOptions, MQMO_MATCH_CORREL_ID",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The message to be retrieved must have a correlation identifier that matches the value of the CorrelId field in the MsgDesc parameter of the MQGET call."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSABRW.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 31,
+      "end_line": 56,
+      "horror": "H-0153"
+     },
+     {
+      "name": "1000-BROWSE",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 57,
+      "end_line": 67,
+      "horror": "H-0153"
+     },
+     {
+      "name": "2000-NEXT",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 68,
+      "end_line": 77,
+      "horror": "H-0153"
+     },
+     {
+      "name": "3000-TAKE",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 78,
+      "end_line": 90,
+      "horror": "H-0153"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 32,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQOPEN",
+      "line": 40,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-BROWSE",
+      "line": 48,
+      "horror": "H-0153"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "2000-NEXT",
+      "line": 49,
+      "horror": "H-0153"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "3000-TAKE",
+      "line": 50,
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 51,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 54,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "1000-BROWSE",
+      "target": "MQGET",
+      "line": 60,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "2000-NEXT",
+      "target": "MQGET",
+      "line": 70,
+      "form": "literal",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "from": "3000-TAKE",
+      "target": "MQGET",
+      "line": 82,
+      "form": "literal",
+      "horror": "H-0153"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 32,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQOPEN",
+      "target": "MQOPEN",
+      "line": 40,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 51,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 54,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 60,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 70,
+      "resolves_to": null,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 82,
+      "resolves_to": null,
+      "horror": "H-0153"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 35,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS.IN'",
+      "source_kind": "literal",
+      "target": "MQS-OBJNAME",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 38,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "10",
+      "source_kind": "literal",
+      "target": "WS-OO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 39,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 45,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "16",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 58,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 59,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "ADD",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-SEEN",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 64,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "32",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "ADD",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-SEEN",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 74,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 79,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2",
+      "source_kind": "literal",
+      "target": "MQS-GMO-MATCH",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 80,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "WS-WANT-CORREL",
+      "source_kind": "item",
+      "target": "MQS-CORRELID",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 81,
+      "horror": "H-0153"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 89,
+      "horror": "H-0153"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 32,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQOPEN",
+      "line": 40,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 51,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 54,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 60,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 70,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 82,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0153"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSABRW",
+      "target": "MQSABRW",
+      "line": 125,
+      "resolves_to": "apps/MQSA/cobol/MQSABRW.cbl",
+      "horror": "H-0153"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "BRW210",
+      "ordinal": 21,
+      "program": "MQSABRW",
+      "exec_proc": null,
+      "cond": null,
+      "line": 125,
+      "horror": "H-0153"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "BRW210",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 127,
+      "concat_of": "STEPLIB",
+      "horror": "H-0153"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "BRW210",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 128,
+      "concat_of": "STEPLIB",
+      "horror": "H-0153"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSABRW.cbl",
+      "horror": "H-0153"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

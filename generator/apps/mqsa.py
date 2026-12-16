@@ -20,6 +20,9 @@ Slice 9: H-0143 (MQSUBRQ asks for the retained publication of a subscription mad
 H-0144 (a message handle in the version-4 get options of MQGET, 8-byte MsgHandle).
 Slice 11: H-0147 (the callback routine named by function pointer: SET ... TO ENTRY, linked into the registrar).
 Slice 13: H-0152 (MQSTAT reads the status of asynchronous puts into an MQSTS structure; z/OS batch stub CSQBSTAT).
+Slice 14: H-0153 (MQGET browse: MQOO_BROWSE open, BROWSE_FIRST / BROWSE_NEXT cursor loop, then a destructive get that
+matches on the correlation identifier) and H-0154 (MQOPEN of a model queue with a dynamic queue name, the temporary
+reply queue deleted by MQCLOSE with the delete option).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -37,6 +40,7 @@ H143, H144 = "H-0143", "H-0144"
 H145, H146 = "H-0145", "H-0146"
 H147 = "H-0147"
 H152 = "H-0152"
+H153, H154 = "H-0153", "H-0154"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -77,6 +81,12 @@ COPYBOOKS = [
                I(5, "MQS-SRO-VERSION", "S9(9)", "COMP", value="1"),
                I(5, "MQS-SRO-OPTIONS", "S9(9)", "COMP", value="0"),
                I(5, "MQS-SRO-NUMPUBS", "S9(9)", "COMP", value="0")]},
+    {"member": "MQSODM",
+     "header": [" MQSODM   - OBJECT DESCRIPTOR WITH DYNAMIC QUEUE NAME, STAND-IN"],
+     "items": [I(5, "MQS-ODM-OBJTYPE", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-ODM-OBJNAME", "X(48)"),
+               I(5, "MQS-ODM-OBJQMGR", "X(48)"),
+               I(5, "MQS-ODM-DYNQNAME", "X(48)")]},
     {"member": "MQSGMOH",
      "header": [" MQSGMOH  - GET OPTIONS V4 WITH MESSAGE HANDLE, ESTATE STAND-IN"],
      "items": [I(5, "MQS-GMOH-VERSION", "S9(9)", "COMP", value="4"),
@@ -701,6 +711,95 @@ MQSASRQ = {
     ],
 }
 
+MQSABRW = {
+    "member": "MQSABRW", **ERA,
+    "program_id": "MQSABRW", "author": AUTHOR,
+    "remarks": ["MQSABRW - BROWSE THE ORDER QUEUE WITHOUT TAKING ANYTHING, THEN",
+                "TAKE THE ONE MESSAGE WHOSE CORRELATION ID MATCHES."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-GMO", copy=["MQSGMO"]),
+        I(1, "WS-DONE-FLAG", "X", value="'N'", kids=[I(88, "WS-DONE", value="'Y'")]),
+        I(1, "WS-SEEN", "9(5)", value="ZERO"),
+        I(1, "WS-WANT-CORREL", "X(24)", value="'ORD00002'")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSABRW", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 10 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"], horror=H153),
+             _fail("MQSABRW", "OPEN FAILED"),
+             perform("1000-BROWSE"),
+             perform("2000-NEXT", until="WS-DONE"),
+             perform("3000-TAKE"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             raw("DISPLAY 'MQSABRW SEEN ' WS-SEEN"),
+             goback(), horror=H153),
+        para("1000-BROWSE",
+             raw("MOVE 16 TO MQS-GMO-OPTIONS", "MOVE 0 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H153),
+             if_("WS-COMPCODE = 0", [raw("ADD 1 TO WS-SEEN")], [raw("SET WS-DONE TO TRUE")]),
+             horror=H153),
+        para("2000-NEXT",
+             raw("MOVE 32 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H153),
+             if_("WS-COMPCODE = 0", [raw("ADD 1 TO WS-SEEN")], [raw("SET WS-DONE TO TRUE")]),
+             horror=H153),
+        para("3000-TAKE",
+             raw("MOVE 1 TO MQS-GMO-OPTIONS", "MOVE 2 TO MQS-GMO-MATCH",
+                 "MOVE WS-WANT-CORREL TO MQS-CORRELID"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H153),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSABRW TOOK ' WS-BUF")],
+                 [raw("DISPLAY 'MQSABRW TAKE FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H153),
+    ],
+}
+
+MQSAMDL = {
+    "member": "MQSAMDL", **ERA,
+    "program_id": "MQSAMDL", "author": AUTHOR,
+    "remarks": ["MQSAMDL - OPEN A MODEL QUEUE TO MAKE A TEMPORARY REPLY QUEUE,",
+                "NAME IT IN A REQUEST, THEN DELETE IT WITH MQCLOSE."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-PMO", copy=["MQSPMO"]),
+        I(1, "WS-MODEL-OD", copy=["MQSODM"], horror=H154),
+        I(1, "WS-HREPLY", "S9(9)", "COMP", value="0"),
+        I(1, "WS-DEL-OPTIONS", "S9(9)", "COMP", value="1")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMDL", "CONNECT FAILED"),
+             perform("1000-MAKE-REPLYQ"),
+             perform("2000-REQUEST"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HREPLY", "WS-DEL-OPTIONS", "WS-COMPCODE", "WS-REASON"],
+                  horror=H154),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback(), horror=H154),
+        para("1000-MAKE-REPLYQ",
+             raw("MOVE 'ORDERS.REPLY.MODEL' TO MQS-ODM-OBJNAME", "MOVE 'ORDREP.*' TO MQS-ODM-DYNQNAME",
+                 "MOVE 1 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-MODEL-OD", "WS-OO-OPTIONS", "WS-HREPLY",
+                                   "WS-COMPCODE", "WS-REASON"], horror=H154),
+             _fail("MQSAMDL", "MODEL OPEN FAILED"), horror=H154),
+        para("2000-REQUEST",
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 16 TO WS-OO-OPTIONS",
+                 "MOVE MQS-ODM-DYNQNAME TO MQS-REPLYQ"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSAMDL", "OPEN FAILED"),
+             raw("MOVE 2 TO MQS-PMO-OPTIONS", "MOVE 'STATUS ORD00001' TO WS-BUF"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"])),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -958,6 +1057,8 @@ JOBS = [{
         {"name": "PMH180", "pgm": "MQSAPMH", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "CBF190", "pgm": "MQSACBF", "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "STA200", "pgm": "MQSASTA", "horror": H152, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "BRW210", "pgm": "MQSABRW", "horror": H153, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "MDL220", "pgm": "MQSAMDL", "horror": H154, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1015,7 +1116,7 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA],
+                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL],
     "jcl": JOBS,
     "procs": [],
 }
