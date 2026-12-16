@@ -161,6 +161,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0152 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ status call: MQSTAT with MQSTAT_TYPE_ASYNC_ERROR reads the status of earlier asynchronous puts into an MQSTS structure from COPY, in a z/OS batch program | `apps/MQSA/cobol/MQSASTA.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0153 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse: a queue opened with MQOO_BROWSE is read with MQGET BROWSE_FIRST then BROWSE_NEXT in a loop, then a destructive MQGET matches on the correlation identifier | `apps/MQSA/cobol/MQSABRW.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0154 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ model queue: MQOPEN of a model queue with a dynamic queue name creates a temporary queue, closed by MQCLOSE with the delete option | `apps/MQSA/cobol/MQSAMDL.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0155 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ browse with lock: MQGET with MQGMO_BROWSE_FIRST and MQGMO_LOCK locks the browsed message, MQGET with MQGMO_BROWSE_MSG_UNDER_CURSOR and MQGMO_LOCK reads it again | `apps/MQSA/cobol/MQSALCK.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0156 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ unlock: MQGET with MQGMO_UNLOCK alone releases the message locked earlier on the same queue handle | `apps/MQSA/cobol/MQSALCK.cbl` |
 
 ## Field-testing defects not planted
 

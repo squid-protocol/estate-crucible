@@ -30,6 +30,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSACBF` + `MQSACB3` + `MQSARUN` step `CBF190`, `MQSALNK` step `LKCBF30` | callback named by function pointer: `SET ... TO ENTRY`, `COPY MQSCBDF` (`FUNCTION-POINTER`), both objects link-edited into one load module | H-0147 |
 | `MQSABRW` + `MQSARUN` step `BRW210` | MQOPEN with the browse option, MQGET BROWSE_FIRST then BROWSE_NEXT in a `PERFORM UNTIL` loop, then a destructive MQGET matching on the correlation id | H-0153 |
 | `MQSAMDL` + `MQSARUN` step `MDL220` | MQOPEN of a model queue (`COPY MQSODM`, dynamic queue name `ORDREP.*`), the temporary queue named as reply-to in an MQPUT, MQCLOSE with the delete option | H-0154 |
+| `MQSALCK` + `MQSARUN` step `LCK230` | MQGET browse with the lock option (`BROWSE_FIRST` + `LOCK` = 528), `BROWSE_MSG_UNDER_CURSOR` + `LOCK` (2560) to re-read it, then MQGET with `UNLOCK` (1024) | H-0155, H-0156 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -123,6 +124,14 @@ Reference (`mq94.refdev`), and the page URLs follow the topic slugs of the earli
 a redirect only). Browse, match-by-correlation-id and model queues are MQI behaviour on every platform, z/OS included (MQOPEN and
 MQGET are core z/OS calls); the plant is batch. Not planted: MQGMO_BROWSE_MSG_UNDER_CURSOR with MQGMO_LOCK and MQGMO_UNLOCK (the next
 browse slice would), MQPUT with grouping and segmentation, and MQBEGIN (PR #55). The key asserts call shapes and flow only.
+
+Slice 15 adds `MQSALCK` (H-0155, H-0156) and `MQSARUN` step `LCK230`; no new copybook. Citations are IBM MQ 9.4 (`release` set),
+quoted from the local copy of the Developing Applications Reference (`mq94.refdev`, MQGMO Options: Browse options and Lock
+options; page URLs as in slice 14, not fetched). The option words are the IBM constants summed (BROWSE_FIRST 16, LOCK 512,
+UNLOCK 1024, BROWSE_MSG_UNDER_CURSOR 2048). The plant avoids the combinations IBM marks invalid (LOCK with syncpoint, UNLOCK with
+BROWSE_MSG_UNDER_CURSOR). Not planted: MQGMO_MSG_UNDER_CURSOR (destructive get of the locked message), MQGMO_MARK_BROWSE_HANDLE /
+CO_OP, MQPUT with grouping and segmentation, MQBEGIN (PR #55). The key asserts call shapes and flow only. PR #55 also edits
+this file's tail; keep both notes on merge.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).

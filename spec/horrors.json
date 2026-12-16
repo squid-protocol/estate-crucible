@@ -4454,6 +4454,65 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0155",
+   "title": "MQ browse with lock: MQGET with MQGMO_BROWSE_FIRST and MQGMO_LOCK locks the browsed message, MQGET with MQGMO_BROWSE_MSG_UNDER_CURSOR and MQGMO_LOCK reads it again",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSALCK: MOVE 528 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-LOCK; MOVE 2560 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 2000-REREAD",
+    "MQSA jcl/MQSARUN.jcl LCK230: EXEC PGM=MQSALCK"
+   ],
+   "asserts": "MQSALCK holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-LOCK, one from 2000-REREAD and one from 3000-RELEASE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-LOCK, 2000-REREAD and 3000-RELEASE in that order. The key asserts the call shapes and the control flow only: the option words 528 (MQGMO_BROWSE_FIRST + MQGMO_LOCK = 16 + 512) and 2560 (MQGMO_BROWSE_MSG_UNDER_CURSOR + MQGMO_LOCK = 2048 + 512) are the IBM constant values summed, and no lock state is modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Lock the message that is browsed, so that the message becomes invisible to any other handle open for the queue."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Only one message can be locked for each queue handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_BROWSE_MSG_UNDER_CURSOR",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If there is no locked message and there is a message under the browse cursor, it is locked and returned to the application. If there is no message under the browse cursor, the call fails."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0156",
+   "title": "MQ unlock: MQGET with MQGMO_UNLOCK alone releases the message locked earlier on the same queue handle",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSALCK: MOVE 1024 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 3000-RELEASE"
+   ],
+   "asserts": "MQSALCK holds a call_sites fact for the MQGET called from 3000-RELEASE, form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub), reached by the PERFORM in 0000-MAIN that follows 2000-REREAD. The key asserts the call shape and the control flow only: the option word 1024 is the IBM value of MQGMO_UNLOCK and the MQRC_NO_MSG_LOCKED warning is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Lock options, MQGMO_UNLOCK",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message to be unlocked must have been previously locked by an MQGET call with the MQGMO_LOCK option. If there is no message locked for this handle, the call completes with MQCC_WARNING and MQRC_NO_MSG_LOCKED."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Issuing another MQGET call for this handle with MQGMO_UNLOCK."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

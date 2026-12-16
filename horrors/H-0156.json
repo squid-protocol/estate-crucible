@@ -1,0 +1,106 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0156",
+ "title": "MQ unlock: MQGET with MQGMO_UNLOCK alone releases the message locked earlier on the same queue handle",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSALCK: MOVE 1024 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 3000-RELEASE"
+ ],
+ "asserts": "MQSALCK holds a call_sites fact for the MQGET called from 3000-RELEASE, form literal with resolves_to null and a gaps entry (no estate member holds the MQ stub), reached by the PERFORM in 0000-MAIN that follows 2000-REREAD. The key asserts the call shape and the control flow only: the option word 1024 is the IBM value of MQGMO_UNLOCK and the MQRC_NO_MSG_LOCKED warning is not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Lock options, MQGMO_UNLOCK",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The message to be unlocked must have been previously locked by an MQGET call with the MQGMO_LOCK option. If there is no message locked for this handle, the call completes with MQCC_WARNING and MQRC_NO_MSG_LOCKED."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Issuing another MQGET call for this handle with MQGMO_UNLOCK."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSALCK.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "3000-RELEASE",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 71,
+      "end_line": 79,
+      "horror": "H-0156"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "3000-RELEASE",
+      "target": "MQGET",
+      "line": 73,
+      "form": "literal",
+      "horror": "H-0156"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 73,
+      "resolves_to": null,
+      "horror": "H-0156"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "1024",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 72,
+      "horror": "H-0156"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 78,
+      "horror": "H-0156"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 73,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0156"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
