@@ -1,0 +1,183 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0157",
+ "title": "MQ get under the browse cursor: MQGET with MQGMO_MSG_UNDER_CURSOR removes the message that a browse with MQGMO_LOCK last returned",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAUCR: MOVE 256 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 2000-TAKE",
+  "MQSA jcl/MQSARUN.jcl UCR240: EXEC PGM=MQSAUCR"
+ ],
+ "asserts": "MQSAUCR holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-LOCK and one from 2000-TAKE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-LOCK then 2000-TAKE. The key asserts the call shapes and the control flow only: the option word 256 is the IBM value of MQGMO_MSG_UNDER_CURSOR (a non-browse get) and the word 528 in 1000-LOCK is BROWSE_FIRST + LOCK as in H-0155; no cursor or lock state is modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_MSG_UNDER_CURSOR",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Retrieve the message pointed to by the browse cursor, regardless of the MQMO_* options specified in the MatchOptions field in MQGMO. The message is removed from the queue."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_MSG_UNDER_CURSOR",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "It is also an error if the queue was not opened both for browse and for input."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The locked message is always the one under the browse cursor. The message can be removed from the queue by a later MQGET call that specifies the MQGMO_MSG_UNDER_CURSOR option."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAUCR.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-TAKE",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 62,
+      "end_line": 72,
+      "horror": "H-0157"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-TAKE",
+      "target": "MQGET",
+      "line": 64,
+      "form": "literal",
+      "horror": "H-0157"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 64,
+      "resolves_to": null,
+      "horror": "H-0157"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "256",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 63,
+      "horror": "H-0157"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 71,
+      "horror": "H-0157"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 64,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0157"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAUCR",
+      "target": "MQSAUCR",
+      "line": 143,
+      "resolves_to": "apps/MQSA/cobol/MQSAUCR.cbl",
+      "horror": "H-0157"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "UCR240",
+      "ordinal": 24,
+      "program": "MQSAUCR",
+      "exec_proc": null,
+      "cond": null,
+      "line": 143,
+      "horror": "H-0157"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "UCR240",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 145,
+      "concat_of": "STEPLIB",
+      "horror": "H-0157"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "UCR240",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 146,
+      "concat_of": "STEPLIB",
+      "horror": "H-0157"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAUCR.cbl",
+      "horror": "H-0157"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

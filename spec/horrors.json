@@ -4513,6 +4513,111 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0157",
+   "title": "MQ get under the browse cursor: MQGET with MQGMO_MSG_UNDER_CURSOR removes the message that a browse with MQGMO_LOCK last returned",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAUCR: MOVE 256 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 2000-TAKE",
+    "MQSA jcl/MQSARUN.jcl UCR240: EXEC PGM=MQSAUCR"
+   ],
+   "asserts": "MQSAUCR holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-LOCK and one from 2000-TAKE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-LOCK then 2000-TAKE. The key asserts the call shapes and the control flow only: the option word 256 is the IBM value of MQGMO_MSG_UNDER_CURSOR (a non-browse get) and the word 528 in 1000-LOCK is BROWSE_FIRST + LOCK as in H-0155; no cursor or lock state is modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_MSG_UNDER_CURSOR",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Retrieve the message pointed to by the browse cursor, regardless of the MQMO_* options specified in the MatchOptions field in MQGMO. The message is removed from the queue."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_MSG_UNDER_CURSOR",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "It is also an error if the queue was not opened both for browse and for input."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The locked message is always the one under the browse cursor. The message can be removed from the queue by a later MQGET call that specifies the MQGMO_MSG_UNDER_CURSOR option."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0158",
+   "title": "MQ browse marks for one handle: MQGMO_MARK_BROWSE_HANDLE marks the browsed message, MQGMO_UNMARKED_BROWSE_MSG skips marked messages, MQGMO_UNMARK_BROWSE_HANDLE clears the mark",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAMRK: MOVE 1048592 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-MARK; MOVE 16777248 in 2000-NEXT-UNMARKED; MOVE 8390656 in 3000-CLEAR",
+    "MQSA jcl/MQSARUN.jcl MRK250: EXEC PGM=MQSAMRK"
+   ],
+   "asserts": "MQSAMRK holds call_sites facts for MQCONN, MQOPEN, MQGET (one each from 1000-MARK, 2000-NEXT-UNMARKED and 3000-CLEAR), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-MARK, 2000-NEXT-UNMARKED and 3000-CLEAR in that order. The key asserts the call shapes and the control flow only: the option words are the IBM constants summed (MARK_BROWSE_HANDLE 1048576 + BROWSE_FIRST 16 = 1048592; UNMARKED_BROWSE_MSG 16777216 + BROWSE_NEXT 32 = 16777248; UNMARK_BROWSE_HANDLE 8388608 + BROWSE_MSG_UNDER_CURSOR 2048 = 8390656); the mark itself is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_HANDLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message that is returned by a successful MQGET, or identified by the returned MsgToken, is marked. The mark is specific to the object handle used in the call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_HANDLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQGMO_MARK_BROWSE_HANDLE is valid only if one of the following options is also specified: MQGMO_BROWSE_FIRST, MQGMO_BROWSE_MSG_UNDER_CURSOR, MQGMO_BROWSE_NEXT"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_UNMARKED_BROWSE_MSG",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "A call to MQGET that specifies MQGMO_UNMARKED_BROWSE_MSG returns a message that is considered to be unmarked for its handle. It does not return a message if the message was marked for its handle."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_UNMARK_BROWSE_HANDLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "After a call to MQGET that specifies this option, the message located is no longer considered to be marked by this handle."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0159",
+   "title": "MQ browse marks for a cooperating set: MQOPEN with MQOO_CO_OP, MQGET with MQGMO_MARK_BROWSE_CO_OP, then MQGMO_UNMARK_BROWSE_CO_OP",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSACOP: MOVE 131082 TO WS-OO-OPTIONS before CALL 'MQOPEN'; MOVE 2097168 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-MARK; MOVE 4196352 in 2000-UNMARK",
+    "MQSA jcl/MQSARUN.jcl COP260: EXEC PGM=MQSACOP"
+   ],
+   "asserts": "MQSACOP holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-MARK and one from 2000-UNMARK), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-MARK then 2000-UNMARK. The key asserts the call shapes and the control flow only: the words are the IBM constants summed (MQOO_CO_OP 131072 + MQOO_BROWSE 8 + MQOO_INPUT_SHARED 2 = 131082; MARK_BROWSE_CO_OP 2097152 + BROWSE_FIRST 16 = 2097168; UNMARK_BROWSE_CO_OP 4194304 + BROWSE_MSG_UNDER_CURSOR 2048 = 4196352); the cooperating set and the marks are not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQOPEN - Options, MQOO_CO_OP",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "This option is valid only with the MQOO_BROWSE option. If it is specified without MQOO_BROWSE, MQOPEN returns with MQRC_OPTIONS_ERROR."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_CO_OP",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQGMO_MARK_BROWSE_CO_OP is valid only if the object handle used was returned by a call to MQOPEN that specified MQOO_CO_OP."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, Browse options, MQGMO_UNMARK_BROWSE_CO_OP",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "After a call to MQGET that specifies this option, the message is no longer considered by any open handles in the set of cooperating handles to be marked for the cooperating set."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

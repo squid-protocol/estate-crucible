@@ -31,6 +31,9 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSABRW` + `MQSARUN` step `BRW210` | MQOPEN with the browse option, MQGET BROWSE_FIRST then BROWSE_NEXT in a `PERFORM UNTIL` loop, then a destructive MQGET matching on the correlation id | H-0153 |
 | `MQSAMDL` + `MQSARUN` step `MDL220` | MQOPEN of a model queue (`COPY MQSODM`, dynamic queue name `ORDREP.*`), the temporary queue named as reply-to in an MQPUT, MQCLOSE with the delete option | H-0154 |
 | `MQSALCK` + `MQSARUN` step `LCK230` | MQGET browse with the lock option (`BROWSE_FIRST` + `LOCK` = 528), `BROWSE_MSG_UNDER_CURSOR` + `LOCK` (2560) to re-read it, then MQGET with `UNLOCK` (1024) | H-0155, H-0156 |
+| `MQSAUCR` + `MQSARUN` step `UCR240` | MQGET `BROWSE_FIRST` + `LOCK` (528), then a non-browse MQGET with `MSG_UNDER_CURSOR` (256) removes the locked message | H-0157 |
+| `MQSAMRK` + `MQSARUN` step `MRK250` | `MARK_BROWSE_HANDLE` + `BROWSE_FIRST` (1048592), `UNMARKED_BROWSE_MSG` + `BROWSE_NEXT` (16777248), `UNMARK_BROWSE_HANDLE` + `BROWSE_MSG_UNDER_CURSOR` (8390656) | H-0158 |
+| `MQSACOP` + `MQSARUN` step `COP260` | MQOPEN with `MQOO_CO_OP` (131082), `MARK_BROWSE_CO_OP` + `BROWSE_FIRST` (2097168), `UNMARK_BROWSE_CO_OP` + `BROWSE_MSG_UNDER_CURSOR` (4196352) | H-0159 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -132,6 +135,14 @@ UNLOCK 1024, BROWSE_MSG_UNDER_CURSOR 2048). The plant avoids the combinations IB
 BROWSE_MSG_UNDER_CURSOR). Not planted: MQGMO_MSG_UNDER_CURSOR (destructive get of the locked message), MQGMO_MARK_BROWSE_HANDLE /
 CO_OP, MQPUT with grouping and segmentation, MQBEGIN (PR #55). The key asserts call shapes and flow only. PR #55 also edits
 this file's tail; keep both notes on merge.
+
+Slice 16 adds `MQSAUCR` (H-0157), `MQSAMRK` (H-0158), `MQSACOP` (H-0159) and `MQSARUN` steps `UCR240`, `MRK250`, `COP260`; no new
+copybook. Citations are IBM MQ 9.4 (`release` set), quoted from the local `mq94.refdev` (MQGMO Options: Browse options, Lock options;
+MQOPEN Options: MQOO_CO_OP); page URLs as in slice 14, not fetched. The mark options carry no z/OS restriction in that text (only
+MARK_SKIP_BACKOUT is marked z/OS-only). Option words are the IBM constants summed; the plant avoids every combination IBM marks invalid
+(MARK_* or UNMARK_* with LOCK or UNLOCK, UNMARK_BROWSE_HANDLE with UNMARKED_BROWSE_MSG). Not planted: MQPUT with grouping and
+segmentation (MQMF_* flags, MQGMO_LOGICAL_ORDER / COMPLETE_MSG on the get side; next slice), the MQRC_MSG_MARKED_BROWSE_CO_OP failure
+path, MQBEGIN (PR #55). The key asserts call shapes and flow only.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).
