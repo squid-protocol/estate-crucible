@@ -23,6 +23,8 @@ Slice 13: H-0152 (MQSTAT reads the status of asynchronous puts into an MQSTS str
 Slice 14: H-0153 (MQGET browse: MQOO_BROWSE open, BROWSE_FIRST / BROWSE_NEXT cursor loop, then a destructive get that
 matches on the correlation identifier) and H-0154 (MQOPEN of a model queue with a dynamic queue name, the temporary
 reply queue deleted by MQCLOSE with the delete option).
+Slice 15: H-0155 (MQGET browse with MQGMO_LOCK, then BROWSE_MSG_UNDER_CURSOR with LOCK to re-read the locked message) and
+H-0156 (MQGET with MQGMO_UNLOCK to release the lock).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -41,6 +43,7 @@ H145, H146 = "H-0145", "H-0146"
 H147 = "H-0147"
 H152 = "H-0152"
 H153, H154 = "H-0153", "H-0154"
+H155, H156 = "H-0155", "H-0156"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -800,6 +803,51 @@ MQSAMDL = {
     ],
 }
 
+MQSALCK = {
+    "member": "MQSALCK", **ERA,
+    "program_id": "MQSALCK", "author": AUTHOR,
+    "remarks": ["MQSALCK - BROWSE THE FIRST ORDER WITH A LOCK, RE-READ IT UNDER",
+                "THE CURSOR, THEN RELEASE THE LOCK."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+        I(1, "WS-GMO", copy=["MQSGMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSALCK", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.IN' TO MQS-OBJNAME", "MOVE 10 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE",
+                                   "WS-REASON"]),
+             _fail("MQSALCK", "OPEN FAILED"),
+             perform("1000-LOCK"),
+             perform("2000-REREAD"),
+             perform("3000-RELEASE"),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-LOCK",
+             raw("MOVE 528 TO MQS-GMO-OPTIONS", "MOVE 0 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H155),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSALCK NOTHING TO LOCK ' WS-REASON", "MOVE 4 TO RETURN-CODE"), goback()]),
+             horror=H155),
+        para("2000-REREAD",
+             raw("MOVE 2560 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H155),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSALCK LOCKED ' WS-BUF")]),
+             horror=H155),
+        para("3000-RELEASE",
+             raw("MOVE 1024 TO MQS-GMO-OPTIONS"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF",
+                                  "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H156),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSALCK UNLOCK FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H156),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1059,6 +1107,7 @@ JOBS = [{
         {"name": "STA200", "pgm": "MQSASTA", "horror": H152, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "BRW210", "pgm": "MQSABRW", "horror": H153, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "MDL220", "pgm": "MQSAMDL", "horror": H154, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "LCK230", "pgm": "MQSALCK", "horror": H155, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1116,7 +1165,7 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL],
+                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK],
     "jcl": JOBS,
     "procs": [],
 }
