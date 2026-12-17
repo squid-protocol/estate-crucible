@@ -40,6 +40,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAGCM` + `MQSARUN` step `GCM300` | MQGET `COMPLETE_MSG` + `ACCEPT_TRUNCATED_MSG` + syncpoint + wait (65603) | H-0164 |
 | `MQSAAVL` + `MQSARUN` step `AVL310` | MQGET `ALL_MSGS_AVAILABLE` + `LOGICAL_ORDER` + syncpoint + wait (163843) on `ORDERS.GRP`; `ALL_SEGMENTS_AVAILABLE` + syncpoint + wait (262147) on `ORDERS.SEG`; MatchOptions 12 (`MATCH_GROUP_ID` + `MATCH_MSG_SEQ_NUMBER`); MatchOptions 1 (`MATCH_MSG_ID`) | H-0165, H-0166, H-0167, H-0168 |
 | `MQSAGST` + `MQSARUN` step `GST320` | MQGET loop on `ORDERS.GRP` (163843) ending when GroupStatus is `'L'`; MQGET loop on `ORDERS.SEG` (294915) while SegmentStatus is `'S'` | H-0169, H-0170 |
+| `MQSAP1G` + `MQSARUN` step `P1G330` | MQPUT1 per group member (flags 8, then 16; options 2, no `LOGICAL_ORDER`); CompCode 1 with Reason 2241 / 2242 tested after each MQPUT1 | H-0171, H-0172 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -173,6 +174,12 @@ quoted from the local `mq94.refdev` (MQGMO GroupStatus, SegmentStatus); page URL
 (`MQSGMO` already carries both fields). IBM: on z/OS the queue manager always sets SegmentStatus to MQSS_NOT_A_SEGMENT, so the H-0170 loop runs once
 there; it is planted as written. Not planted: MQPUT1 with groups, the failure reasons (`MQRC_INCOMPLETE_GROUP`, `MQRC_INCOMPLETE_MSG`); MQBEGIN stays in
 PR #55. The key asserts call shapes and flow only.
+
+Slice 20 adds `MQSAP1G` (H-0171, H-0172) and `MQSARUN` step `P1G330`: MQPUT1 of group members and the group warnings. Citations are IBM MQ 9.4,
+quoted from the local `mq94.refdev` (MQPUT1, MQPMO LOGICAL_ORDER, MQMD MsgFlags); page URLs follow the earlier slices' slug, not fetched. IBM lists
+MQRC_INCOMPLETE_GROUP and MQRC_INCOMPLETE_MSG as MQCC_WARNING reasons of MQPUT1 but also says the queue manager does not check group and segment
+information for MQPUT1, so the H-0172 test is planted as written, not as a statement of when IBM returns them. No copybook changes. Not planted: the
+MQRC_MATCH_OPTIONS_ERROR failure on the get side, MQRC_GROUP_ID_ERROR; MQBEGIN stays in PR #55. The key asserts call shapes and flow only.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).

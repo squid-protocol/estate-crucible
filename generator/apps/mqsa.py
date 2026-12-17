@@ -35,6 +35,8 @@ Slice 18: H-0165 (MQGET with MQGMO_ALL_MSGS_AVAILABLE and MQGMO_LOGICAL_ORDER), 
 H-0167 (MQMO_MATCH_GROUP_ID with MQMO_MATCH_MSG_SEQ_NUMBER) and H-0168 (MQMO_MATCH_MSG_ID), all in one get program, MQSAAVL.
 Slice 19: H-0169 (a get loop that ends on MQGMO GroupStatus = MQGS_LAST_MSG_IN_GROUP) and H-0170 (a get loop that runs while SegmentStatus =
 MQSS_SEGMENT; IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT), both in one program, MQSAGST.
+Slice 20: H-0171 (MQPUT1 of the members of a message group, flags MQMF_MSG_IN_GROUP then MQMF_LAST_MSG_IN_GROUP, no MQPMO_LOGICAL_ORDER) and
+H-0172 (the MQCC_WARNING reasons MQRC_INCOMPLETE_GROUP 2241 / MQRC_INCOMPLETE_MSG 2242 tested after MQPUT1), both in one program, MQSAP1G.
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -58,6 +60,7 @@ H157, H158, H159 = "H-0157", "H-0158", "H-0159"
 H160, H161, H162, H163, H164 = "H-0160", "H-0161", "H-0162", "H-0163", "H-0164"
 H165, H166, H167, H168 = "H-0165", "H-0166", "H-0167", "H-0168"
 H169, H170 = "H-0169", "H-0170"
+H171, H172 = "H-0171", "H-0172"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -1237,6 +1240,45 @@ MQSAGST = {
     ],
 }
 
+MQSAP1G = {
+    "member": "MQSAP1G", **ERA,
+    "program_id": "MQSAP1G", "author": AUTHOR,
+    "remarks": ["MQSAP1G - PUT ONE ORDER AS A GROUP OF TWO LINES WITH MQPUT1, ONE",
+                "CALL PER MESSAGE, AND TELL A WARNING FROM A FAILURE."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-PMO", copy=["MQSPMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAP1G", "CONNECT FAILED"),
+             raw("MOVE 'ORDER ORD00020 LINE 1' TO WS-BUF", "MOVE 8 TO MQS-MSGFLAGS"),
+             perform("1000-PUT1-ONE"),
+             raw("MOVE 'ORDER ORD00020 LINE 2' TO WS-BUF", "MOVE 16 TO MQS-MSGFLAGS"),
+             perform("1000-PUT1-ONE"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-PUT1-ONE",
+             raw("MOVE 'ORDERS.GRP' TO MQS-OBJNAME", "MOVE 2 TO MQS-PMO-OPTIONS"),
+             call("MQPUT1", using=["WS-HCONN", "WS-OD", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF",
+                                   "WS-COMPCODE", "WS-REASON"], horror=H171),
+             perform("2000-CHECK-PUT1"),
+             horror=H171),
+        para("2000-CHECK-PUT1",
+             if_("WS-COMPCODE = 1",
+                 [if_("WS-REASON = 2241",
+                      [raw("DISPLAY 'MQSAP1G GROUP NOT COMPLETE'")],
+                      [if_("WS-REASON = 2242",
+                           [raw("DISPLAY 'MQSAP1G LOGICAL MESSAGE NOT COMPLETE'")],
+                           [raw("DISPLAY 'MQSAP1G PUT1 WARNING ' WS-REASON")])])],
+                 [if_("WS-COMPCODE NOT = 0",
+                      [call("MQBACK", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+                       raw("DISPLAY 'MQSAP1G PUT1 FAILED ' WS-REASON", "MOVE 12 TO RETURN-CODE"),
+                       goback()])]),
+             horror=H172),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1506,6 +1548,7 @@ JOBS = [{
         {"name": "GCM300", "pgm": "MQSAGCM", "horror": H164, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "AVL310", "pgm": "MQSAAVL", "horror": H165, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "GST320", "pgm": "MQSAGST", "horror": H169, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "P1G330", "pgm": "MQSAP1G", "horror": H171, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1564,7 +1607,7 @@ APP = {
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
                  MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP,
-                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST],
+                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST, MQSAP1G],
     "jcl": JOBS,
     "procs": [],
 }
