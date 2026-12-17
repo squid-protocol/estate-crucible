@@ -37,6 +37,8 @@ Slice 19: H-0169 (a get loop that ends on MQGMO GroupStatus = MQGS_LAST_MSG_IN_G
 MQSS_SEGMENT; IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT), both in one program, MQSAGST.
 Slice 20: H-0171 (MQPUT1 of the members of a message group, flags MQMF_MSG_IN_GROUP then MQMF_LAST_MSG_IN_GROUP, no MQPMO_LOGICAL_ORDER) and
 H-0172 (the MQCC_WARNING reasons MQRC_INCOMPLETE_GROUP 2241 / MQRC_INCOMPLETE_MSG 2242 tested after MQPUT1), both in one program, MQSAP1G.
+Slice 21: H-0173 (MQGET under MQGMO_LOGICAL_ORDER with a match option, the MQRC_MATCH_OPTIONS_ERROR 2247 test) and H-0174 (MQPUT under
+MQPMO_LOGICAL_ORDER that drops MQMF_MSG_IN_GROUP before the last member, the MQRC_INCOMPLETE_GROUP 2241 failure test), both in MQSAFLR.
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -61,6 +63,7 @@ H160, H161, H162, H163, H164 = "H-0160", "H-0161", "H-0162", "H-0163", "H-0164"
 H165, H166, H167, H168 = "H-0165", "H-0166", "H-0167", "H-0168"
 H169, H170 = "H-0169", "H-0170"
 H171, H172 = "H-0171", "H-0172"
+H173, H174 = "H-0173", "H-0174"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -1279,6 +1282,54 @@ MQSAP1G = {
     ],
 }
 
+MQSAFLR = {
+    "member": "MQSAFLR", **ERA,
+    "program_id": "MQSAFLR", "author": AUTHOR,
+    "remarks": ["MQSAFLR - A GET WITH A MATCH OPTION INSIDE A GROUP, AND A PUT",
+                "THAT BREAKS A GROUP; TELL THE FAILURES BY REASON CODE."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]), I(1, "WS-GMO", copy=["MQSGMO"]),
+        I(1, "WS-PMO", copy=["MQSPMO"]), I(1, "WS-HPUT", "S9(9)", "COMP", value="0")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAFLR", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.GRP' TO MQS-OBJNAME", "MOVE 2 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAFLR", "OPEN FAILED"),
+             raw("MOVE 16 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HPUT", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAFLR", "PUT OPEN FAILED"),
+             perform("1000-GET-MATCH"),
+             perform("2000-PUT-BROKEN"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HPUT", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-GET-MATCH",
+             raw("MOVE 32771 TO MQS-GMO-OPTIONS", "MOVE 1 TO MQS-GMO-MATCH", "MOVE 5000 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H173),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAFLR GOT ' WS-BUF")],
+                 [if_("WS-REASON = 2247",
+                      [raw("DISPLAY 'MQSAFLR MATCH OPTIONS NOT VALID IN A GROUP'", "MOVE 4 TO RETURN-CODE")],
+                      [raw("DISPLAY 'MQSAFLR GET FAILED ' WS-REASON", "MOVE 8 TO RETURN-CODE")])]),
+             horror=H173),
+        para("2000-PUT-BROKEN",
+             raw("MOVE 'ORDER ORD00030 LINE 1' TO WS-BUF", "MOVE 32770 TO MQS-PMO-OPTIONS", "MOVE 8 TO MQS-MSGFLAGS"),
+             call("MQPUT", using=["WS-HCONN", "WS-HPUT", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H174),
+             _fail("MQSAFLR", "FIRST PUT FAILED"),
+             raw("MOVE 'ORDER ORD00030 LINE 2' TO WS-BUF", "MOVE 0 TO MQS-MSGFLAGS"),
+             call("MQPUT", using=["WS-HCONN", "WS-HPUT", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H174),
+             if_("WS-COMPCODE NOT = 0",
+                 [if_("WS-REASON = 2241",
+                      [call("MQBACK", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+                       raw("DISPLAY 'MQSAFLR GROUP BROKEN, BACKED OUT'", "MOVE 8 TO RETURN-CODE")],
+                      [raw("DISPLAY 'MQSAFLR PUT FAILED ' WS-REASON", "MOVE 12 TO RETURN-CODE")])]),
+             horror=H174),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1549,6 +1600,7 @@ JOBS = [{
         {"name": "AVL310", "pgm": "MQSAAVL", "horror": H165, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "GST320", "pgm": "MQSAGST", "horror": H169, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "P1G330", "pgm": "MQSAP1G", "horror": H171, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "FLR340", "pgm": "MQSAFLR", "horror": H173, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1607,7 +1659,7 @@ APP = {
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
                  MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP,
-                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST, MQSAP1G],
+                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST, MQSAP1G, MQSAFLR],
     "jcl": JOBS,
     "procs": [],
 }

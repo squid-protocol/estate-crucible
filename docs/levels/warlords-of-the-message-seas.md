@@ -182,6 +182,12 @@ information for MQPUT1, so the H-0172 test is planted as written, not as a state
 MQRC_MATCH_OPTIONS_ERROR failure on the get side, MQRC_GROUP_ID_ERROR; MQBEGIN stays in PR #55. The key asserts call shapes and flow only.
 
 
+Slice 21 adds `MQSAFLR` (H-0173, H-0174) and `MQSARUN` step `FLR340`: the get-side `MQRC_MATCH_OPTIONS_ERROR` (2247) test and the put-side
+`MQRC_INCOMPLETE_GROUP` (2241) failure test with an MQBACK. Citations are IBM MQ 9.4, quoted from the local `mq94.refdev` (MQGMO MatchOptions;
+MQMD MsgFlags; the MQGET and MQPUT reason lists); page URLs follow the earlier slices' slug, not fetched. No copybook changes. Not planted:
+`MQRC_GROUP_ID_ERROR` (2258; the text found documents it for the distribution-list put-message-record GroupId, which z/OS does not support).
+The key asserts call shapes and flow only; whether a real call returns 2247 or 2241 depends on queue state the estate does not model.
+
 Slice 12 plants nothing (MQBEGIN z/OS check, as slice 8 did for MQSTAT; MQSTAT was later confirmed and planted in slice 13) and records the stand-in copybooks as an assumption.
 IBM MQ 9.4 *Developing applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use
 "MQCMIT and MQBACK or SRRCMIT and SRRBACK as appropriate". MQBEGIN, which starts a queue-manager-coordinated global unit of work,
@@ -200,5 +206,5 @@ asserts call shapes, COPYs, handle widths and copybook field lengths only; value
 register entry is gitgalaxy `docs/language_status/register/W9.md`. Case and proof work on a non-burned MQ program stays out of
 scope (mainframe-evidence-policy section 2).
 
-Remaining slices: MQBEGIN (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
+Remaining slices: none for the MQI group/match reasons; MQBEGIN (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).
