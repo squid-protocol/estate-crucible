@@ -41,6 +41,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAAVL` + `MQSARUN` step `AVL310` | MQGET `ALL_MSGS_AVAILABLE` + `LOGICAL_ORDER` + syncpoint + wait (163843) on `ORDERS.GRP`; `ALL_SEGMENTS_AVAILABLE` + syncpoint + wait (262147) on `ORDERS.SEG`; MatchOptions 12 (`MATCH_GROUP_ID` + `MATCH_MSG_SEQ_NUMBER`); MatchOptions 1 (`MATCH_MSG_ID`) | H-0165, H-0166, H-0167, H-0168 |
 | `MQSAGST` + `MQSARUN` step `GST320` | MQGET loop on `ORDERS.GRP` (163843) ending when GroupStatus is `'L'`; MQGET loop on `ORDERS.SEG` (294915) while SegmentStatus is `'S'` | H-0169, H-0170 |
 | `MQSAP1G` + `MQSARUN` step `P1G330` | MQPUT1 per group member (flags 8, then 16; options 2, no `LOGICAL_ORDER`); CompCode 1 with Reason 2241 / 2242 tested after each MQPUT1 | H-0171, H-0172 |
+| `MQSAMHB` + `MQSARUN` step `MHB360` | MQCRTMH, MQSETMP, then MQMHBUF (handle to buffer, DataLength tested), MQDLTMP (one property deleted by name), MQBUFMH (buffer back into the handle), MQDLTMH; handle is an 8-byte `S9(18)` | H-0176, H-0177, H-0178 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -192,6 +193,8 @@ Slice 22 adds `MQSASGB` (H-0175) and `MQSARUN` step `SGB350`: the segment twin o
 then flags 0, with a `MQRC_INCOMPLETE_MSG` (2242) test and an MQBACK. Citations are IBM MQ 9.4, quoted from the local `mq94.refdev` (MQMD MsgFlags;
 the MQPUT reason list, under MQCC_FAILED; 2242 is also listed there under MQCC_WARNING, the manual's own wording). Page URLs follow the earlier slices' slug, not fetched.
 `MQRC_MATCH_OPTIONS_ERROR` is already planted in slice 21 (H-0173), from the local manual, so the older blocker is closed.
+
+Slice 23 adds `MQSAMHB` (H-0176 MQMHBUF, H-0177 MQDLTMP, H-0178 MQBUFMH) and `MQSARUN` step `MHB360`: the last three message-property calls the level had not planted. IBM MQ 9.4 lists all three for z/OS batch in the *Developing applications* "Call names for dynamic linking" table (Table 159: CSQBMHBF, CSQBDTMP, CSQBBFMH; local `mq94.develop` txt L55555-55575). Citations are quoted from the local `mq94.refdev` (MQMHBUF, MQDLTMP, MQBUFMH pages); page URLs follow the earlier slices' slug, not fetched. No copybook changes; the options structures (MQMHBO, MQDMPO, MQBMHO) are inert `S9(9)` words, as MQSAPRP does for MQCMHO. The property name is passed as the `MQS-PD-NAME` item, the estate's stand-in for the MQCHARV. Not planted: MQINQMP / MQSETMP wildcard names (`%`), MQRC_PROPERTY_VALUE_TOO_BIG on a short buffer. The key asserts call shapes and flow only.
 
 Slice 12 plants nothing (MQBEGIN z/OS check, as slice 8 did for MQSTAT; MQSTAT was later confirmed and planted in slice 13) and records the stand-in copybooks as an assumption.
 IBM MQ 9.4 *Developing applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use

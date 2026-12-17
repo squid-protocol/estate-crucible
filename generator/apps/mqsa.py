@@ -40,6 +40,8 @@ H-0172 (the MQCC_WARNING reasons MQRC_INCOMPLETE_GROUP 2241 / MQRC_INCOMPLETE_MS
 Slice 21: H-0173 (MQGET under MQGMO_LOGICAL_ORDER with a match option, the MQRC_MATCH_OPTIONS_ERROR 2247 test) and H-0174 (MQPUT under
 MQPMO_LOGICAL_ORDER that drops MQMF_MSG_IN_GROUP before the last member, the MQRC_INCOMPLETE_GROUP 2241 failure test), both in MQSAFLR.
 Slice 22: H-0175 (MQPUT under MQPMO_LOGICAL_ORDER that drops MQMF_SEGMENT before the last segment, the MQRC_INCOMPLETE_MSG 2242 failure test), MQSASGB.
+Slice 23: H-0176 (MQMHBUF, a message handle converted into a buffer), H-0177 (MQDLTMP, one property deleted from a message handle) and
+H-0178 (MQBUFMH, a buffer converted back into a message handle), all in MQSAMHB.
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -66,6 +68,7 @@ H169, H170 = "H-0169", "H-0170"
 H171, H172 = "H-0171", "H-0172"
 H173, H174 = "H-0173", "H-0174"
 H175 = "H-0175"
+H176, H177, H178 = "H-0176", "H-0177", "H-0178"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -1366,6 +1369,61 @@ MQSASGB = {
     ],
 }
 
+MQSAMHB = {
+    "member": "MQSAMHB", **ERA,
+    "program_id": "MQSAMHB", "author": AUTHOR,
+    "remarks": ["MQSAMHB - SET A PROPERTY ON A MESSAGE HANDLE, CONVERT IT TO A",
+                "BUFFER, DELETE THE PROPERTY, THEN CONVERT THE BUFFER BACK."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]),
+                     I(1, "WS-HMSG", "S9(18)", "COMP", value="0"),
+                     I(1, "WS-CMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-SMPO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-MHBO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-DMPO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-BMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-DMHO", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-PD", copy=["MQSPD"]),
+                     I(1, "WS-PTYPE", "S9(9)", "COMP", value="0"),
+                     I(1, "WS-VALLEN", "S9(9)", "COMP", value="8"),
+                     I(1, "WS-VALUE", "X(8)")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMHB", "CONNECT FAILED"),
+             call("MQCRTMH", using=["WS-HCONN", "WS-CMHO", "WS-HMSG", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMHB", "CREATE HANDLE FAILED"),
+             perform("1000-SET"),
+             perform("2000-TO-BUFFER"),
+             perform("3000-DELETE"),
+             perform("4000-FROM-BUFFER"),
+             call("MQDLTMH", using=["WS-HCONN", "WS-HMSG", "WS-DMHO", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-SET",
+             raw("MOVE 'ORDER.PRIORITY' TO MQS-PD-NAME", "MOVE 'HIGH    ' TO WS-VALUE"),
+             call("MQSETMP", using=["WS-HCONN", "WS-HMSG", "WS-SMPO", "MQS-PD-NAME", "WS-PD", "WS-PTYPE",
+                                    "WS-VALLEN", "WS-VALUE", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAMHB", "SET PROPERTY FAILED")),
+        para("2000-TO-BUFFER",
+             raw("MOVE SPACES TO WS-BUF"),
+             call("MQMHBUF", using=["WS-HCONN", "WS-HMSG", "WS-MHBO", "MQS-PD-NAME", "WS-MD", "WS-BUFLEN",
+                                    "WS-BUF", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H176),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAMHB PROPERTY BYTES ' WS-DATALEN")],
+                 [raw("DISPLAY 'MQSAMHB CONVERT FAILED ' WS-REASON", "MOVE 8 TO RETURN-CODE")],
+                 horror=H176), horror=H176),
+        para("3000-DELETE",
+             call("MQDLTMP", using=["WS-HCONN", "WS-HMSG", "WS-DMPO", "MQS-PD-NAME", "WS-COMPCODE", "WS-REASON"],
+                  horror=H177),
+             if_("WS-COMPCODE NOT = 0",
+                 [raw("DISPLAY 'MQSAMHB DELETE FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")], horror=H177),
+             horror=H177),
+        para("4000-FROM-BUFFER",
+             call("MQBUFMH", using=["WS-HCONN", "WS-HMSG", "WS-BMHO", "WS-MD", "WS-BUFLEN", "WS-BUF",
+                                    "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H178),
+             _fail("MQSAMHB", "BUFFER TO HANDLE FAILED"), horror=H178),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1638,6 +1696,7 @@ JOBS = [{
         {"name": "P1G330", "pgm": "MQSAP1G", "horror": H171, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "FLR340", "pgm": "MQSAFLR", "horror": H173, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "SGB350", "pgm": "MQSASGB", "horror": H175, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "MHB360", "pgm": "MQSAMHB", "horror": H176, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1696,7 +1755,7 @@ APP = {
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
                  MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP,
-                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST, MQSAP1G, MQSAFLR, MQSASGB],
+                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM, MQSAAVL, MQSAGST, MQSAP1G, MQSAFLR, MQSASGB, MQSAMHB],
     "jcl": JOBS,
     "procs": [],
 }
