@@ -1,0 +1,196 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0164",
+ "title": "MQ get of a complete logical message: MQGET with MQGMO_COMPLETE_MSG and MQGMO_ACCEPT_TRUNCATED_MSG reassembles the segments into one message",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAGCM: MOVE 65603 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-GET-COMPLETE",
+  "MQSA jcl/MQSARUN.jcl GCM300: EXEC PGM=MQSAGCM"
+ ],
+ "asserts": "MQSAGCM holds call_sites facts for MQCONN, MQOPEN, MQGET (1000-GET-COMPLETE), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-COMPLETE. The key asserts the call shapes and the control flow only: the option word 65603 is MQGMO_COMPLETE_MSG 65536 + MQGMO_ACCEPT_TRUNCATED_MSG 64 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the reassembly is not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Only a complete logical message can be returned by the MQGET call. If the logical message is segmented, the queue manager reassembles the segments and returns the complete logical message to the application"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "To use this option, the application must provide a buffer that is big enough to accommodate the complete message, or specify the MQGMO_ACCEPT_TRUNCATED_MSG option."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQGMO_COMPLETE_MSG can be specified with any of the other MQGMO_* options apart from MQGMO_SYNCPOINT_IF_PERSISTENT, and with any of the MQMO_* options apart from MQMO_MATCH_OFFSET."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAGCM.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-GET-COMPLETE",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 51,
+      "end_line": 62,
+      "horror": "H-0164"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-GET-COMPLETE",
+      "target": "MQGET",
+      "line": 54,
+      "form": "literal",
+      "horror": "H-0164"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 54,
+      "resolves_to": null,
+      "horror": "H-0164"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "65603",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 52,
+      "horror": "H-0164"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 53,
+      "horror": "H-0164"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 61,
+      "horror": "H-0164"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 54,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0164"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAGCM",
+      "target": "MQSAGCM",
+      "line": 179,
+      "resolves_to": "apps/MQSA/cobol/MQSAGCM.cbl",
+      "horror": "H-0164"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GCM300",
+      "ordinal": 30,
+      "program": "MQSAGCM",
+      "exec_proc": null,
+      "cond": null,
+      "line": 179,
+      "horror": "H-0164"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GCM300",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 181,
+      "concat_of": "STEPLIB",
+      "horror": "H-0164"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GCM300",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 182,
+      "concat_of": "STEPLIB",
+      "horror": "H-0164"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAGCM.cbl",
+      "horror": "H-0164"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

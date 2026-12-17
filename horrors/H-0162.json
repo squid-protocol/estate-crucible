@@ -1,0 +1,158 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0162",
+ "title": "MQ segmentation allowed on z/OS: MQPUT with MQMF_SEGMENTATION_ALLOWED after the GroupId is reset to MQGI_NONE",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSASEG: MOVE LOW-VALUES TO MQS-GROUPID and MOVE 1 TO MQS-MSGFLAGS before CALL 'MQPUT' in 2000-ALLOWED",
+  "MQSA jcl/MQSARUN.jcl SEG280: EXEC PGM=MQSASEG"
+ ],
+ "asserts": "MQSASEG 2000-ALLOWED holds a call_sites fact for MQPUT, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub), performed from 0000-MAIN after 1000-SEGMENTS. The key asserts the call shape and the control flow only: the message flags word 1 is the IBM value of MQMF_SEGMENTATION_ALLOWED and MOVE LOW-VALUES is MQGI_NONE (24 nulls); the z/OS queue manager does not segment, so only a remote queue manager could.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "On z/OS, the queue manager does not support the segmentation of messages. If a message is too big for the queue, the MQPUT or MQPUT1 call fails with reason code MQRC_MSG_TOO_BIG_FOR_Q."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "However, the MQMF_SEGMENTATION_ALLOWED option can still be specified, and allows the message to be segmented at a remote queue manager."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "the application must reset the GroupId field to MQGI_NONE before each MQPUT or MQPUT1 call, so that the queue manager can generate a unique group identifier for each message."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "Constants, MQGI_* (Group identifier)",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=constants-mqmf-message-flags",
+   "quote": "X'00...00' (24 nulls)"
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSASEG.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-ALLOWED",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 77,
+      "end_line": 89,
+      "horror": "H-0162"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-ALLOWED",
+      "target": "MQPUT",
+      "line": 82,
+      "form": "literal",
+      "horror": "H-0162"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 82,
+      "resolves_to": null,
+      "horror": "H-0162"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "2",
+      "source_kind": "literal",
+      "target": "MQS-PMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 78,
+      "horror": "H-0162"
+     },
+     {
+      "verb": "MOVE",
+      "source": "LOW-VALUES",
+      "source_kind": "figurative",
+      "target": "MQS-GROUPID",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 79,
+      "horror": "H-0162"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 80,
+      "horror": "H-0162"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00012 100'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 81,
+      "horror": "H-0162"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 87,
+      "horror": "H-0162"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 82,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0162"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
