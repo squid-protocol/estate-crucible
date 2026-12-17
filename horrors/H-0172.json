@@ -1,0 +1,105 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0172",
+ "title": "MQPUT1 group warnings: the call tests CompCode = MQCC_WARNING (1) and Reason MQRC_INCOMPLETE_GROUP (2241) or MQRC_INCOMPLETE_MSG (2242) after MQPUT1, apart from the failure path",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAP1G: PERFORM 2000-CHECK-PUT1 after CALL 'MQPUT1'; IF WS-COMPCODE = 1 then IF WS-REASON = 2241 / 2242, else IF WS-COMPCODE NOT = 0 CALL 'MQBACK'"
+ ],
+ "asserts": "MQSAP1G holds call_sites facts for MQCONN, MQPUT1 (one, in 1000-PUT1-ONE, performed twice from 0000-MAIN), MQBACK, MQCMIT and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); there is no MQOPEN and no MQCLOSE. 1000-PUT1-ONE performs 2000-CHECK-PUT1, whose only call is MQBACK (the failure branch). The key asserts the call shapes and the control flow only: CompCode 1 is MQCC_WARNING, 2241 is MQRC_INCOMPLETE_GROUP and 2242 is MQRC_INCOMPLETE_MSG, and IBM lists both as MQCC_WARNING reasons of MQPUT1. IBM also says the queue manager does not check group and segment information for MQPUT1, so a real MQPUT1 may never return them; the test is planted as written, not as a statement of when IBM returns them.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPUT1 - Reason, if CompCode is MQCC_WARNING",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqput1-put-one-message",
+   "quote": "MQRC_INCOMPLETE_GROUP (2241, X'8C1') Message group not complete."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPUT1 - Reason, if CompCode is MQCC_WARNING",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqput1-put-one-message",
+   "quote": "MQRC_INCOMPLETE_MSG (2242, X'8C2') Logical message not complete."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Options, MQPMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqpmo-put-message-options",
+   "quote": "Note: The queue manager does not check the group and segment information for the MQPUT1 call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, Status flags",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "Once MQMF_MSG_IN_GROUP has been specified, it must remain on until MQMF_LAST_MSG_IN_GROUP is specified. The call fails with reason code MQRC_INCOMPLETE_GROUP if this condition is not satisfied."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAP1G.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-CHECK-PUT1",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 50,
+      "end_line": 68,
+      "horror": "H-0172"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-CHECK-PUT1",
+      "target": "MQBACK",
+      "line": 63,
+      "form": "literal",
+      "horror": "H-0172"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 63,
+      "resolves_to": null,
+      "horror": "H-0172"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 65,
+      "horror": "H-0172"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 63,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0172"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

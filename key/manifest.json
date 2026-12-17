@@ -220,28 +220,28 @@
   "ims_gen"
  ],
  "fact_totals": {
-  "programs": 110,
-  "units": 308,
-  "edges": 447,
-  "call_sites": 378,
-  "copies": 179,
-  "data_items": 1444,
-  "layouts": 794,
+  "programs": 111,
+  "units": 311,
+  "edges": 455,
+  "call_sites": 384,
+  "copies": 182,
+  "data_items": 1457,
+  "layouts": 807,
   "sql_statements": 6,
   "sql_tables": 3,
-  "jcl_steps": 124,
-  "jcl_dds": 416,
+  "jcl_steps": 125,
+  "jcl_dds": 420,
   "screen_fields": 16,
   "csd_resources": 48,
   "transactions": 8,
   "cics_resources": 13,
-  "jcl_datasets": 241,
+  "jcl_datasets": 244,
   "file_control": 34,
-  "entry_points": 110,
-  "file_edges": 78,
-  "data_moves": 543,
+  "entry_points": 111,
+  "file_edges": 79,
+  "data_moves": 551,
   "copy_collisions": 9,
-  "gaps": 252,
+  "gaps": 257,
   "dead": 11,
   "jcl_utility_cards": 92,
   "jcl_outputs": 3,
@@ -694,7 +694,9 @@
   "H-0167",
   "H-0168",
   "H-0169",
-  "H-0170"
+  "H-0170",
+  "H-0171",
+  "H-0172"
  ],
  "members": {
   "apps/ACCT/cobol/ACCTAUD.cbl": {
@@ -3182,6 +3184,25 @@
     "H-0158"
    ]
   },
+  "apps/MQSA/cobol/MQSAP1G.cbl": {
+   "app": "MQSA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "5b1a3207699ecaf0adb5e9db69b00ceca52d256a9bdf46480974aca4227a880c",
+   "bytes": 2721,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/MQSA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); the MQI is a static CALL interface with no later construct",
+   "horrors": [
+    "H-0171",
+    "H-0172"
+   ]
+  },
   "apps/MQSA/cobol/MQSAPMH.cbl": {
    "app": "MQSA",
    "library": "cobol",
@@ -3683,8 +3704,8 @@
    "app": "MQSA",
    "library": "jcl",
    "language": "jcl",
-   "sha256": "454099f84395eb8ecc2850cca52e8a264b970d8343849abda62c94195940b52b",
-   "bytes": 5946,
+   "sha256": "01a4c6f6e9422db1844d9ffe41f7f11549c50576da5230c8af1fdd479307025a",
+   "bytes": 6126,
    "encoding": "utf-8",
    "storage": "lf",
    "key": "key/apps/MQSA.json",
@@ -3705,7 +3726,8 @@
     "H-0163",
     "H-0164",
     "H-0165",
-    "H-0169"
+    "H-0169",
+    "H-0171"
    ]
   },
   "apps/NORD/cobol/KØBREG.cbl": {

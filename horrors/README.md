@@ -177,6 +177,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0168 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get by message identifier: MQGET with MatchOptions MQMO_MATCH_MSG_ID takes the message whose MsgId matches the one set in the MQMD | `apps/MQSA/cobol/MQSAAVL.cbl` |
 | H-0169 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get loop on GroupStatus: MQGET in a loop that ends when MQGMO GroupStatus is MQGS_LAST_MSG_IN_GROUP (the value 'L'), read from the get-options structure after each get | `apps/MQSA/cobol/MQSAGST.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0170 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get loop on SegmentStatus: MQGET on the segmented queue that ends when MQGMO SegmentStatus is no longer MQSS_SEGMENT (the value 'S'); IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT | `apps/MQSA/cobol/MQSAGST.cbl` |
+| H-0171 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT1 of a message group: one MQPUT1 per member with MQMF_MSG_IN_GROUP (8) then MQMF_LAST_MSG_IN_GROUP (16) and no MQPMO_LOGICAL_ORDER, which IBM says is not valid on MQPUT1 | `apps/MQSA/cobol/MQSAP1G.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0172 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT1 group warnings: the call tests CompCode = MQCC_WARNING (1) and Reason MQRC_INCOMPLETE_GROUP (2241) or MQRC_INCOMPLETE_MSG (2242) after MQPUT1, apart from the failure path | `apps/MQSA/cobol/MQSAP1G.cbl` |
 
 ## Field-testing defects not planted
 
