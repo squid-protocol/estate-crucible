@@ -181,6 +181,7 @@ era-neutral syntax horror; blank is untagged.
 | H-0172 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT1 group warnings: the call tests CompCode = MQCC_WARNING (1) and Reason MQRC_INCOMPLETE_GROUP (2241) or MQRC_INCOMPLETE_MSG (2242) after MQPUT1, apart from the failure path | `apps/MQSA/cobol/MQSAP1G.cbl` |
 | H-0173 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQGET under MQGMO_LOGICAL_ORDER with a match option (MQMO_MATCH_MSG_ID, MatchOptions 1), then a test for MQRC_MATCH_OPTIONS_ERROR (2247) apart from the other failures | `apps/MQSA/cobol/MQSAFLR.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0174 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_MSG_IN_GROUP (8) and then flags 0 on the same handle before the last member, with a test for MQRC_INCOMPLETE_GROUP (2241) and an MQBACK | `apps/MQSA/cobol/MQSAFLR.cbl` |
+| H-0175 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_SEGMENT (2) and then flags 0 on the same handle before the last segment, with a test for MQRC_INCOMPLETE_MSG (2242) and an MQBACK | `apps/MQSA/cobol/MQSASGB.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 
 ## Field-testing defects not planted
 
