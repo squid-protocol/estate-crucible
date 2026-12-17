@@ -171,6 +171,10 @@ era-neutral syntax horror; blank is untagged.
 | H-0162 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ segmentation allowed on z/OS: MQPUT with MQMF_SEGMENTATION_ALLOWED after the GroupId is reset to MQGI_NONE | `apps/MQSA/cobol/MQSASEG.cbl` |
 | H-0163 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get in logical order: MQGET with MQGMO_LOGICAL_ORDER in a wait loop returns the messages of a group in sequence, ending on reason 2033 | `apps/MQSA/cobol/MQSAGLO.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0164 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get of a complete logical message: MQGET with MQGMO_COMPLETE_MSG and MQGMO_ACCEPT_TRUNCATED_MSG reassembles the segments into one message | `apps/MQSA/cobol/MQSAGCM.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0165 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get of complete groups only: MQGET with MQGMO_ALL_MSGS_AVAILABLE and MQGMO_LOGICAL_ORDER does not return a message of a group that is still incomplete | `apps/MQSA/cobol/MQSAAVL.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0166 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get of complete segmented messages only: MQGET with MQGMO_ALL_SEGMENTS_AVAILABLE does not return a segment of a logical message that is still incomplete | `apps/MQSA/cobol/MQSAAVL.cbl` |
+| H-0167 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get by group and sequence: MQGET with MatchOptions MQMO_MATCH_GROUP_ID plus MQMO_MATCH_MSG_SEQ_NUMBER takes one message of a named group | `apps/MQSA/cobol/MQSAAVL.cbl` |
+| H-0168 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get by message identifier: MQGET with MatchOptions MQMO_MATCH_MSG_ID takes the message whose MsgId matches the one set in the MQMD | `apps/MQSA/cobol/MQSAAVL.cbl` |
 
 ## Field-testing defects not planted
 
