@@ -4927,6 +4927,78 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0169",
+   "title": "MQ get loop on GroupStatus: MQGET in a loop that ends when MQGMO GroupStatus is MQGS_LAST_MSG_IN_GROUP (the value 'L'), read from the get-options structure after each get",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAGST: IF MQS-GMO-GROUPSTATUS = 'L' after CALL 'MQGET' in 1000-GET-GROUP, performed UNTIL WS-GRP-END",
+    "MQSA jcl/MQSARUN.jcl GST320: EXEC PGM=MQSAGST"
+   ],
+   "asserts": "MQSAGST holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-GET-GROUP and 2000-GET-SEGMENTS), MQBACK (twice), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-GROUP until WS-GRP-END, then 2000-GET-SEGMENTS until WS-SEG-END. The key asserts the call shapes and the control flow only: the option word 163843 is MQGMO_ALL_MSGS_AVAILABLE 131072 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the GroupStatus values 'G' (MQGS_MSG_IN_GROUP) and 'L' (MQGS_LAST_MSG_IN_GROUP) come from the output field of the get-options structure, which the stand-in copybook MQSGMO names MQS-GMO-GROUPSTATUS; the status each get returns is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - GroupStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQGS_LAST_MSG_IN_GROUP Message is the last in the group. This is also the value returned if the group consists of only one message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - GroupStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQGS_MSG_IN_GROUP Message is in a group, but is not the last in the group."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - GroupStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "This is an output field. The initial value of this field is MQGS_NOT_IN_GROUP. This field is ignored if Version is less than MQGMO_VERSION_2."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "On the latter call, the queue manager also echoes the values of the flags to the GroupStatus and SegmentStatus fields in MQGMO."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0170",
+   "title": "MQ get loop on SegmentStatus: MQGET on the segmented queue that ends when MQGMO SegmentStatus is no longer MQSS_SEGMENT (the value 'S'); IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAGST: IF MQS-GMO-SEGSTATUS NOT = 'S' after CALL 'MQGET' on WS-HSEG in 2000-GET-SEGMENTS, performed UNTIL WS-SEG-END",
+    "MQSA jcl/MQSARUN.jcl GST320: EXEC PGM=MQSAGST"
+   ],
+   "asserts": "MQSAGST holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-GET-GROUP and 2000-GET-SEGMENTS), MQBACK (twice), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-GROUP until WS-GRP-END, then 2000-GET-SEGMENTS until WS-SEG-END. The key asserts the call shapes and the control flow only: the option word 294915 is MQGMO_ALL_SEGMENTS_AVAILABLE 262144 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; this MQGET names the second queue handle, WS-HSEG, opened for ORDERS.SEG; SegmentStatus 'S' is MQSS_SEGMENT and 'L' is MQSS_LAST_SEGMENT. IBM documents that on z/OS the queue manager always sets SegmentStatus to MQSS_NOT_A_SEGMENT, so on z/OS the loop body runs once: the loop is planted as written, not as a statement of what z/OS returns.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - SegmentStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQSS_SEGMENT Message is a segment, but is not the last segment of the logical message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - SegmentStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQSS_LAST_SEGMENT Message is the last segment of the logical message. This is also the value returned if the logical message consists of only one segment."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - SegmentStatus",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "On z/OS, the queue manager always sets this field to MQSS_NOT_A_SEGMENT."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

@@ -1,0 +1,239 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0169",
+ "title": "MQ get loop on GroupStatus: MQGET in a loop that ends when MQGMO GroupStatus is MQGS_LAST_MSG_IN_GROUP (the value 'L'), read from the get-options structure after each get",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAGST: IF MQS-GMO-GROUPSTATUS = 'L' after CALL 'MQGET' in 1000-GET-GROUP, performed UNTIL WS-GRP-END",
+  "MQSA jcl/MQSARUN.jcl GST320: EXEC PGM=MQSAGST"
+ ],
+ "asserts": "MQSAGST holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-GET-GROUP and 2000-GET-SEGMENTS), MQBACK (twice), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-GROUP until WS-GRP-END, then 2000-GET-SEGMENTS until WS-SEG-END. The key asserts the call shapes and the control flow only: the option word 163843 is MQGMO_ALL_MSGS_AVAILABLE 131072 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the GroupStatus values 'G' (MQGS_MSG_IN_GROUP) and 'L' (MQGS_LAST_MSG_IN_GROUP) come from the output field of the get-options structure, which the stand-in copybook MQSGMO names MQS-GMO-GROUPSTATUS; the status each get returns is not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - GroupStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQGS_LAST_MSG_IN_GROUP Message is the last in the group. This is also the value returned if the group consists of only one message."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - GroupStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQGS_MSG_IN_GROUP Message is in a group, but is not the last in the group."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - GroupStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "This is an output field. The initial value of this field is MQGS_NOT_IN_GROUP. This field is ignored if Version is less than MQGMO_VERSION_2."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "On the latter call, the queue manager also echoes the values of the flags to the GroupStatus and SegmentStatus fields in MQGMO."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAGST.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-GET-GROUP",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 71,
+      "end_line": 87,
+      "horror": "H-0169"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-GET-GROUP",
+      "target": "MQGET",
+      "line": 74,
+      "form": "literal",
+      "horror": "H-0169"
+     },
+     {
+      "kind": "call",
+      "from": "1000-GET-GROUP",
+      "target": "MQBACK",
+      "line": 83,
+      "form": "literal",
+      "horror": "H-0169"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 74,
+      "resolves_to": null,
+      "horror": "H-0169"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 83,
+      "resolves_to": null,
+      "horror": "H-0169"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "163843",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 72,
+      "horror": "H-0169"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 73,
+      "horror": "H-0169"
+     },
+     {
+      "verb": "ADD",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-COUNT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 78,
+      "horror": "H-0169"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 85,
+      "horror": "H-0169"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 74,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0169"
+     },
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 83,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0169"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAGST",
+      "target": "MQSAGST",
+      "line": 191,
+      "resolves_to": "apps/MQSA/cobol/MQSAGST.cbl",
+      "horror": "H-0169"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GST320",
+      "ordinal": 32,
+      "program": "MQSAGST",
+      "exec_proc": null,
+      "cond": null,
+      "line": 191,
+      "horror": "H-0169"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GST320",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 193,
+      "concat_of": "STEPLIB",
+      "horror": "H-0169"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GST320",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 194,
+      "concat_of": "STEPLIB",
+      "horror": "H-0169"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAGST.cbl",
+      "horror": "H-0169"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
