@@ -39,6 +39,7 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAGLO` + `MQSARUN` step `GLO290` | MQGET `LOGICAL_ORDER` + syncpoint + wait (32771) in a loop ending on 2033 | H-0163 |
 | `MQSAGCM` + `MQSARUN` step `GCM300` | MQGET `COMPLETE_MSG` + `ACCEPT_TRUNCATED_MSG` + syncpoint + wait (65603) | H-0164 |
 | `MQSAAVL` + `MQSARUN` step `AVL310` | MQGET `ALL_MSGS_AVAILABLE` + `LOGICAL_ORDER` + syncpoint + wait (163843) on `ORDERS.GRP`; `ALL_SEGMENTS_AVAILABLE` + syncpoint + wait (262147) on `ORDERS.SEG`; MatchOptions 12 (`MATCH_GROUP_ID` + `MATCH_MSG_SEQ_NUMBER`); MatchOptions 1 (`MATCH_MSG_ID`) | H-0165, H-0166, H-0167, H-0168 |
+| `MQSAGST` + `MQSARUN` step `GST320` | MQGET loop on `ORDERS.GRP` (163843) ending when GroupStatus is `'L'`; MQGET loop on `ORDERS.SEG` (294915) while SegmentStatus is `'S'` | H-0169, H-0170 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -166,6 +167,12 @@ slices' slug, not fetched (the IBM site served only its index to the fetch tool)
 (IBM: not supported on z/OS), `MQMO_MATCH_MSG_TOKEN` (cannot combine with `MQGMO_WAIT`; needs a version-4 get-options structure), the
 get-side `GroupStatus` / `SegmentStatus` tests, MQPUT1 with groups and the failure reasons (`MQRC_INCOMPLETE_GROUP`,
 `MQRC_INCOMPLETE_MSG`, `MQRC_MATCH_OPTIONS_ERROR`); MQBEGIN stays in PR #55. The key asserts call shapes and flow only.
+
+Slice 19 adds `MQSAGST` (H-0169, H-0170) and `MQSARUN` step `GST320`: the get-side `GroupStatus` and `SegmentStatus` tests. Citations are IBM MQ 9.4,
+quoted from the local `mq94.refdev` (MQGMO GroupStatus, SegmentStatus); page URLs follow the earlier slices' slug, not fetched. No copybook changes
+(`MQSGMO` already carries both fields). IBM: on z/OS the queue manager always sets SegmentStatus to MQSS_NOT_A_SEGMENT, so the H-0170 loop runs once
+there; it is planted as written. Not planted: MQPUT1 with groups, the failure reasons (`MQRC_INCOMPLETE_GROUP`, `MQRC_INCOMPLETE_MSG`); MQBEGIN stays in
+PR #55. The key asserts call shapes and flow only.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).

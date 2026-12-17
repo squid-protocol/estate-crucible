@@ -175,6 +175,8 @@ era-neutral syntax horror; blank is untagged.
 | H-0166 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get of complete segmented messages only: MQGET with MQGMO_ALL_SEGMENTS_AVAILABLE does not return a segment of a logical message that is still incomplete | `apps/MQSA/cobol/MQSAAVL.cbl` |
 | H-0167 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get by group and sequence: MQGET with MatchOptions MQMO_MATCH_GROUP_ID plus MQMO_MATCH_MSG_SEQ_NUMBER takes one message of a named group | `apps/MQSA/cobol/MQSAAVL.cbl` |
 | H-0168 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get by message identifier: MQGET with MatchOptions MQMO_MATCH_MSG_ID takes the message whose MsgId matches the one set in the MQMD | `apps/MQSA/cobol/MQSAAVL.cbl` |
+| H-0169 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get loop on GroupStatus: MQGET in a loop that ends when MQGMO GroupStatus is MQGS_LAST_MSG_IN_GROUP (the value 'L'), read from the get-options structure after each get | `apps/MQSA/cobol/MQSAGST.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0170 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQ get loop on SegmentStatus: MQGET on the segmented queue that ends when MQGMO SegmentStatus is no longer MQSS_SEGMENT (the value 'S'); IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT | `apps/MQSA/cobol/MQSAGST.cbl` |
 
 ## Field-testing defects not planted
 

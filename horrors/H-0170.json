@@ -1,0 +1,163 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0170",
+ "title": "MQ get loop on SegmentStatus: MQGET on the segmented queue that ends when MQGMO SegmentStatus is no longer MQSS_SEGMENT (the value 'S'); IBM: on z/OS the queue manager always sets MQSS_NOT_A_SEGMENT",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAGST: IF MQS-GMO-SEGSTATUS NOT = 'S' after CALL 'MQGET' on WS-HSEG in 2000-GET-SEGMENTS, performed UNTIL WS-SEG-END",
+  "MQSA jcl/MQSARUN.jcl GST320: EXEC PGM=MQSAGST"
+ ],
+ "asserts": "MQSAGST holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-GET-GROUP and 2000-GET-SEGMENTS), MQBACK (twice), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-GROUP until WS-GRP-END, then 2000-GET-SEGMENTS until WS-SEG-END. The key asserts the call shapes and the control flow only: the option word 294915 is MQGMO_ALL_SEGMENTS_AVAILABLE 262144 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; this MQGET names the second queue handle, WS-HSEG, opened for ORDERS.SEG; SegmentStatus 'S' is MQSS_SEGMENT and 'L' is MQSS_LAST_SEGMENT. IBM documents that on z/OS the queue manager always sets SegmentStatus to MQSS_NOT_A_SEGMENT, so on z/OS the loop body runs once: the loop is planted as written, not as a statement of what z/OS returns.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - SegmentStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQSS_SEGMENT Message is a segment, but is not the last segment of the logical message."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - SegmentStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQSS_LAST_SEGMENT Message is the last segment of the logical message. This is also the value returned if the logical message consists of only one segment."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - SegmentStatus",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "On z/OS, the queue manager always sets this field to MQSS_NOT_A_SEGMENT."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAGST.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-GET-SEGMENTS",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 88,
+      "end_line": 104,
+      "horror": "H-0170"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-GET-SEGMENTS",
+      "target": "MQGET",
+      "line": 91,
+      "form": "literal",
+      "horror": "H-0170"
+     },
+     {
+      "kind": "call",
+      "from": "2000-GET-SEGMENTS",
+      "target": "MQBACK",
+      "line": 100,
+      "form": "literal",
+      "horror": "H-0170"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 91,
+      "resolves_to": null,
+      "horror": "H-0170"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 100,
+      "resolves_to": null,
+      "horror": "H-0170"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "294915",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 89,
+      "horror": "H-0170"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 90,
+      "horror": "H-0170"
+     },
+     {
+      "verb": "ADD",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-COUNT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 95,
+      "horror": "H-0170"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 102,
+      "horror": "H-0170"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 91,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0170"
+     },
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 100,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0170"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
