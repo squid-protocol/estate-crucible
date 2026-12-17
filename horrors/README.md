@@ -182,6 +182,9 @@ era-neutral syntax horror; blank is untagged.
 | H-0173 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQGET under MQGMO_LOGICAL_ORDER with a match option (MQMO_MATCH_MSG_ID, MatchOptions 1), then a test for MQRC_MATCH_OPTIONS_ERROR (2247) apart from the other failures | `apps/MQSA/cobol/MQSAFLR.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
 | H-0174 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_MSG_IN_GROUP (8) and then flags 0 on the same handle before the last member, with a test for MQRC_INCOMPLETE_GROUP (2241) and an MQBACK | `apps/MQSA/cobol/MQSAFLR.cbl` |
 | H-0175 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_SEGMENT (2) and then flags 0 on the same handle before the last segment, with a test for MQRC_INCOMPLETE_MSG (2242) and an MQBACK | `apps/MQSA/cobol/MQSASGB.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0176 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQMHBUF converts a message handle into a buffer: CALL 'MQMHBUF' with the options word, property name, message descriptor, buffer, and the returned data length, with a CompCode test | `apps/MQSA/cobol/MQSAMHB.cbl`, `apps/MQSA/jcl/MQSARUN.jcl` |
+| H-0177 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQDLTMP deletes one property from a message handle by name: CALL 'MQDLTMP' with the options word and the property name, then a CompCode test | `apps/MQSA/cobol/MQSAMHB.cbl` |
+| H-0178 | 2 | [#4892](https://github.com/squid-protocol/gitgalaxy/issues/4892) | mq | MQBUFMH converts a buffer into a message handle: CALL 'MQBUFMH' with the options word, message descriptor, buffer and the returned data length | `apps/MQSA/cobol/MQSAMHB.cbl` |
 
 ## Field-testing defects not planted
 

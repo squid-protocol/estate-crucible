@@ -1,0 +1,100 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0178",
+ "title": "MQBUFMH converts a buffer into a message handle: CALL 'MQBUFMH' with the options word, message descriptor, buffer and the returned data length",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAMHB: CALL 'MQBUFMH' USING WS-HCONN WS-HMSG WS-BMHO WS-MD WS-BUFLEN WS-BUF WS-DATALEN WS-COMPCODE WS-REASON in 4000-FROM-BUFFER",
+  "MQSA jcl/MQSARUN.jcl MHB360: EXEC PGM=MQSAMHB"
+ ],
+ "asserts": "MQSAMHB holds a call_sites fact for MQBUFMH from 4000-FROM-BUFFER (nine USING arguments, form literal, resolves_to null, a gaps entry: no estate member holds the MQ stub). 4000-FROM-BUFFER is performed from 0000-MAIN. The key asserts the call shapes and flow only; it models no property storage and no buffer layout. WS-HMSG is PIC S9(18) COMP (8 bytes); the option words are the estate's own inert S9(9) COMP items.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQBUFMH - Convert buffer into message handle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqbufmh-convert-buffer-into-message-handle",
+   "quote": "The MQBUFMH function call converts a buffer into a message handle and is the inverse of the MQMHBUF call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQBUFMH - Syntax",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqbufmh-convert-buffer-into-message-handle",
+   "quote": "MQBUFMH (Hconn, Hmsg, BufMsgHOpts, MsgDesc, BufferLength, Buffer, DataLength, Compcode, Reason)"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "Call names for dynamic linking, Table 159 (Developing applications)",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=applications-call-names-dynamic-linking",
+   "quote": "MQBUFMH CSQBBFMH CSQCBFMH 1 MQBUFMH"
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAMHB.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "4000-FROM-BUFFER",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 87,
+      "end_line": 95,
+      "horror": "H-0178"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "4000-FROM-BUFFER",
+      "target": "MQBUFMH",
+      "line": 88,
+      "form": "literal",
+      "horror": "H-0178"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBUFMH",
+      "target": "MQBUFMH",
+      "line": 88,
+      "resolves_to": null,
+      "horror": "H-0178"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 93,
+      "horror": "H-0178"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQBUFMH",
+      "line": 88,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0178"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}
