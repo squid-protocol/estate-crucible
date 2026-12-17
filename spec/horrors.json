@@ -4618,6 +4618,195 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0160",
+   "title": "MQ message group put: MQPUT with MQPMO_LOGICAL_ORDER and message flags MQMF_MSG_IN_GROUP, then MQMF_LAST_MSG_IN_GROUP ends the group",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAGRP: MOVE 8 TO MQS-MSGFLAGS before CALL 'MQPUT' in 1000-PUT-MEMBER (performed twice); MOVE 16 in 2000-PUT-LAST",
+    "MQSA jcl/MQSARUN.jcl GRP270: EXEC PGM=MQSAGRP"
+   ],
+   "asserts": "MQSAGRP holds call_sites facts for MQCONN, MQOPEN, MQPUT (one from 1000-PUT-MEMBER and one from 2000-PUT-LAST), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-PUT-MEMBER twice and then 2000-PUT-LAST. The key asserts the call shapes and the control flow only: the put-options word 32770 is MQPMO_LOGICAL_ORDER 32768 + MQPMO_SYNCPOINT 2, and the message flags 8 and 16 are the IBM values of MQMF_MSG_IN_GROUP and MQMF_LAST_MSG_IN_GROUP; the group, its sequence numbers and its GroupId are not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Options, MQPMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqpmo-put-message-options",
+     "quote": "Put the logical messages in each message group in the order of increasing message sequence number, starting from 1, with no gaps. IBM MQ increments the message sequence number automatically."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQPMO - Options, MQPMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqpmo-put-message-options",
+     "quote": "It can be specified only on the MQPUT call; it is not valid on the MQPUT1 call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, Status flags",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "Once MQMF_MSG_IN_GROUP has been specified, it must remain on until MQMF_LAST_MSG_IN_GROUP is specified. The call fails with reason code MQRC_INCOMPLETE_GROUP if this condition is not satisfied."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_LAST_MSG_IN_GROUP",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "If this flag is set, the queue manager turns on MQMF_MSG_IN_GROUP in the copy of MQMD that is sent with the message, but does not alter the settings of these flags in the MQMD provided by the application on the MQPUT or MQPUT1 call."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0161",
+   "title": "MQ application-made segments: MQPUT with MQMF_SEGMENT then MQMF_LAST_SEGMENT, the program setting GroupId (MQGI_NONE first) and Offset itself, on a queue that is not indexed by group identifier",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSASEG: MOVE 2 TO MQS-MSGFLAGS before CALL 'MQPUT' in 1000-SEGMENTS; MOVE 4 TO MQS-MSGFLAGS and MOVE 80 TO MQS-OFFSET before the second CALL 'MQPUT'",
+    "MQSA jcl/MQSARUN.jcl SEG280: EXEC PGM=MQSASEG"
+   ],
+   "asserts": "MQSASEG holds call_sites facts for MQCONN, MQOPEN, MQPUT (two from 1000-SEGMENTS and one from 2000-ALLOWED), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-SEGMENTS then 2000-ALLOWED. The key asserts the call shapes and the control flow only: the put-options word is 2 (MQPMO_SYNCPOINT, no MQPMO_LOGICAL_ORDER, so the program owns GroupId and Offset) and the message flags 2 and 4 are the IBM values of MQMF_SEGMENT and MQMF_LAST_SEGMENT. The queue ORDERS.SEG is named because IBM bars MQMF_SEGMENT on z/OS for a queue indexed by MQIT_GROUP_ID; the queue's index type is defined outside the estate and is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, Status flags",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "Once MQMF_SEGMENT has been specified, it must remain on until MQMF_LAST_SEGMENT is specified. The call fails with reason code MQRC_INCOMPLETE_MSG if this condition is not satisfied."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_SEGMENT",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "On z/OS, this option is not supported if the message is being put on a queue that has an index type of MQIT_GROUP_ID."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_SEGMENT",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "When MQMF_SEGMENT is specified without MQMF_LAST_SEGMENT, the length of the application message data in the segment ( excluding the lengths of any IBM MQ header structures that might be present) must be at least one."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - GroupId",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "If MQPMO_LOGICAL_ORDER is not specified, the application must request the queue manager to generate the group identifier, by setting GroupId to MQGI_NONE on the first MQPUT or MQPUT1 call for a message in the group or segment of the logical message."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0162",
+   "title": "MQ segmentation allowed on z/OS: MQPUT with MQMF_SEGMENTATION_ALLOWED after the GroupId is reset to MQGI_NONE",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSASEG: MOVE LOW-VALUES TO MQS-GROUPID and MOVE 1 TO MQS-MSGFLAGS before CALL 'MQPUT' in 2000-ALLOWED",
+    "MQSA jcl/MQSARUN.jcl SEG280: EXEC PGM=MQSASEG"
+   ],
+   "asserts": "MQSASEG 2000-ALLOWED holds a call_sites fact for MQPUT, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub), performed from 0000-MAIN after 1000-SEGMENTS. The key asserts the call shape and the control flow only: the message flags word 1 is the IBM value of MQMF_SEGMENTATION_ALLOWED and MOVE LOW-VALUES is MQGI_NONE (24 nulls); the z/OS queue manager does not segment, so only a remote queue manager could.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "On z/OS, the queue manager does not support the segmentation of messages. If a message is too big for the queue, the MQPUT or MQPUT1 call fails with reason code MQRC_MSG_TOO_BIG_FOR_Q."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "However, the MQMF_SEGMENTATION_ALLOWED option can still be specified, and allows the message to be segmented at a remote queue manager."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQMD - MsgFlags, MQMF_SEGMENTATION_ALLOWED",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+     "quote": "the application must reset the GroupId field to MQGI_NONE before each MQPUT or MQPUT1 call, so that the queue manager can generate a unique group identifier for each message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "Constants, MQGI_* (Group identifier)",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=constants-mqmf-message-flags",
+     "quote": "X'00...00' (24 nulls)"
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0163",
+   "title": "MQ get in logical order: MQGET with MQGMO_LOGICAL_ORDER in a wait loop returns the messages of a group in sequence, ending on reason 2033",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAGLO: MOVE 32771 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-GET",
+    "MQSA jcl/MQSARUN.jcl GLO290: EXEC PGM=MQSAGLO"
+   ],
+   "asserts": "MQSAGLO holds call_sites facts for MQCONN, MQOPEN, MQGET (1000-GET), MQBACK (1000-GET), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET until WS-DONE, and 1000-GET sets WS-DONE on reason 2033. The key asserts the call shapes and the control flow only: the option word 32771 is MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the queue handle's group state is not modelled. The queue ORDERS.GRP is named because IBM requires an index type of MQIT_GROUP_ID for this option on z/OS; the index type is defined outside the estate.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If MQGMO_LOGICAL_ORDER is specified for successive MQGET calls for the same queue handle, messages in groups are returned in the order of their message sequence numbers."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The option must be specified on each call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "On z/OS, this option is supported for private and shared queues, but the queue must have an index type of MQIT_GROUP_ID."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "When MQGMO_LOGICAL_ORDER is specified, the MQGMO supplied on the MQGET call must not be less than MQGMO_VERSION_2, and the MQMD must not be less than MQMD_VERSION_2."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0164",
+   "title": "MQ get of a complete logical message: MQGET with MQGMO_COMPLETE_MSG and MQGMO_ACCEPT_TRUNCATED_MSG reassembles the segments into one message",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAGCM: MOVE 65603 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-GET-COMPLETE",
+    "MQSA jcl/MQSARUN.jcl GCM300: EXEC PGM=MQSAGCM"
+   ],
+   "asserts": "MQSAGCM holds call_sites facts for MQCONN, MQOPEN, MQGET (1000-GET-COMPLETE), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET-COMPLETE. The key asserts the call shapes and the control flow only: the option word 65603 is MQGMO_COMPLETE_MSG 65536 + MQGMO_ACCEPT_TRUNCATED_MSG 64 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the reassembly is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Only a complete logical message can be returned by the MQGET call. If the logical message is segmented, the queue manager reassembles the segments and returns the complete logical message to the application"
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "To use this option, the application must provide a buffer that is big enough to accommodate the complete message, or specify the MQGMO_ACCEPT_TRUNCATED_MSG option."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_COMPLETE_MSG",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "MQGMO_COMPLETE_MSG can be specified with any of the other MQGMO_* options apart from MQGMO_SYNCPOINT_IF_PERSISTENT, and with any of the MQMO_* options apart from MQMO_MATCH_OFFSET."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [

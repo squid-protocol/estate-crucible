@@ -28,6 +28,9 @@ H-0156 (MQGET with MQGMO_UNLOCK to release the lock).
 Slice 16: H-0157 (MQGET with MQGMO_MSG_UNDER_CURSOR removes the locked, browsed message), H-0158 (MQGMO_MARK_BROWSE_HANDLE,
 MQGMO_UNMARKED_BROWSE_MSG and MQGMO_UNMARK_BROWSE_HANDLE) and H-0159 (the cooperating-set marks: MQOO_CO_OP open,
 MQGMO_MARK_BROWSE_CO_OP, MQGMO_UNMARK_BROWSE_CO_OP).
+Slice 17: H-0160 (MQPUT of a message group: MQMF_MSG_IN_GROUP then MQMF_LAST_MSG_IN_GROUP under MQPMO_LOGICAL_ORDER), H-0161
+(application-made segments: MQMF_SEGMENT then MQMF_LAST_SEGMENT), H-0162 (MQMF_SEGMENTATION_ALLOWED, the GroupId reset to
+MQGI_NONE), H-0163 (MQGET with MQGMO_LOGICAL_ORDER drains groups in order) and H-0164 (MQGET with MQGMO_COMPLETE_MSG).
 Slice 10: H-0145 (the callback routine MQCB names: a program no CALL names, entered by the queue manager) and
 H-0146 (message handles in the version-3 put options of MQPUT)."""
 
@@ -48,6 +51,7 @@ H152 = "H-0152"
 H153, H154 = "H-0153", "H-0154"
 H155, H156 = "H-0155", "H-0156"
 H157, H158, H159 = "H-0157", "H-0158", "H-0159"
+H160, H161, H162, H163, H164 = "H-0160", "H-0161", "H-0162", "H-0163", "H-0164"
 
 COPYBOOKS = [
     {"member": "MQSMD",
@@ -57,7 +61,12 @@ COPYBOOKS = [
                I(5, "MQS-PERSIST", "S9(9)", "COMP", value="1"),
                I(5, "MQS-MSGID", "X(24)"),
                I(5, "MQS-CORRELID", "X(24)"),
-               I(5, "MQS-REPLYQ", "X(48)")]},
+               I(5, "MQS-REPLYQ", "X(48)"),
+               I(5, "MQS-MD-VERSION", "S9(9)", "COMP", value="2"),
+               I(5, "MQS-MSGFLAGS", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-GROUPID", "X(24)"),
+               I(5, "MQS-SEQNO", "S9(9)", "COMP", value="1"),
+               I(5, "MQS-OFFSET", "S9(9)", "COMP", value="0")]},
     {"member": "MQSOD",
      "header": [" MQSOD    - OBJECT DESCRIPTOR, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-OBJTYPE", "S9(9)", "COMP", value="1"),
@@ -67,7 +76,11 @@ COPYBOOKS = [
      "header": [" MQSGMO   - GET OPTIONS, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-GMO-OPTIONS", "S9(9)", "COMP", value="0"),
                I(5, "MQS-GMO-WAITINT", "S9(9)", "COMP", value="0"),
-               I(5, "MQS-GMO-MATCH", "S9(9)", "COMP", value="0")]},
+               I(5, "MQS-GMO-MATCH", "S9(9)", "COMP", value="0"),
+               I(5, "MQS-GMO-VERSION", "S9(9)", "COMP", value="2"),
+               I(5, "MQS-GMO-GROUPSTATUS", "X", value="' '"),
+               I(5, "MQS-GMO-SEGSTATUS", "X", value="' '"),
+               I(5, "MQS-GMO-SEGMENTATION", "X", value="' '")]},
     {"member": "MQSPMO",
      "header": [" MQSPMO   - PUT OPTIONS, STAND-IN WRITTEN FOR THIS ESTATE"],
      "items": [I(5, "MQS-PMO-OPTIONS", "S9(9)", "COMP", value="0"),
@@ -972,6 +985,143 @@ MQSACOP = {
     ],
 }
 
+MQSAGRP = {
+    "member": "MQSAGRP", **ERA,
+    "program_id": "MQSAGRP", "author": AUTHOR,
+    "remarks": ["MQSAGRP - PUT ONE ORDER AS A GROUP OF THREE LINES UNDER LOGICAL",
+                "ORDER: TWO MEMBERS, THEN THE LAST MEMBER, AND COMMIT."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-PMO", copy=["MQSPMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGRP", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.GRP' TO MQS-OBJNAME", "MOVE 16 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGRP", "OPEN FAILED"),
+             raw("MOVE 'ORDER ORD00010 LINE 1' TO WS-BUF"),
+             perform("1000-PUT-MEMBER"),
+             raw("MOVE 'ORDER ORD00010 LINE 2' TO WS-BUF"),
+             perform("1000-PUT-MEMBER"),
+             raw("MOVE 'ORDER ORD00010 LINE 3' TO WS-BUF"),
+             perform("2000-PUT-LAST"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-PUT-MEMBER",
+             raw("MOVE 32770 TO MQS-PMO-OPTIONS", "MOVE 8 TO MQS-MSGFLAGS"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H160),
+             _fail("MQSAGRP", "PUT FAILED"),
+             horror=H160),
+        para("2000-PUT-LAST",
+             raw("MOVE 32770 TO MQS-PMO-OPTIONS", "MOVE 16 TO MQS-MSGFLAGS"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H160),
+             _fail("MQSAGRP", "LAST PUT FAILED"),
+             horror=H160),
+    ],
+}
+
+MQSASEG = {
+    "member": "MQSASEG", **ERA,
+    "program_id": "MQSASEG", "author": AUTHOR,
+    "remarks": ["MQSASEG - PUT ONE LONG ORDER AS TWO SEGMENTS CUT BY THE",
+                "PROGRAM, THEN ONE ORDER THE QUEUE MANAGER MAY SEGMENT."],
+    "ws": _common_ws(I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]),
+                     I(1, "WS-PMO", copy=["MQSPMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSASEG", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.SEG' TO MQS-OBJNAME", "MOVE 16 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSASEG", "OPEN FAILED"),
+             perform("1000-SEGMENTS"),
+             perform("2000-ALLOWED"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-SEGMENTS",
+             raw("MOVE 2 TO MQS-PMO-OPTIONS", "MOVE 2 TO MQS-MSGFLAGS", "MOVE 0 TO MQS-OFFSET",
+                 "MOVE LOW-VALUES TO MQS-GROUPID", "MOVE 'ORDER ORD00011 PART 1 OF 2' TO WS-BUF"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H161),
+             _fail("MQSASEG", "SEGMENT PUT FAILED"),
+             raw("MOVE 4 TO MQS-MSGFLAGS", "MOVE 80 TO MQS-OFFSET", "MOVE 'ORDER ORD00011 PART 2 OF 2' TO WS-BUF"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H161),
+             _fail("MQSASEG", "LAST SEGMENT PUT FAILED"),
+             horror=H161),
+        para("2000-ALLOWED",
+             raw("MOVE 2 TO MQS-PMO-OPTIONS", "MOVE LOW-VALUES TO MQS-GROUPID",
+                 "MOVE 1 TO MQS-MSGFLAGS", "MOVE 'ORDER ORD00012 100' TO WS-BUF"),
+             call("MQPUT", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-PMO", "WS-BUFLEN", "WS-BUF", "WS-COMPCODE", "WS-REASON"], horror=H162),
+             _fail("MQSASEG", "ALLOWED PUT FAILED"),
+             horror=H162),
+    ],
+}
+
+MQSAGLO = {
+    "member": "MQSAGLO", **ERA,
+    "program_id": "MQSAGLO", "author": AUTHOR,
+    "remarks": ["MQSAGLO - DRAIN THE ORDER QUEUE IN LOGICAL ORDER, SYNCPOINT:",
+                "GROUPS COME OUT IN SEQUENCE. LOOP ENDS ON REASON 2033."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]), I(1, "WS-GMO", copy=["MQSGMO"]),
+        I(1, "WS-DONE-FLAG", "X", value="'N'", kids=[I(88, "WS-DONE", value="'Y'")]),
+        I(1, "WS-COUNT", "9(5)", value="ZERO")),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGLO", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.GRP' TO MQS-OBJNAME", "MOVE 2 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGLO", "OPEN FAILED"),
+             perform("1000-GET", until="WS-DONE"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             raw("DISPLAY 'MQSAGLO LINES ' WS-COUNT"),
+             goback()),
+        para("1000-GET",
+             raw("MOVE 32771 TO MQS-GMO-OPTIONS", "MOVE 5000 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H163),
+             if_("WS-COMPCODE = 0", [raw("ADD 1 TO WS-COUNT")],
+                 [if_("WS-REASON = 2033", [raw("SET WS-DONE TO TRUE")],
+                      [call("MQBACK", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+                       raw("DISPLAY 'MQSAGLO BACKED OUT ' WS-REASON", "MOVE 8 TO RETURN-CODE",
+                           "SET WS-DONE TO TRUE")])]),
+             horror=H163),
+    ],
+}
+
+MQSAGCM = {
+    "member": "MQSAGCM", **ERA,
+    "program_id": "MQSAGCM", "author": AUTHOR,
+    "remarks": ["MQSAGCM - GET ONE ORDER AS A COMPLETE LOGICAL MESSAGE, WHATEVER",
+                "SEGMENTS IT WAS PUT IN, TRUNCATING IF THE BUFFER IS SHORT."],
+    "ws": _common_ws(
+        I(1, "WS-MD", copy=["MQSMD"]), I(1, "WS-OD", copy=["MQSOD"]), I(1, "WS-GMO", copy=["MQSGMO"])),
+    "units": [
+        para("0000-MAIN",
+             call("MQCONN", using=["WS-QMGR", "WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGCM", "CONNECT FAILED"),
+             raw("MOVE 'ORDERS.SEG' TO MQS-OBJNAME", "MOVE 2 TO WS-OO-OPTIONS"),
+             call("MQOPEN", using=["WS-HCONN", "WS-OD", "WS-OO-OPTIONS", "WS-HOBJ", "WS-COMPCODE", "WS-REASON"]),
+             _fail("MQSAGCM", "OPEN FAILED"),
+             perform("1000-GET-COMPLETE"),
+             call("MQCMIT", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             call("MQCLOSE", using=["WS-HCONN", "WS-HOBJ", "WS-CO-OPTIONS", "WS-COMPCODE", "WS-REASON"]),
+             call("MQDISC", using=["WS-HCONN", "WS-COMPCODE", "WS-REASON"]),
+             goback()),
+        para("1000-GET-COMPLETE",
+             raw("MOVE 65603 TO MQS-GMO-OPTIONS", "MOVE 5000 TO MQS-GMO-WAITINT"),
+             call("MQGET", using=["WS-HCONN", "WS-HOBJ", "WS-MD", "WS-GMO", "WS-BUFLEN", "WS-BUF", "WS-DATALEN", "WS-COMPCODE", "WS-REASON"], horror=H164),
+             if_("WS-COMPCODE = 0", [raw("DISPLAY 'MQSAGCM GOT ' WS-BUF")],
+                 [raw("DISPLAY 'MQSAGCM GET FAILED ' WS-REASON", "MOVE 4 TO RETURN-CODE")]),
+             horror=H164),
+    ],
+}
+
 MQSAMHG = {
     "member": "MQSAMHG", **ERA,
     "program_id": "MQSAMHG", "author": AUTHOR,
@@ -1235,6 +1385,10 @@ JOBS = [{
         {"name": "UCR240", "pgm": "MQSAUCR", "horror": H157, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "MRK250", "pgm": "MQSAMRK", "horror": H158, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
         {"name": "COP260", "pgm": "MQSACOP", "horror": H159, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "GRP270", "pgm": "MQSAGRP", "horror": H160, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "SEG280", "pgm": "MQSASEG", "horror": H161, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "GLO290", "pgm": "MQSAGLO", "horror": H163, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
+        {"name": "GCM300", "pgm": "MQSAGCM", "horror": H164, "dds": [*_mq_steplib(), {"name": "SYSOUT", "sysout": "*"}]},
     ],
 }, {
     "name": "MQSALNK",
@@ -1292,7 +1446,8 @@ APP = {
     "copybooks": COPYBOOKS,
     "dclgen": [],
     "programs": [MQSAPUT, MQSAGET, MQSAREP, MQSAINQ, MQSACNX, MQSASET, MQSADYN, MQSATRG, MQSARRS, MQSATMC, MQSABKO, MQSASUB, MQSAPRP, MQSADLQ, MQSACBK, MQSASRQ, MQSAMHG, MQSACB2,
-                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP],
+                 MQSAPMH, MQSACBF, MQSACB3, MQSASTA, MQSABRW, MQSAMDL, MQSALCK, MQSAUCR, MQSAMRK, MQSACOP,
+                 MQSAGRP, MQSASEG, MQSAGLO, MQSAGCM],
     "jcl": JOBS,
     "procs": [],
 }

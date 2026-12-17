@@ -228,7 +228,7 @@
      {
       "record": "LK-MD",
       "line": 14,
-      "bytes": 112,
+      "bytes": 152,
       "fields": [
        {
         "name": "MQS-MSGTYPE",
@@ -283,6 +283,51 @@
         "offset": 64,
         "bytes": 48,
         "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-MD-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 112,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-MSGFLAGS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 116,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-GROUPID",
+        "level": 5,
+        "pic": "X(24)",
+        "usage": null,
+        "offset": 120,
+        "bytes": 24,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-SEQNO",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 144,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
+       },
+       {
+        "name": "MQS-OFFSET",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 148,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSMD.cpy"
        }
       ],
       "horror": "H-0147"
@@ -290,7 +335,7 @@
      {
       "record": "LK-GMO",
       "line": 16,
-      "bytes": 12,
+      "bytes": 19,
       "fields": [
        {
         "name": "MQS-GMO-OPTIONS",
@@ -317,6 +362,42 @@
         "usage": "COMP",
         "offset": 8,
         "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-GROUPSTATUS",
+        "level": 5,
+        "pic": "X",
+        "usage": null,
+        "offset": 16,
+        "bytes": 1,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-SEGSTATUS",
+        "level": 5,
+        "pic": "X",
+        "usage": null,
+        "offset": 17,
+        "bytes": 1,
+        "file": "apps/MQSA/copybook/MQSGMO.cpy"
+       },
+       {
+        "name": "MQS-GMO-SEGMENTATION",
+        "level": 5,
+        "pic": "X",
+        "usage": null,
+        "offset": 18,
+        "bytes": 1,
         "file": "apps/MQSA/copybook/MQSGMO.cpy"
        }
       ],

@@ -34,6 +34,10 @@ stand-in copybooks (IBM's are never shipped), and the STEPLIB concatenation of a
 | `MQSAUCR` + `MQSARUN` step `UCR240` | MQGET `BROWSE_FIRST` + `LOCK` (528), then a non-browse MQGET with `MSG_UNDER_CURSOR` (256) removes the locked message | H-0157 |
 | `MQSAMRK` + `MQSARUN` step `MRK250` | `MARK_BROWSE_HANDLE` + `BROWSE_FIRST` (1048592), `UNMARKED_BROWSE_MSG` + `BROWSE_NEXT` (16777248), `UNMARK_BROWSE_HANDLE` + `BROWSE_MSG_UNDER_CURSOR` (8390656) | H-0158 |
 | `MQSACOP` + `MQSARUN` step `COP260` | MQOPEN with `MQOO_CO_OP` (131082), `MARK_BROWSE_CO_OP` + `BROWSE_FIRST` (2097168), `UNMARK_BROWSE_CO_OP` + `BROWSE_MSG_UNDER_CURSOR` (4196352) | H-0159 |
+| `MQSAGRP` + `MQSARUN` step `GRP270` | MQPUT under `MQPMO_LOGICAL_ORDER` + syncpoint (32770): flags `MSG_IN_GROUP` (8) twice, then `LAST_MSG_IN_GROUP` (16); queue `ORDERS.GRP` | H-0160 |
+| `MQSASEG` + `MQSARUN` step `SEG280` | MQPUT of app-made segments, `MQMF_SEGMENT` (2) then `MQMF_LAST_SEGMENT` (4) with GroupId `LOW-VALUES` and Offset 0 / 80 (no logical order); then `SEGMENTATION_ALLOWED` (1); queue `ORDERS.SEG` | H-0161, H-0162 |
+| `MQSAGLO` + `MQSARUN` step `GLO290` | MQGET `LOGICAL_ORDER` + syncpoint + wait (32771) in a loop ending on 2033 | H-0163 |
+| `MQSAGCM` + `MQSARUN` step `GCM300` | MQGET `COMPLETE_MSG` + `ACCEPT_TRUNCATED_MSG` + syncpoint + wait (65603) | H-0164 |
 | `MQSAPUT` | MQOPEN / MQPUT / MQCLOSE (no dedicated horror) | |
 
 Slice 2 adds `MQSACNX`, `MQSASET`, the stand-in copybook `MQSCNO` and `MQSARUN` steps `CNX050`, `SET060`.
@@ -143,6 +147,17 @@ MARK_SKIP_BACKOUT is marked z/OS-only). Option words are the IBM constants summe
 (MARK_* or UNMARK_* with LOCK or UNLOCK, UNMARK_BROWSE_HANDLE with UNMARKED_BROWSE_MSG). Not planted: MQPUT with grouping and
 segmentation (MQMF_* flags, MQGMO_LOGICAL_ORDER / COMPLETE_MSG on the get side; next slice), the MQRC_MSG_MARKED_BROWSE_CO_OP failure
 path, MQBEGIN (PR #55). The key asserts call shapes and flow only.
+
+Slice 17 adds `MQSAGRP` (H-0160), `MQSASEG` (H-0161, H-0162), `MQSAGLO` (H-0163), `MQSAGCM` (H-0164) and `MQSARUN` steps `GRP270`,
+`SEG280`, `GLO290`, `GCM300`. The stand-in copybooks grow: `MQSMD` gains `MQS-MD-VERSION`, `MQS-MSGFLAGS`, `MQS-GROUPID`, `MQS-SEQNO`,
+`MQS-OFFSET`; `MQSGMO` gains `MQS-GMO-VERSION`, `MQS-GMO-GROUPSTATUS`, `MQS-GMO-SEGSTATUS`, `MQS-GMO-SEGMENTATION` (every MQSA program
+that copies them re-keys; nothing else changes). Citations are IBM MQ 9.4, quoted from the local `mq94.refdev` (MQMD MsgFlags and GroupId;
+MQPMO_LOGICAL_ORDER; MQGMO_LOGICAL_ORDER, COMPLETE_MSG); page URLs follow the slice-14 slugs, not fetched. z/OS shapes the plant respects:
+the queue manager does not segment (so the segments are cut by the program); `MQMF_SEGMENT` is unsupported on a `MQIT_GROUP_ID` queue while
+`MQGMO_LOGICAL_ORDER` needs that index, hence separate queues `ORDERS.SEG` and `ORDERS.GRP` (queue definitions are outside the estate and
+not modelled). Not planted: `MQGMO_ALL_MSGS_AVAILABLE` / `ALL_SEGMENTS_AVAILABLE`, `MQMO_MATCH_GROUP_ID`, the get-side `GroupStatus` /
+`SegmentStatus` tests, MQPUT1 with groups, and the failure reasons (`MQRC_INCOMPLETE_GROUP`, `MQRC_INCOMPLETE_MSG`); MQBEGIN stays in
+PR #55. The key asserts call shapes and flow only.
 
 Remaining slices: the `levels.json` rows for H-0145, H-0146 and H-0147
 (gitgalaxy side, after the next tag).
