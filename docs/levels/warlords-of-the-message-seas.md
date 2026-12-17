@@ -188,6 +188,11 @@ MQMD MsgFlags; the MQGET and MQPUT reason lists); page URLs follow the earlier s
 `MQRC_GROUP_ID_ERROR` (2258; the text found documents it for the distribution-list put-message-record GroupId, which z/OS does not support).
 The key asserts call shapes and flow only; whether a real call returns 2247 or 2241 depends on queue state the estate does not model.
 
+Slice 22 adds `MQSASGB` (H-0175) and `MQSARUN` step `SGB350`: the segment twin of H-0174, an MQPUT under `MQPMO_LOGICAL_ORDER` that puts `MQMF_SEGMENT`
+then flags 0, with a `MQRC_INCOMPLETE_MSG` (2242) test and an MQBACK. Citations are IBM MQ 9.4, quoted from the local `mq94.refdev` (MQMD MsgFlags;
+the MQPUT reason list, under MQCC_FAILED; 2242 is also listed there under MQCC_WARNING, the manual's own wording). Page URLs follow the earlier slices' slug, not fetched.
+`MQRC_MATCH_OPTIONS_ERROR` is already planted in slice 21 (H-0173), from the local manual, so the older blocker is closed.
+
 Slice 12 plants nothing (MQBEGIN z/OS check, as slice 8 did for MQSTAT; MQSTAT was later confirmed and planted in slice 13) and records the stand-in copybooks as an assumption.
 IBM MQ 9.4 *Developing applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use
 "MQCMIT and MQBACK or SRRCMIT and SRRBACK as appropriate". MQBEGIN, which starts a queue-manager-coordinated global unit of work,
