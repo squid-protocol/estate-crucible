@@ -4807,6 +4807,126 @@
    ],
    "era": 2,
    "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0165",
+   "title": "MQ get of complete groups only: MQGET with MQGMO_ALL_MSGS_AVAILABLE and MQGMO_LOGICAL_ORDER does not return a message of a group that is still incomplete",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAAVL: MOVE 163843 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-ALL-MSGS",
+    "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+   ],
+   "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the option word 163843 is MQGMO_ALL_MSGS_AVAILABLE 131072 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; which groups are complete is not modelled. The queue ORDERS.GRP needs an index type of MQIT_GROUP_ID on z/OS, defined outside the estate.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Messages in a group become available for retrieval only when all messages in the group are available."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If both options are specified, MQGMO_ALL_MSGS_AVAILABLE has an effect only when there is no current group or logical message."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "On z/OS, this option is supported for private and shared queues, but the queue must have an index type of MQIT_GROUP_ID."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0166",
+   "title": "MQ get of complete segmented messages only: MQGET with MQGMO_ALL_SEGMENTS_AVAILABLE does not return a segment of a logical message that is still incomplete",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAAVL: MOVE 262147 TO MQS-GMO-OPTIONS before CALL 'MQGET' on the ORDERS.SEG handle WS-HSEG in 2000-ALL-SEGS",
+    "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+   ],
+   "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the option word 262147 is MQGMO_ALL_SEGMENTS_AVAILABLE 262144 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; this MQGET names the second queue handle, WS-HSEG, opened for ORDERS.SEG; which segments have arrived is not modelled.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_ALL_SEGMENTS_AVAILABLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "Segments in a logical message become available for retrieval only when all segments in the logical message are available."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - Options, MQGMO_ALL_SEGMENTS_AVAILABLE",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If MQGMO_ALL_SEGMENTS_AVAILABLE is specified without MQGMO_LOGICAL_ORDER, MQGMO_ALL_SEGMENTS_AVAILABLE always has an effect."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0167",
+   "title": "MQ get by group and sequence: MQGET with MatchOptions MQMO_MATCH_GROUP_ID plus MQMO_MATCH_MSG_SEQ_NUMBER takes one message of a named group",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAAVL: MOVE 12 TO MQS-GMO-MATCH, MOVE WS-WANT-GROUP TO MQS-GROUPID and MOVE 2 TO MQS-SEQNO before CALL 'MQGET' in 3000-BY-GROUP",
+    "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+   ],
+   "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the MatchOptions word 12 is MQMO_MATCH_GROUP_ID 4 + MQMO_MATCH_MSG_SEQ_NUMBER 8, and the option word 3 is MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the match values are not modelled. MQMO_MATCH_OFFSET is not planted: IBM says it is not supported on z/OS.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_GROUP_ID",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message to be retrieved must have a group identifier that matches the value of the GroupId field in the MsgDesc parameter of the MQGET call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_MSG_SEQ_NUMBER",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message to be retrieved must have a message sequence number that matches the value of the MsgSeqNumber field in the MsgDesc parameter of the MQGET call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_OFFSET",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "This option is not supported on z/OS."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
+  },
+  {
+   "id": "H-0168",
+   "title": "MQ get by message identifier: MQGET with MatchOptions MQMO_MATCH_MSG_ID takes the message whose MsgId matches the one set in the MQMD",
+   "category": "mq",
+   "issue": 4892,
+   "shapes": [
+    "MQSA MQSAAVL: MOVE 1 TO MQS-GMO-MATCH and MOVE WS-WANT-MSGID TO MQS-MSGID before CALL 'MQGET' in 4000-BY-MSGID",
+    "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+   ],
+   "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the MatchOptions word 1 is MQMO_MATCH_MSG_ID, and the option word 3 is MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the identifier value is not modelled. MQMO_MATCH_MSG_TOKEN is not planted: it cannot be combined with MQGMO_WAIT and needs a version-4 get-options structure.",
+   "citations": [
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_MSG_ID",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "The message to be retrieved must have a message identifier that matches the value of the MsgId field in the MsgDesc parameter of the MQGET call."
+    },
+    {
+     "doc": "IBM MQ 9.4 developing applications reference",
+     "section": "MQGMO - MatchOptions, MQMO_MATCH_MSG_ID",
+     "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+     "quote": "If you omit this option, the MsgId field in the MsgDesc parameter is ignored, and any message identifier will match."
+    }
+   ],
+   "era": 2,
+   "release": "IBM MQ 9.4"
   }
  ],
  "not_planted": [
