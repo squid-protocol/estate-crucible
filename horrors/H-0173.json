@@ -1,0 +1,222 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0173",
+ "title": "MQGET under MQGMO_LOGICAL_ORDER with a match option (MQMO_MATCH_MSG_ID, MatchOptions 1), then a test for MQRC_MATCH_OPTIONS_ERROR (2247) apart from the other failures",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAFLR: MOVE 32771 TO MQS-GMO-OPTIONS, MOVE 1 TO MQS-GMO-MATCH, CALL 'MQGET' USING WS-HCONN WS-HOBJ WS-MD WS-GMO WS-BUFLEN WS-BUF WS-DATALEN WS-COMPCODE WS-REASON in 1000-GET-MATCH; IF WS-REASON = 2247",
+  "MQSA jcl/MQSARUN.jcl FLR340: EXEC PGM=MQSAFLR"
+ ],
+ "asserts": "MQSAFLR holds call_sites facts for MQCONN, MQOPEN (two), MQGET (one, in 1000-GET-MATCH), MQPUT (two, in 2000-PUT-BROKEN), MQBACK, MQCMIT, MQCLOSE (two) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub). 0000-MAIN performs 1000-GET-MATCH and 2000-PUT-BROKEN. The key asserts the call shapes and the control flow only: option word 32771 is MQGMO_LOGICAL_ORDER (32768) plus MQGMO_SYNCPOINT (2) plus MQGMO_WAIT (1), MatchOptions 1 is MQMO_MATCH_MSG_ID, and 2247 is MQRC_MATCH_OPTIONS_ERROR. Whether a real MQGET returns 2247 depends on the queue and on the current group, which the estate does not model.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - MatchOptions",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If there is a current group or logical message, only the next message in the group or next segment in the logical message is eligible for return, and this cannot be altered by specifying MQMO_* options."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - MatchOptions",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "the call fails with reason code MQRC_MATCH_OPTIONS_ERROR is this condition is not satisfied."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGET - Reason, if CompCode is MQCC_FAILED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqget-get-message",
+   "quote": "MQRC_MATCH_OPTIONS_ERROR (2247, X'8C7') Match options not valid."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAFLR.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-GET-MATCH",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 67,
+      "end_line": 84,
+      "horror": "H-0173"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-GET-MATCH",
+      "target": "MQGET",
+      "line": 71,
+      "form": "literal",
+      "horror": "H-0173"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 71,
+      "resolves_to": null,
+      "horror": "H-0173"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "32771",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 68,
+      "horror": "H-0173"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "MQS-GMO-MATCH",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0173"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 70,
+      "horror": "H-0173"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 79,
+      "horror": "H-0173"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 82,
+      "horror": "H-0173"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 71,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0173"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAFLR",
+      "target": "MQSAFLR",
+      "line": 203,
+      "resolves_to": "apps/MQSA/cobol/MQSAFLR.cbl",
+      "horror": "H-0173"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "FLR340",
+      "ordinal": 34,
+      "program": "MQSAFLR",
+      "exec_proc": null,
+      "cond": null,
+      "line": 203,
+      "horror": "H-0173"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "FLR340",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 205,
+      "concat_of": "STEPLIB",
+      "horror": "H-0173"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "FLR340",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 206,
+      "concat_of": "STEPLIB",
+      "horror": "H-0173"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAFLR.cbl",
+      "horror": "H-0173"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

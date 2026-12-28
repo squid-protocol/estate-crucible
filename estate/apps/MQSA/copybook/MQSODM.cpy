@@ -1,0 +1,5 @@
+      * MQSODM   - OBJECT DESCRIPTOR WITH DYNAMIC QUEUE NAME, STAND-IN
+           05  MQS-ODM-OBJTYPE        PIC S9(9) COMP VALUE 1.
+           05  MQS-ODM-OBJNAME        PIC X(48).
+           05  MQS-ODM-OBJQMGR        PIC X(48).
+           05  MQS-ODM-DYNQNAME       PIC X(48).

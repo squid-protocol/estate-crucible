@@ -1,0 +1,84 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0148",
+ "title": "REPL: a Get Hold call (GHU) retrieves the segment, then REPL replaces it from the I/O area",
+ "category": "ims",
+ "issue": 4893,
+ "shapes": [
+  "HKEP HKEPUPD 1000-REPLACE: CALL 'CBLTDLI' USING WS-GHU DB-PCB WS-IO-AREA SSA-KEEP, then CALL 'CBLTDLI' USING WS-REPL DB-PCB WS-IO-AREA"
+ ],
+ "asserts": "HKEPUPD's REPL CALL is one call_sites fact and one dli_calls fact: function REPL, pcb DB-PCB, io_area WS-IO-AREA, ssas [] (the REPL carries no SSA). The key asserts the REPL call only; it does not assert the status code, PROCOPT sensitivity, or that a REPL is valid after the GHU.",
+ "citations": [
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "REPL call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "A REPL call must be preceded by one of the three Get Hold calls: GHN, GHNP, or GHU."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "REPL call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "Then issue a REPL call to replace the segment in the database with the"
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "REPL call, ssa",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "Specifies any segment search arguments (SSAs) to be used in the call. This parameter is an input parameter and is optional for the REPL call."
+  }
+ ],
+ "era": 2,
+ "release": "IMS 15.4",
+ "planted": [
+  {
+   "member": "apps/HKEP/cobol/HKEPUPD.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-REPLACE",
+      "target": "CBLTDLI",
+      "line": 38,
+      "form": "literal",
+      "horror": "H-0148"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "CBLTDLI",
+      "target": "CBLTDLI",
+      "line": 38,
+      "resolves_to": null,
+      "horror": "H-0148"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "CBLTDLI",
+      "line": 38,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0148"
+     }
+    ],
+    "dli_calls": [
+     {
+      "function": "REPL",
+      "pcb": "DB-PCB",
+      "io_area": "WS-IO-AREA",
+      "ssas": [],
+      "line": 38,
+      "horror": "H-0148"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

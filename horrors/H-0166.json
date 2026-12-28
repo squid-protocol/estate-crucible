@@ -1,0 +1,120 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0166",
+ "title": "MQ get of complete segmented messages only: MQGET with MQGMO_ALL_SEGMENTS_AVAILABLE does not return a segment of a logical message that is still incomplete",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAAVL: MOVE 262147 TO MQS-GMO-OPTIONS before CALL 'MQGET' on the ORDERS.SEG handle WS-HSEG in 2000-ALL-SEGS",
+  "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+ ],
+ "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the option word 262147 is MQGMO_ALL_SEGMENTS_AVAILABLE 262144 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; this MQGET names the second queue handle, WS-HSEG, opened for ORDERS.SEG; which segments have arrived is not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_ALL_SEGMENTS_AVAILABLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Segments in a logical message become available for retrieval only when all segments in the logical message are available."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_ALL_SEGMENTS_AVAILABLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If MQGMO_ALL_SEGMENTS_AVAILABLE is specified without MQGMO_LOGICAL_ORDER, MQGMO_ALL_SEGMENTS_AVAILABLE always has an effect."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAAVL.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-ALL-SEGS",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 81,
+      "end_line": 92,
+      "horror": "H-0166"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-ALL-SEGS",
+      "target": "MQGET",
+      "line": 85,
+      "form": "literal",
+      "horror": "H-0166"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 85,
+      "resolves_to": null,
+      "horror": "H-0166"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "262147",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 82,
+      "horror": "H-0166"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-MATCH",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 83,
+      "horror": "H-0166"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 84,
+      "horror": "H-0166"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 85,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0166"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

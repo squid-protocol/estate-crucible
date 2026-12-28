@@ -1,0 +1,241 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0155",
+ "title": "MQ browse with lock: MQGET with MQGMO_BROWSE_FIRST and MQGMO_LOCK locks the browsed message, MQGET with MQGMO_BROWSE_MSG_UNDER_CURSOR and MQGMO_LOCK reads it again",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSALCK: MOVE 528 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-LOCK; MOVE 2560 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 2000-REREAD",
+  "MQSA jcl/MQSARUN.jcl LCK230: EXEC PGM=MQSALCK"
+ ],
+ "asserts": "MQSALCK holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-LOCK, one from 2000-REREAD and one from 3000-RELEASE), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-LOCK, 2000-REREAD and 3000-RELEASE in that order. The key asserts the call shapes and the control flow only: the option words 528 (MQGMO_BROWSE_FIRST + MQGMO_LOCK = 16 + 512) and 2560 (MQGMO_BROWSE_MSG_UNDER_CURSOR + MQGMO_LOCK = 2048 + 512) are the IBM constant values summed, and no lock state is modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Lock the message that is browsed, so that the message becomes invisible to any other handle open for the queue."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Lock options, MQGMO_LOCK",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Only one message can be locked for each queue handle."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_BROWSE_MSG_UNDER_CURSOR",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If there is no locked message and there is a message under the browse cursor, it is locked and returned to the application. If there is no message under the browse cursor, the call fails."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSALCK.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-LOCK",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 52,
+      "end_line": 62,
+      "horror": "H-0155"
+     },
+     {
+      "name": "2000-REREAD",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 63,
+      "end_line": 70,
+      "horror": "H-0155"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-LOCK",
+      "target": "MQGET",
+      "line": 55,
+      "form": "literal",
+      "horror": "H-0155"
+     },
+     {
+      "kind": "call",
+      "from": "2000-REREAD",
+      "target": "MQGET",
+      "line": 65,
+      "form": "literal",
+      "horror": "H-0155"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 55,
+      "resolves_to": null,
+      "horror": "H-0155"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 65,
+      "resolves_to": null,
+      "horror": "H-0155"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "528",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 53,
+      "horror": "H-0155"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 54,
+      "horror": "H-0155"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 60,
+      "horror": "H-0155"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2560",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 64,
+      "horror": "H-0155"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 55,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0155"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 65,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0155"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSALCK",
+      "target": "MQSALCK",
+      "line": 137,
+      "resolves_to": "apps/MQSA/cobol/MQSALCK.cbl",
+      "horror": "H-0155"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "LCK230",
+      "ordinal": 23,
+      "program": "MQSALCK",
+      "exec_proc": null,
+      "cond": null,
+      "line": 137,
+      "horror": "H-0155"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "LCK230",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 139,
+      "concat_of": "STEPLIB",
+      "horror": "H-0155"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "LCK230",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 140,
+      "concat_of": "STEPLIB",
+      "horror": "H-0155"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSALCK.cbl",
+      "horror": "H-0155"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

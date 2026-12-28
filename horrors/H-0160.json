@@ -1,0 +1,273 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0160",
+ "title": "MQ message group put: MQPUT with MQPMO_LOGICAL_ORDER and message flags MQMF_MSG_IN_GROUP, then MQMF_LAST_MSG_IN_GROUP ends the group",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAGRP: MOVE 8 TO MQS-MSGFLAGS before CALL 'MQPUT' in 1000-PUT-MEMBER (performed twice); MOVE 16 in 2000-PUT-LAST",
+  "MQSA jcl/MQSARUN.jcl GRP270: EXEC PGM=MQSAGRP"
+ ],
+ "asserts": "MQSAGRP holds call_sites facts for MQCONN, MQOPEN, MQPUT (one from 1000-PUT-MEMBER and one from 2000-PUT-LAST), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-PUT-MEMBER twice and then 2000-PUT-LAST. The key asserts the call shapes and the control flow only: the put-options word 32770 is MQPMO_LOGICAL_ORDER 32768 + MQPMO_SYNCPOINT 2, and the message flags 8 and 16 are the IBM values of MQMF_MSG_IN_GROUP and MQMF_LAST_MSG_IN_GROUP; the group, its sequence numbers and its GroupId are not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Options, MQPMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqpmo-put-message-options",
+   "quote": "Put the logical messages in each message group in the order of increasing message sequence number, starting from 1, with no gaps. IBM MQ increments the message sequence number automatically."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Options, MQPMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqpmo-put-message-options",
+   "quote": "It can be specified only on the MQPUT call; it is not valid on the MQPUT1 call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, Status flags",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "Once MQMF_MSG_IN_GROUP has been specified, it must remain on until MQMF_LAST_MSG_IN_GROUP is specified. The call fails with reason code MQRC_INCOMPLETE_GROUP if this condition is not satisfied."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, MQMF_LAST_MSG_IN_GROUP",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "If this flag is set, the queue manager turns on MQMF_MSG_IN_GROUP in the copy of MQMD that is sent with the message, but does not alter the settings of these flags in the MQMD provided by the application on the MQPUT or MQPUT1 call."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAGRP.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-PUT-MEMBER",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 56,
+      "end_line": 66,
+      "horror": "H-0160"
+     },
+     {
+      "name": "2000-PUT-LAST",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 67,
+      "end_line": 77,
+      "horror": "H-0160"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-PUT-MEMBER",
+      "target": "MQPUT",
+      "line": 59,
+      "form": "literal",
+      "horror": "H-0160"
+     },
+     {
+      "kind": "call",
+      "from": "2000-PUT-LAST",
+      "target": "MQPUT",
+      "line": 70,
+      "form": "literal",
+      "horror": "H-0160"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 59,
+      "resolves_to": null,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 70,
+      "resolves_to": null,
+      "horror": "H-0160"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "32770",
+      "source_kind": "literal",
+      "target": "MQS-PMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 57,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 58,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 64,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "MOVE",
+      "source": "32770",
+      "source_kind": "literal",
+      "target": "MQS-PMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 68,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "MOVE",
+      "source": "16",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0160"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 75,
+      "horror": "H-0160"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 59,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0160"
+     },
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 70,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0160"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAGRP",
+      "target": "MQSAGRP",
+      "line": 161,
+      "resolves_to": "apps/MQSA/cobol/MQSAGRP.cbl",
+      "horror": "H-0160"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GRP270",
+      "ordinal": 27,
+      "program": "MQSAGRP",
+      "exec_proc": null,
+      "cond": null,
+      "line": 161,
+      "horror": "H-0160"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GRP270",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 163,
+      "concat_of": "STEPLIB",
+      "horror": "H-0160"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GRP270",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 164,
+      "concat_of": "STEPLIB",
+      "horror": "H-0160"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAGRP.cbl",
+      "horror": "H-0160"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

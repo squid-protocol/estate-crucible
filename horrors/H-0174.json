@@ -1,0 +1,233 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0174",
+ "title": "MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_MSG_IN_GROUP (8) and then flags 0 on the same handle before the last member, with a test for MQRC_INCOMPLETE_GROUP (2241) and an MQBACK",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAFLR: MOVE 32770 TO MQS-PMO-OPTIONS, MOVE 8 then MOVE 0 TO MQS-MSGFLAGS, each before CALL 'MQPUT' USING WS-HCONN WS-HPUT WS-MD WS-PMO WS-BUFLEN WS-BUF WS-COMPCODE WS-REASON in 2000-PUT-BROKEN; IF WS-REASON = 2241 CALL 'MQBACK'",
+  "MQSA jcl/MQSARUN.jcl FLR340: EXEC PGM=MQSAFLR"
+ ],
+ "asserts": "MQSAFLR holds call_sites facts for MQCONN, MQOPEN (two), MQGET (one, in 1000-GET-MATCH), MQPUT (two, in 2000-PUT-BROKEN), MQBACK, MQCMIT, MQCLOSE (two) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub). 0000-MAIN performs 1000-GET-MATCH and 2000-PUT-BROKEN. The key asserts the call shapes and the control flow only: the put-options word 32770 is MQPMO_LOGICAL_ORDER (32768) plus MQPMO_SYNCPOINT (2), message flags 8 is MQMF_MSG_IN_GROUP and 0 is none, and 2241 is MQRC_INCOMPLETE_GROUP. IBM says the second put fails (CompCode 2, MQCC_FAILED) because the flag must stay on until MQMF_LAST_MSG_IN_GROUP; the failure path calls MQBACK, so the MQBACK call site sits under the 2241 test. MQRC_GROUP_ID_ERROR is not planted: IBM documents it for the put-message-record GroupId of distribution lists, which z/OS does not support.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, Status flags",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "Once MQMF_MSG_IN_GROUP has been specified, it must remain on until MQMF_LAST_MSG_IN_GROUP is specified. The call fails with reason code MQRC_INCOMPLETE_GROUP if this condition is not satisfied."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPUT - Reason, if CompCode is MQCC_FAILED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqput-put-message",
+   "quote": "MQRC_INCOMPLETE_GROUP (2241, X'8C1') Message group not complete."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAFLR.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-PUT-BROKEN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 85,
+      "end_line": 111,
+      "horror": "H-0174"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-PUT-BROKEN",
+      "target": "MQPUT",
+      "line": 89,
+      "form": "literal",
+      "horror": "H-0174"
+     },
+     {
+      "kind": "call",
+      "from": "2000-PUT-BROKEN",
+      "target": "MQPUT",
+      "line": 99,
+      "form": "literal",
+      "horror": "H-0174"
+     },
+     {
+      "kind": "call",
+      "from": "2000-PUT-BROKEN",
+      "target": "MQBACK",
+      "line": 104,
+      "form": "literal",
+      "horror": "H-0174"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 89,
+      "resolves_to": null,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 99,
+      "resolves_to": null,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 104,
+      "resolves_to": null,
+      "horror": "H-0174"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00030 LINE 1'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 86,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "32770",
+      "source_kind": "literal",
+      "target": "MQS-PMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 87,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 88,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 94,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00030 LINE 2'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 97,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 98,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 106,
+      "horror": "H-0174"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 109,
+      "horror": "H-0174"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 89,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0174"
+     },
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 99,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0174"
+     },
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 104,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0174"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

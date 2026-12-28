@@ -1,0 +1,305 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0158",
+ "title": "MQ browse marks for one handle: MQGMO_MARK_BROWSE_HANDLE marks the browsed message, MQGMO_UNMARKED_BROWSE_MSG skips marked messages, MQGMO_UNMARK_BROWSE_HANDLE clears the mark",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAMRK: MOVE 1048592 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-MARK; MOVE 16777248 in 2000-NEXT-UNMARKED; MOVE 8390656 in 3000-CLEAR",
+  "MQSA jcl/MQSARUN.jcl MRK250: EXEC PGM=MQSAMRK"
+ ],
+ "asserts": "MQSAMRK holds call_sites facts for MQCONN, MQOPEN, MQGET (one each from 1000-MARK, 2000-NEXT-UNMARKED and 3000-CLEAR), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-MARK, 2000-NEXT-UNMARKED and 3000-CLEAR in that order. The key asserts the call shapes and the control flow only: the option words are the IBM constants summed (MARK_BROWSE_HANDLE 1048576 + BROWSE_FIRST 16 = 1048592; UNMARKED_BROWSE_MSG 16777216 + BROWSE_NEXT 32 = 16777248; UNMARK_BROWSE_HANDLE 8388608 + BROWSE_MSG_UNDER_CURSOR 2048 = 8390656); the mark itself is not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_HANDLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The message that is returned by a successful MQGET, or identified by the returned MsgToken, is marked. The mark is specific to the object handle used in the call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_HANDLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQGMO_MARK_BROWSE_HANDLE is valid only if one of the following options is also specified: MQGMO_BROWSE_FIRST, MQGMO_BROWSE_MSG_UNDER_CURSOR, MQGMO_BROWSE_NEXT"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_UNMARKED_BROWSE_MSG",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "A call to MQGET that specifies MQGMO_UNMARKED_BROWSE_MSG returns a message that is considered to be unmarked for its handle. It does not return a message if the message was marked for its handle."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_UNMARK_BROWSE_HANDLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "After a call to MQGET that specifies this option, the message located is no longer considered to be marked by this handle."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAMRK.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-MARK",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 52,
+      "end_line": 62,
+      "horror": "H-0158"
+     },
+     {
+      "name": "2000-NEXT-UNMARKED",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 63,
+      "end_line": 70,
+      "horror": "H-0158"
+     },
+     {
+      "name": "3000-CLEAR",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 71,
+      "end_line": 79,
+      "horror": "H-0158"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-MARK",
+      "target": "MQGET",
+      "line": 55,
+      "form": "literal",
+      "horror": "H-0158"
+     },
+     {
+      "kind": "call",
+      "from": "2000-NEXT-UNMARKED",
+      "target": "MQGET",
+      "line": 65,
+      "form": "literal",
+      "horror": "H-0158"
+     },
+     {
+      "kind": "call",
+      "from": "3000-CLEAR",
+      "target": "MQGET",
+      "line": 73,
+      "form": "literal",
+      "horror": "H-0158"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 55,
+      "resolves_to": null,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 65,
+      "resolves_to": null,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 73,
+      "resolves_to": null,
+      "horror": "H-0158"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "1048592",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 53,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 54,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 60,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "MOVE",
+      "source": "16777248",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 64,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8390656",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 72,
+      "horror": "H-0158"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 78,
+      "horror": "H-0158"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 55,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0158"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 65,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0158"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 73,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0158"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAMRK",
+      "target": "MQSAMRK",
+      "line": 149,
+      "resolves_to": "apps/MQSA/cobol/MQSAMRK.cbl",
+      "horror": "H-0158"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MRK250",
+      "ordinal": 25,
+      "program": "MQSAMRK",
+      "exec_proc": null,
+      "cond": null,
+      "line": 149,
+      "horror": "H-0158"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MRK250",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 151,
+      "concat_of": "STEPLIB",
+      "horror": "H-0158"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MRK250",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 152,
+      "concat_of": "STEPLIB",
+      "horror": "H-0158"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAMRK.cbl",
+      "horror": "H-0158"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

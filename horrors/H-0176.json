@@ -1,0 +1,183 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0176",
+ "title": "MQMHBUF converts a message handle into a buffer: CALL 'MQMHBUF' with the options word, property name, message descriptor, buffer, and the returned data length, with a CompCode test",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAMHB: CALL 'MQMHBUF' USING WS-HCONN WS-HMSG WS-MHBO MQS-PD-NAME WS-MD WS-BUFLEN WS-BUF WS-DATALEN WS-COMPCODE WS-REASON in 2000-TO-BUFFER; IF WS-COMPCODE = 0 DISPLAY WS-DATALEN",
+  "MQSA jcl/MQSARUN.jcl MHB360: EXEC PGM=MQSAMHB"
+ ],
+ "asserts": "MQSAMHB holds a call_sites fact for MQMHBUF from 2000-TO-BUFFER (ten USING arguments, form literal, resolves_to null, a gaps entry: no estate member holds the MQ stub), alongside MQCONN, MQCRTMH, MQSETMP, MQDLTMP, MQBUFMH, MQDLTMH and MQDISC. 2000-TO-BUFFER is performed from 0000-MAIN. The key asserts the call shapes and flow only; it models no property storage and no buffer layout. WS-HMSG is PIC S9(18) COMP (8 bytes); the option words are the estate's own inert S9(9) COMP items.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMHBUF - Convert message handle into buffer",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqmhbuf-convert-message-handle-into-buffer",
+   "quote": "The MQMHBUF call converts a message handle into a buffer and is the inverse of the MQBUFMH call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMHBUF - DataLength",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqmhbuf-convert-message-handle-into-buffer",
+   "quote": "If the value is zero, no properties matched the value given in Name and the call fails with reason code MQRC_PROPERTY_NOT_AVAILABLE."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "Call names for dynamic linking, Table 159 (Developing applications)",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=applications-call-names-dynamic-linking",
+   "quote": "MQMHBUF CSQBMHBF CSQCMHBF 1 MQMHBUF"
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAMHB.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-TO-BUFFER",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 68,
+      "end_line": 78,
+      "horror": "H-0176"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-TO-BUFFER",
+      "target": "MQMHBUF",
+      "line": 70,
+      "form": "literal",
+      "horror": "H-0176"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQMHBUF",
+      "target": "MQMHBUF",
+      "line": 70,
+      "resolves_to": null,
+      "horror": "H-0176"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "SPACES",
+      "source_kind": "figurative",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0176"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 77,
+      "horror": "H-0176"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQMHBUF",
+      "line": 70,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0176"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAMHB",
+      "target": "MQSAMHB",
+      "line": 215,
+      "resolves_to": "apps/MQSA/cobol/MQSAMHB.cbl",
+      "horror": "H-0176"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MHB360",
+      "ordinal": 36,
+      "program": "MQSAMHB",
+      "exec_proc": null,
+      "cond": null,
+      "line": 215,
+      "horror": "H-0176"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MHB360",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 217,
+      "concat_of": "STEPLIB",
+      "horror": "H-0176"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MHB360",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 218,
+      "concat_of": "STEPLIB",
+      "horror": "H-0176"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAMHB.cbl",
+      "horror": "H-0176"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

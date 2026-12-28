@@ -1,0 +1,146 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0168",
+ "title": "MQ get by message identifier: MQGET with MatchOptions MQMO_MATCH_MSG_ID takes the message whose MsgId matches the one set in the MQMD",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAAVL: MOVE 1 TO MQS-GMO-MATCH and MOVE WS-WANT-MSGID TO MQS-MSGID before CALL 'MQGET' in 4000-BY-MSGID",
+  "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+ ],
+ "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the MatchOptions word 1 is MQMO_MATCH_MSG_ID, and the option word 3 is MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the identifier value is not modelled. MQMO_MATCH_MSG_TOKEN is not planted: it cannot be combined with MQGMO_WAIT and needs a version-4 get-options structure.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - MatchOptions, MQMO_MATCH_MSG_ID",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The message to be retrieved must have a message identifier that matches the value of the MsgId field in the MsgDesc parameter of the MQGET call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - MatchOptions, MQMO_MATCH_MSG_ID",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If you omit this option, the MsgId field in the MsgDesc parameter is ignored, and any message identifier will match."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAAVL.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "4000-BY-MSGID",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 108,
+      "end_line": 121,
+      "horror": "H-0168"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "4000-BY-MSGID",
+      "target": "MQGET",
+      "line": 113,
+      "form": "literal",
+      "horror": "H-0168"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 113,
+      "resolves_to": null,
+      "horror": "H-0168"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "3",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 109,
+      "horror": "H-0168"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "MQS-GMO-MATCH",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 110,
+      "horror": "H-0168"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 111,
+      "horror": "H-0168"
+     },
+     {
+      "verb": "MOVE",
+      "source": "WS-WANT-MSGID",
+      "source_kind": "item",
+      "target": "MQS-MSGID",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 112,
+      "horror": "H-0168"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 120,
+      "horror": "H-0168"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 113,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0168"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

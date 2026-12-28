@@ -1,0 +1,388 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0154",
+ "title": "MQ model queue: MQOPEN of a model queue with a dynamic queue name creates a temporary queue, closed by MQCLOSE with the delete option",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAMDL: MOVE 'ORDREP.*' TO MQS-ODM-DYNQNAME; CALL 'MQOPEN' USING WS-HCONN WS-MODEL-OD ...; WS-MODEL-OD from COPY MQSODM; CALL 'MQCLOSE' USING WS-HCONN WS-HREPLY WS-DEL-OPTIONS ...",
+  "MQSA jcl/MQSARUN.jcl MDL220: EXEC PGM=MQSAMDL"
+ ],
+ "asserts": "MQSAMDL holds call_sites facts for MQCONN, MQOPEN (from 1000-MAKE-REPLYQ over the model descriptor, and from 2000-REQUEST), MQPUT, MQCLOSE (from 2000-REQUEST and from 0000-MAIN) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub). WS-MODEL-OD carries copy_members MQSODM, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSODM holds the object type, object name, queue manager name and dynamic queue name (4, 48, 48, 48 = 148 bytes). The key asserts the call shapes and the COPY only; the dynamic queue name, its asterisk expansion and the delete option value 1 are not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQOD - DynamicQName",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqod-object-descriptor",
+   "quote": "This is the name of a dynamic queue that is to be created by the MQOPEN call. This is of relevance only when ObjectName specifies the name of a model queue; in all other cases DynamicQName is ignored."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQCLOSE - Usage notes",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqclose-close-object",
+   "quote": "For a dynamic queue, you can specify the MQCO_DELETE and MQCO_DELETE_PURGE options regardless of the options specified on the corresponding MQOPEN call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQOD - COBOL declaration",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqod-object-descriptor",
+   "quote": "15 MQOD-DYNAMICQNAME PIC X(48)."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAMDL.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 31,
+      "end_line": 44,
+      "horror": "H-0154"
+     },
+     {
+      "name": "1000-MAKE-REPLYQ",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 45,
+      "end_line": 56,
+      "horror": "H-0154"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 32,
+      "form": "literal",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-MAKE-REPLYQ",
+      "line": 38,
+      "horror": "H-0154"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "2000-REQUEST",
+      "line": 39,
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 40,
+      "form": "literal",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 43,
+      "form": "literal",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "from": "1000-MAKE-REPLYQ",
+      "target": "MQOPEN",
+      "line": 49,
+      "form": "literal",
+      "horror": "H-0154"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 32,
+      "resolves_to": null,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 40,
+      "resolves_to": null,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 43,
+      "resolves_to": null,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQOPEN",
+      "target": "MQOPEN",
+      "line": 49,
+      "resolves_to": null,
+      "horror": "H-0154"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSODM",
+      "kind": "copy",
+      "line": 27,
+      "resolves_to": "apps/MQSA/copybook/MQSODM.cpy",
+      "horror": "H-0154"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-MODEL-OD",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 26,
+      "copy_members": [
+       "MQSODM"
+      ],
+      "horror": "H-0154"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-MODEL-OD",
+      "line": 26,
+      "bytes": 148,
+      "fields": [
+       {
+        "name": "MQS-ODM-OBJTYPE",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSODM.cpy"
+       },
+       {
+        "name": "MQS-ODM-OBJNAME",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 4,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSODM.cpy"
+       },
+       {
+        "name": "MQS-ODM-OBJQMGR",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 52,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSODM.cpy"
+       },
+       {
+        "name": "MQS-ODM-DYNQNAME",
+        "level": 5,
+        "pic": "X(48)",
+        "usage": null,
+        "offset": 100,
+        "bytes": 48,
+        "file": "apps/MQSA/copybook/MQSODM.cpy"
+       }
+      ],
+      "horror": "H-0154"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 35,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS.REPLY.MODEL'",
+      "source_kind": "literal",
+      "target": "MQS-ODM-OBJNAME",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 46,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDREP.*'",
+      "source_kind": "literal",
+      "target": "MQS-ODM-DYNQNAME",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 47,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "MOVE",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-OO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 48,
+      "horror": "H-0154"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 54,
+      "horror": "H-0154"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 32,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 40,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 43,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0154"
+     },
+     {
+      "kind": "call",
+      "name": "MQOPEN",
+      "line": 49,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0154"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAMDL",
+      "target": "MQSAMDL",
+      "line": 131,
+      "resolves_to": "apps/MQSA/cobol/MQSAMDL.cbl",
+      "horror": "H-0154"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MDL220",
+      "ordinal": 22,
+      "program": "MQSAMDL",
+      "exec_proc": null,
+      "cond": null,
+      "line": 131,
+      "horror": "H-0154"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MDL220",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 133,
+      "concat_of": "STEPLIB",
+      "horror": "H-0154"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "MDL220",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 134,
+      "concat_of": "STEPLIB",
+      "horror": "H-0154"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAMDL.cbl",
+      "horror": "H-0154"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0144",
+ "title": "MQ message handle on MQGET: the version-4 get options carry an 8-byte message handle created by MQCRTMH, and MQINQMP reads a property from it after the get",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAMHG: CALL 'MQCRTMH' USING ... WS-HMSG ...; MOVE WS-HMSG TO MQS-GMOH-MSGHANDLE; CALL 'MQGET' USING WS-HCONN WS-HOBJ WS-MD WS-GMOH ...; CALL 'MQINQMP' USING WS-HCONN WS-HMSG ...; WS-GMOH from COPY MQSGMOH; WS-HMSG is PIC S9(18) COMP",
+  "MQSA jcl/MQSARUN.jcl MHG170: EXEC PGM=MQSAMHG"
+ ],
+ "asserts": "MQSAMHG's MQGET CALL is one call_sites fact (form literal, called from 1000-GET, resolves_to null) with a gaps entry. WS-GMOH carries copy_members MQSGMOH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQSGMOH ends in MQS-GMOH-MSGHANDLE, a data_item of PIC S9(18) COMP (8 bytes, as IBM's MsgHandle is an MQHMSG), and WS-HMSG is the same width. The key asserts the call shapes, the COPY and the handle width only; it does not model property storage, the version-4 field offsets or the PropertyControl behaviour.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Get-message options, MsgHandle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If the MQGMO_PROPERTIES_AS_Q_DEF option is specified and the PropertyControl queue attribute is not set to MQPROP_FORCE_MQRFH2 then this is the handle to a message which will be populated with the properties of the message being retrieved from the queue. The handle is created by an MQCRTMH call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Get-message options, MsgHandle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The properties of the message can then be inquired using the MQINQMP call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Get-message options, fields (z/OS: Signal1 declared on z/OS, same table as MsgHandle)",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Signal1 (signal) None Null pointer on z/OS ; 0"
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Get-message options, MsgHandle",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "This is an always an input field. The initial value of this field is MQHM_NONE. This field is ignored if Version is less than MQGMO_VERSION_4."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAMHG.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-GET",
+      "target": "MQGET",
+      "line": 72,
+      "form": "literal",
+      "horror": "H-0144"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 72,
+      "resolves_to": null,
+      "horror": "H-0144"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSGMOH",
+      "kind": "copy",
+      "line": 25,
+      "resolves_to": "apps/MQSA/copybook/MQSGMOH.cpy",
+      "horror": "H-0144"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-GMOH",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 24,
+      "copy_members": [
+       "MQSGMOH"
+      ],
+      "horror": "H-0144"
+     },
+     {
+      "level": 1,
+      "name": "WS-HMSG",
+      "pic": "S9(18)",
+      "usage": "COMP",
+      "occurs": null,
+      "redefines": null,
+      "value": "0",
+      "section": "WORKING-STORAGE",
+      "line": 26,
+      "horror": "H-0144"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-GMOH",
+      "line": 24,
+      "bytes": 20,
+      "fields": [
+       {
+        "name": "MQS-GMOH-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMOH.cpy"
+       },
+       {
+        "name": "MQS-GMOH-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMOH.cpy"
+       },
+       {
+        "name": "MQS-GMOH-WAITINT",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSGMOH.cpy"
+       },
+       {
+        "name": "MQS-GMOH-MSGHANDLE",
+        "level": 5,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 12,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSGMOH.cpy"
+       }
+      ],
+      "horror": "H-0144"
+     },
+     {
+      "record": "WS-HMSG",
+      "line": 26,
+      "bytes": 8,
+      "fields": [
+       {
+        "name": "WS-HMSG",
+        "level": 1,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 8,
+        "file": "apps/MQSA/cobol/MQSAMHG.cbl"
+       }
+      ],
+      "horror": "H-0144"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 72,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0144"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

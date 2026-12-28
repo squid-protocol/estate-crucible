@@ -1,0 +1,86 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0150",
+ "title": "ISRT of a root segment: one unqualified SSA names the segment type, the new segment is built in the I/O area",
+ "category": "ims",
+ "issue": 4893,
+ "shapes": [
+  "HKEP HKEPADD 1000-ADD-ROOT: CALL 'CBLTDLI' USING WS-ISRT DB-PCB WS-IO-AREA SSA-KEEP-U"
+ ],
+ "asserts": "HKEPADD's first ISRT CALL is one call_sites fact and one dli_calls fact: function ISRT, pcb DB-PCB, io_area WS-IO-AREA, ssas [SSA-KEEP-U] (one unqualified SSA). The key asserts the call only; it does not assert the status code, the insert rules, or PROCOPT sensitivity (the PSB stays PROCOPT=G).",
+ "citations": [
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "Also, you use an unqualified SSA when you insert a root."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "An ISRT call must have at least one unqualified SSA for each segment that is added to the database."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, i/o area",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "When you want to add a new segment to the database, you place the new segment in this area before issuing the ISRT call."
+  }
+ ],
+ "era": 2,
+ "release": "IMS 15.4",
+ "planted": [
+  {
+   "member": "apps/HKEP/cobol/HKEPADD.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-ADD-ROOT",
+      "target": "CBLTDLI",
+      "line": 36,
+      "form": "literal",
+      "horror": "H-0150"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "CBLTDLI",
+      "target": "CBLTDLI",
+      "line": 36,
+      "resolves_to": null,
+      "horror": "H-0150"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "CBLTDLI",
+      "line": 36,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0150"
+     }
+    ],
+    "dli_calls": [
+     {
+      "function": "ISRT",
+      "pcb": "DB-PCB",
+      "io_area": "WS-IO-AREA",
+      "ssas": [
+       "SSA-KEEP-U"
+      ],
+      "line": 36,
+      "horror": "H-0150"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

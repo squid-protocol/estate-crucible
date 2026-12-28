@@ -1,0 +1,239 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0163",
+ "title": "MQ get in logical order: MQGET with MQGMO_LOGICAL_ORDER in a wait loop returns the messages of a group in sequence, ending on reason 2033",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAGLO: MOVE 32771 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-GET",
+  "MQSA jcl/MQSARUN.jcl GLO290: EXEC PGM=MQSAGLO"
+ ],
+ "asserts": "MQSAGLO holds call_sites facts for MQCONN, MQOPEN, MQGET (1000-GET), MQBACK (1000-GET), MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-GET until WS-DONE, and 1000-GET sets WS-DONE on reason 2033. The key asserts the call shapes and the control flow only: the option word 32771 is MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; the queue handle's group state is not modelled. The queue ORDERS.GRP is named because IBM requires an index type of MQIT_GROUP_ID for this option on z/OS; the index type is defined outside the estate.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If MQGMO_LOGICAL_ORDER is specified for successive MQGET calls for the same queue handle, messages in groups are returned in the order of their message sequence numbers."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "The option must be specified on each call."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "On z/OS, this option is supported for private and shared queues, but the queue must have an index type of MQIT_GROUP_ID."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_LOGICAL_ORDER",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "When MQGMO_LOGICAL_ORDER is specified, the MQGMO supplied on the MQGET call must not be less than MQGMO_VERSION_2, and the MQMD must not be less than MQMD_VERSION_2."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAGLO.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-GET",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 55,
+      "end_line": 72,
+      "horror": "H-0163"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-GET",
+      "target": "MQGET",
+      "line": 58,
+      "form": "literal",
+      "horror": "H-0163"
+     },
+     {
+      "kind": "call",
+      "from": "1000-GET",
+      "target": "MQBACK",
+      "line": 67,
+      "form": "literal",
+      "horror": "H-0163"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 58,
+      "resolves_to": null,
+      "horror": "H-0163"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 67,
+      "resolves_to": null,
+      "horror": "H-0163"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "32771",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 56,
+      "horror": "H-0163"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 57,
+      "horror": "H-0163"
+     },
+     {
+      "verb": "ADD",
+      "source": "1",
+      "source_kind": "literal",
+      "target": "WS-COUNT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 62,
+      "horror": "H-0163"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0163"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 58,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0163"
+     },
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 67,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0163"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAGLO",
+      "target": "MQSAGLO",
+      "line": 173,
+      "resolves_to": "apps/MQSA/cobol/MQSAGLO.cbl",
+      "horror": "H-0163"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GLO290",
+      "ordinal": 29,
+      "program": "MQSAGLO",
+      "exec_proc": null,
+      "cond": null,
+      "line": 173,
+      "horror": "H-0163"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GLO290",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 175,
+      "concat_of": "STEPLIB",
+      "horror": "H-0163"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "GLO290",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 176,
+      "concat_of": "STEPLIB",
+      "horror": "H-0163"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAGLO.cbl",
+      "horror": "H-0163"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

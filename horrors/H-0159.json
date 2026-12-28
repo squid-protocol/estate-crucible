@@ -1,0 +1,424 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0159",
+ "title": "MQ browse marks for a cooperating set: MQOPEN with MQOO_CO_OP, MQGET with MQGMO_MARK_BROWSE_CO_OP, then MQGMO_UNMARK_BROWSE_CO_OP",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSACOP: MOVE 131082 TO WS-OO-OPTIONS before CALL 'MQOPEN'; MOVE 2097168 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-MARK; MOVE 4196352 in 2000-UNMARK",
+  "MQSA jcl/MQSARUN.jcl COP260: EXEC PGM=MQSACOP"
+ ],
+ "asserts": "MQSACOP holds call_sites facts for MQCONN, MQOPEN, MQGET (one from 1000-MARK and one from 2000-UNMARK), MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-MARK then 2000-UNMARK. The key asserts the call shapes and the control flow only: the words are the IBM constants summed (MQOO_CO_OP 131072 + MQOO_BROWSE 8 + MQOO_INPUT_SHARED 2 = 131082; MARK_BROWSE_CO_OP 2097152 + BROWSE_FIRST 16 = 2097168; UNMARK_BROWSE_CO_OP 4194304 + BROWSE_MSG_UNDER_CURSOR 2048 = 4196352); the cooperating set and the marks are not modelled.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQOPEN - Options, MQOO_CO_OP",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "This option is valid only with the MQOO_BROWSE option. If it is specified without MQOO_BROWSE, MQOPEN returns with MQRC_OPTIONS_ERROR."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_MARK_BROWSE_CO_OP",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "MQGMO_MARK_BROWSE_CO_OP is valid only if the object handle used was returned by a call to MQOPEN that specified MQOO_CO_OP."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, Browse options, MQGMO_UNMARK_BROWSE_CO_OP",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "After a call to MQGET that specifies this option, the message is no longer considered by any open handles in the set of cooperating handles to be marked for the cooperating set."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSACOP.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "0000-MAIN",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 27,
+      "end_line": 50,
+      "horror": "H-0159"
+     },
+     {
+      "name": "1000-MARK",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 51,
+      "end_line": 61,
+      "horror": "H-0159"
+     },
+     {
+      "name": "2000-UNMARK",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 62,
+      "end_line": 70,
+      "horror": "H-0159"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCONN",
+      "line": 28,
+      "form": "literal",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQOPEN",
+      "line": 36,
+      "form": "literal",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "1000-MARK",
+      "line": 44,
+      "horror": "H-0159"
+     },
+     {
+      "kind": "perform",
+      "from": "0000-MAIN",
+      "target": "2000-UNMARK",
+      "line": 45,
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQCLOSE",
+      "line": 46,
+      "form": "literal",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "from": "0000-MAIN",
+      "target": "MQDISC",
+      "line": 49,
+      "form": "literal",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "from": "1000-MARK",
+      "target": "MQGET",
+      "line": 54,
+      "form": "literal",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "from": "2000-UNMARK",
+      "target": "MQGET",
+      "line": 64,
+      "form": "literal",
+      "horror": "H-0159"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCONN",
+      "target": "MQCONN",
+      "line": 28,
+      "resolves_to": null,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQOPEN",
+      "target": "MQOPEN",
+      "line": 36,
+      "resolves_to": null,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQCLOSE",
+      "target": "MQCLOSE",
+      "line": 46,
+      "resolves_to": null,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQDISC",
+      "target": "MQDISC",
+      "line": 49,
+      "resolves_to": null,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 54,
+      "resolves_to": null,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 64,
+      "resolves_to": null,
+      "horror": "H-0159"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 31,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDERS.IN'",
+      "source_kind": "literal",
+      "target": "MQS-OBJNAME",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 34,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "131082",
+      "source_kind": "literal",
+      "target": "WS-OO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 35,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 41,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2097168",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 52,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 53,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 59,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4196352",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 63,
+      "horror": "H-0159"
+     },
+     {
+      "verb": "MOVE",
+      "source": "4",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 69,
+      "horror": "H-0159"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQCONN",
+      "line": 28,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "name": "MQOPEN",
+      "line": 36,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "name": "MQCLOSE",
+      "line": 46,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "name": "MQDISC",
+      "line": 49,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 54,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     },
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 64,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0159"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSACOP",
+      "target": "MQSACOP",
+      "line": 155,
+      "resolves_to": "apps/MQSA/cobol/MQSACOP.cbl",
+      "horror": "H-0159"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "COP260",
+      "ordinal": 26,
+      "program": "MQSACOP",
+      "exec_proc": null,
+      "cond": null,
+      "line": 155,
+      "horror": "H-0159"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "COP260",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 157,
+      "concat_of": "STEPLIB",
+      "horror": "H-0159"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "COP260",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 158,
+      "concat_of": "STEPLIB",
+      "horror": "H-0159"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSACOP.cbl",
+      "horror": "H-0159"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

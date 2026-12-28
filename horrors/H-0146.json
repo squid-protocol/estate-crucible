@@ -1,0 +1,268 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0146",
+ "title": "MQ message handles on MQPUT: the version-3 put options carry the original and new 8-byte message handles",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAPMH: CALL 'MQCRTMH' ... WS-HMSG; CALL 'MQSETMP' ...; MOVE WS-HMSG TO MQS-PMOH-NEWHANDLE; CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MD WS-PMOH ...; WS-PMOH from COPY MQSPMOH",
+  "MQSA jcl/MQSARUN.jcl PMH180: EXEC PGM=MQSAPMH"
+ ],
+ "asserts": "MQSAPMH's MQPUT CALL is one call_sites fact (form literal, called from 2000-PUT, resolves_to null) with a gaps entry. WS-PMOH carries copy_members MQSPMOH, which resolves to the estate's stand-in copybook under apps/MQSA/copybook; MQS-PMOH-ORIGHANDLE and MQS-PMOH-NEWHANDLE are data_items of PIC S9(18) COMP (8 bytes, as IBM declares them PIC S9(18) BINARY), the same width as WS-HMSG. The key asserts the call shapes, the COPY and the handle widths only; it does not model property propagation, the Action values or the version-3 field offsets.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Put-message options, Version (MQPMO_VERSION_3)",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+   "quote": "This version is supported in all environments."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Put-message options, OriginalMsgHandle",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+   "quote": "This is an optional handle to a message."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Put-message options, NewMsgHandle",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+   "quote": "This is an optional handle to the message being put subject to the value of the Action field."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPMO - Put-message options, NewMsgHandle",
+   "url": "https://www.ibm.com/docs/en/SSFKSJ_9.4.0/refdev/q098655_.html",
+   "quote": "This field is ignored if Version is less than MQPMO_VERSION_3."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAPMH.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "2000-PUT",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 80,
+      "end_line": 92,
+      "horror": "H-0146"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-PUT",
+      "target": "MQPUT",
+      "line": 85,
+      "form": "literal",
+      "horror": "H-0146"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 85,
+      "resolves_to": null,
+      "horror": "H-0146"
+     }
+    ],
+    "copies": [
+     {
+      "member": "MQSPMOH",
+      "kind": "copy",
+      "line": 25,
+      "resolves_to": "apps/MQSA/copybook/MQSPMOH.cpy",
+      "horror": "H-0146"
+     }
+    ],
+    "data_items": [
+     {
+      "level": 1,
+      "name": "WS-PMOH",
+      "pic": null,
+      "usage": null,
+      "occurs": null,
+      "redefines": null,
+      "value": null,
+      "section": "WORKING-STORAGE",
+      "line": 24,
+      "copy_members": [
+       "MQSPMOH"
+      ],
+      "horror": "H-0146"
+     },
+     {
+      "level": 1,
+      "name": "WS-HMSG",
+      "pic": "S9(18)",
+      "usage": "COMP",
+      "occurs": null,
+      "redefines": null,
+      "value": "0",
+      "section": "WORKING-STORAGE",
+      "line": 26,
+      "horror": "H-0146"
+     }
+    ],
+    "layouts": [
+     {
+      "record": "WS-PMOH",
+      "line": 24,
+      "bytes": 28,
+      "fields": [
+       {
+        "name": "MQS-PMOH-VERSION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSPMOH.cpy"
+       },
+       {
+        "name": "MQS-PMOH-OPTIONS",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 4,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSPMOH.cpy"
+       },
+       {
+        "name": "MQS-PMOH-ORIGHANDLE",
+        "level": 5,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 8,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSPMOH.cpy"
+       },
+       {
+        "name": "MQS-PMOH-NEWHANDLE",
+        "level": 5,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 16,
+        "bytes": 8,
+        "file": "apps/MQSA/copybook/MQSPMOH.cpy"
+       },
+       {
+        "name": "MQS-PMOH-ACTION",
+        "level": 5,
+        "pic": "S9(9)",
+        "usage": "COMP",
+        "offset": 24,
+        "bytes": 4,
+        "file": "apps/MQSA/copybook/MQSPMOH.cpy"
+       }
+      ],
+      "horror": "H-0146"
+     },
+     {
+      "record": "WS-HMSG",
+      "line": 26,
+      "bytes": 8,
+      "fields": [
+       {
+        "name": "WS-HMSG",
+        "level": 1,
+        "pic": "S9(18)",
+        "usage": "COMP",
+        "offset": 0,
+        "bytes": 8,
+        "file": "apps/MQSA/cobol/MQSAPMH.cbl"
+       }
+      ],
+      "horror": "H-0146"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00009'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 81,
+      "horror": "H-0146"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-PMOH-ORIGHANDLE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 82,
+      "horror": "H-0146"
+     },
+     {
+      "verb": "MOVE",
+      "source": "WS-HMSG",
+      "source_kind": "item",
+      "target": "MQS-PMOH-NEWHANDLE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 83,
+      "horror": "H-0146"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-PMOH-ACTION",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 84,
+      "horror": "H-0146"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 90,
+      "horror": "H-0146"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 85,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0146"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

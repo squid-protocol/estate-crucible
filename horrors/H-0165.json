@@ -1,0 +1,196 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0165",
+ "title": "MQ get of complete groups only: MQGET with MQGMO_ALL_MSGS_AVAILABLE and MQGMO_LOGICAL_ORDER does not return a message of a group that is still incomplete",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSAAVL: MOVE 163843 TO MQS-GMO-OPTIONS before CALL 'MQGET' in 1000-ALL-MSGS",
+  "MQSA jcl/MQSARUN.jcl AVL310: EXEC PGM=MQSAAVL"
+ ],
+ "asserts": "MQSAAVL holds call_sites facts for MQCONN, MQOPEN (twice), MQGET (one in each of 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID), MQCMIT, MQCLOSE (twice) and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub); 0000-MAIN performs 1000-ALL-MSGS, 2000-ALL-SEGS, 3000-BY-GROUP and 4000-BY-MSGID in that order. The key asserts the call shapes and the control flow only: the option word 163843 is MQGMO_ALL_MSGS_AVAILABLE 131072 + MQGMO_LOGICAL_ORDER 32768 + MQGMO_SYNCPOINT 2 + MQGMO_WAIT 1; which groups are complete is not modelled. The queue ORDERS.GRP needs an index type of MQIT_GROUP_ID on z/OS, defined outside the estate.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "Messages in a group become available for retrieval only when all messages in the group are available."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "If both options are specified, MQGMO_ALL_MSGS_AVAILABLE has an effect only when there is no current group or logical message."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQGMO - Options, MQGMO_ALL_MSGS_AVAILABLE",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqgmo-get-message-options",
+   "quote": "On z/OS, this option is supported for private and shared queues, but the queue must have an index type of MQIT_GROUP_ID."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSAAVL.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-ALL-MSGS",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 69,
+      "end_line": 80,
+      "horror": "H-0165"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-ALL-MSGS",
+      "target": "MQGET",
+      "line": 73,
+      "form": "literal",
+      "horror": "H-0165"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQGET",
+      "target": "MQGET",
+      "line": 73,
+      "resolves_to": null,
+      "horror": "H-0165"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "163843",
+      "source_kind": "literal",
+      "target": "MQS-GMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 70,
+      "horror": "H-0165"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-GMO-MATCH",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 71,
+      "horror": "H-0165"
+     },
+     {
+      "verb": "MOVE",
+      "source": "5000",
+      "source_kind": "literal",
+      "target": "MQS-GMO-WAITINT",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 72,
+      "horror": "H-0165"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQGET",
+      "line": 73,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0165"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSAAVL",
+      "target": "MQSAAVL",
+      "line": 185,
+      "resolves_to": "apps/MQSA/cobol/MQSAAVL.cbl",
+      "horror": "H-0165"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "AVL310",
+      "ordinal": 31,
+      "program": "MQSAAVL",
+      "exec_proc": null,
+      "cond": null,
+      "line": 185,
+      "horror": "H-0165"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "AVL310",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 187,
+      "concat_of": "STEPLIB",
+      "horror": "H-0165"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "AVL310",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 188,
+      "concat_of": "STEPLIB",
+      "horror": "H-0165"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSAAVL.cbl",
+      "horror": "H-0165"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

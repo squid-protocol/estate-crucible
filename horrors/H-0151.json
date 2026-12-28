@@ -1,0 +1,87 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0151",
+ "title": "ISRT of a child segment: a qualified SSA for the parent, then an unqualified SSA for the segment being inserted",
+ "category": "ims",
+ "issue": 4893,
+ "shapes": [
+  "HKEP HKEPADD 2000-ADD-CHILD: CALL 'CBLTDLI' USING WS-ISRT DB-PCB WS-IO-AREA SSA-KEEP SSA-WALL-U"
+ ],
+ "asserts": "HKEPADD's second ISRT CALL is one call_sites fact and one dli_calls fact: function ISRT, pcb DB-PCB, io_area WS-IO-AREA, ssas [SSA-KEEP, SSA-WALL-U] in that order (a qualified parent SSA, then the unqualified SSA of the new segment). The key asserts the call only; it does not assert the status code, or that the GE test after it names a missing parent.",
+ "citations": [
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "Provide qualified SSAs for higher levels to establish the position of the segment being inserted."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "Qualified and unqualified SSAs can be used to specify the path to the segment, but the last SSA must be unqualified."
+  },
+  {
+   "doc": "IBM IMS 15.4 Application Programming APIs",
+   "section": "ISRT call, Usage",
+   "url": "https://www.ibm.com/docs/en/SSEPH2_15.4.0/pdf/IMS_15.4_Application_Programming_APIs.pdf",
+   "quote": "You cannot add a segment unless its parent segments exist in the database."
+  }
+ ],
+ "era": 2,
+ "release": "IMS 15.4",
+ "planted": [
+  {
+   "member": "apps/HKEP/cobol/HKEPADD.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "edges": [
+     {
+      "kind": "call",
+      "from": "2000-ADD-CHILD",
+      "target": "CBLTDLI",
+      "line": 39,
+      "form": "literal",
+      "horror": "H-0151"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "CBLTDLI",
+      "target": "CBLTDLI",
+      "line": 39,
+      "resolves_to": null,
+      "horror": "H-0151"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "CBLTDLI",
+      "line": 39,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0151"
+     }
+    ],
+    "dli_calls": [
+     {
+      "function": "ISRT",
+      "pcb": "DB-PCB",
+      "io_area": "WS-IO-AREA",
+      "ssas": [
+       "SSA-KEEP",
+       "SSA-WALL-U"
+      ],
+      "line": 39,
+      "horror": "H-0151"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

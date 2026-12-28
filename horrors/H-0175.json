@@ -1,0 +1,303 @@
+{
+ "format": "estate-crucible-horror/1",
+ "id": "H-0175",
+ "title": "MQPUT under MQPMO_LOGICAL_ORDER that puts MQMF_SEGMENT (2) and then flags 0 on the same handle before the last segment, with a test for MQRC_INCOMPLETE_MSG (2242) and an MQBACK",
+ "category": "mq",
+ "issue": 4892,
+ "shapes": [
+  "MQSA MQSASGB: MOVE 32770 TO MQS-PMO-OPTIONS, MOVE 2 then MOVE 0 TO MQS-MSGFLAGS, each before CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MD WS-PMO WS-BUFLEN WS-BUF WS-COMPCODE WS-REASON in 1000-PUT-SEGMENTS; IF WS-REASON = 2242 CALL 'MQBACK'",
+  "MQSA jcl/MQSARUN.jcl SGB350: EXEC PGM=MQSASGB"
+ ],
+ "asserts": "MQSASGB holds call_sites facts for MQCONN, MQOPEN, MQPUT (two, in 1000-PUT-SEGMENTS), MQBACK, MQCMIT, MQCLOSE and MQDISC, all form literal with resolves_to null and a gaps entry each (no estate member holds the MQ stub). 0000-MAIN performs 1000-PUT-SEGMENTS. The key asserts the call shapes and the control flow only: the put-options word 32770 is MQPMO_LOGICAL_ORDER (32768) plus MQPMO_SYNCPOINT (2), message flags 2 is MQMF_SEGMENT and 0 is none, and 2242 is MQRC_INCOMPLETE_MSG. IBM says the second put fails (CompCode 2, MQCC_FAILED) because MQMF_SEGMENT must stay on until MQMF_LAST_SEGMENT; the failure path calls MQBACK, so the MQBACK call site sits under the 2242 test. Same mechanism as H-0174 (the group flag); this is the segment flag.",
+ "citations": [
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQMD - MsgFlags, Status flags",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=structures-mqmd-message-descriptor",
+   "quote": "Once MQMF_SEGMENT has been specified, it must remain on until MQMF_LAST_SEGMENT is specified. The call fails with reason code MQRC_INCOMPLETE_MSG if this condition is not satisfied."
+  },
+  {
+   "doc": "IBM MQ 9.4 developing applications reference",
+   "section": "MQPUT - Reason, if CompCode is MQCC_FAILED",
+   "url": "https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqput-put-message",
+   "quote": "MQRC_INCOMPLETE_MSG (2242, X'8C2') Logical message not complete."
+  }
+ ],
+ "era": 2,
+ "release": "IBM MQ 9.4",
+ "planted": [
+  {
+   "member": "apps/MQSA/cobol/MQSASGB.cbl",
+   "compile": {
+    "status": "compiled"
+   },
+   "expected": {
+    "units": [
+     {
+      "name": "1000-PUT-SEGMENTS",
+      "kind": "paragraph",
+      "section": null,
+      "start_line": 51,
+      "end_line": 77,
+      "horror": "H-0175"
+     }
+    ],
+    "edges": [
+     {
+      "kind": "call",
+      "from": "1000-PUT-SEGMENTS",
+      "target": "MQPUT",
+      "line": 55,
+      "form": "literal",
+      "horror": "H-0175"
+     },
+     {
+      "kind": "call",
+      "from": "1000-PUT-SEGMENTS",
+      "target": "MQPUT",
+      "line": 65,
+      "form": "literal",
+      "horror": "H-0175"
+     },
+     {
+      "kind": "call",
+      "from": "1000-PUT-SEGMENTS",
+      "target": "MQBACK",
+      "line": 70,
+      "form": "literal",
+      "horror": "H-0175"
+     }
+    ],
+    "call_sites": [
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 55,
+      "resolves_to": null,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQPUT",
+      "target": "MQPUT",
+      "line": 65,
+      "resolves_to": null,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "CALL",
+      "form": "literal",
+      "operand": "MQBACK",
+      "target": "MQBACK",
+      "line": 70,
+      "resolves_to": null,
+      "horror": "H-0175"
+     }
+    ],
+    "data_moves": [
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00031 PART 1 OF 2'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 52,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "32770",
+      "source_kind": "literal",
+      "target": "MQS-PMO-OPTIONS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 53,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "2",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 54,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 60,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "'ORDER ORD00031 PART 2 OF 2'",
+      "source_kind": "literal",
+      "target": "WS-BUF",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 63,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "0",
+      "source_kind": "literal",
+      "target": "MQS-MSGFLAGS",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 64,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "8",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 72,
+      "horror": "H-0175"
+     },
+     {
+      "verb": "MOVE",
+      "source": "12",
+      "source_kind": "literal",
+      "target": "RETURN-CODE",
+      "corresponding": false,
+      "source_refmod": false,
+      "target_refmod": false,
+      "source_refmod_text": null,
+      "target_refmod_text": null,
+      "line": 75,
+      "horror": "H-0175"
+     }
+    ],
+    "gaps": [
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 55,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0175"
+     },
+     {
+      "kind": "call",
+      "name": "MQPUT",
+      "line": 65,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0175"
+     },
+     {
+      "kind": "call",
+      "name": "MQBACK",
+      "line": 70,
+      "why": "no member of the estate holds the program",
+      "horror": "H-0175"
+     }
+    ]
+   },
+   "phantoms": []
+  },
+  {
+   "member": "apps/MQSA/jcl/MQSARUN.jcl",
+   "compile": {
+    "status": "not-cobol"
+   },
+   "expected": {
+    "call_sites": [
+     {
+      "verb": "EXEC PGM",
+      "form": "literal",
+      "operand": "MQSASGB",
+      "target": "MQSASGB",
+      "line": 209,
+      "resolves_to": "apps/MQSA/cobol/MQSASGB.cbl",
+      "horror": "H-0175"
+     }
+    ],
+    "jcl_steps": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "SGB350",
+      "ordinal": 35,
+      "program": "MQSASGB",
+      "exec_proc": null,
+      "cond": null,
+      "line": 209,
+      "horror": "H-0175"
+     }
+    ],
+    "jcl_dds": [
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "SGB350",
+      "dd": null,
+      "dsn": "MQM.SCSQAUTH",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 211,
+      "concat_of": "STEPLIB",
+      "horror": "H-0175"
+     },
+     {
+      "job": "MQSARUN",
+      "proc": null,
+      "step": "SGB350",
+      "dd": null,
+      "dsn": "MQM.SCSQLOAD",
+      "generation": null,
+      "disp": "SHR",
+      "disp_normal": null,
+      "sysout": null,
+      "line": 212,
+      "concat_of": "STEPLIB",
+      "horror": "H-0175"
+     }
+    ],
+    "file_edges": [
+     {
+      "kind": "exec",
+      "target": "apps/MQSA/cobol/MQSASGB.cbl",
+      "horror": "H-0175"
+     }
+    ]
+   },
+   "phantoms": []
+  }
+ ]
+}

@@ -2,3 +2,7 @@
            05  MQS-GMO-OPTIONS        PIC S9(9) COMP VALUE 0.
            05  MQS-GMO-WAITINT        PIC S9(9) COMP VALUE 0.
            05  MQS-GMO-MATCH          PIC S9(9) COMP VALUE 0.
+           05  MQS-GMO-VERSION        PIC S9(9) COMP VALUE 2.
+           05  MQS-GMO-GROUPSTATUS    PIC X VALUE ' '.
+           05  MQS-GMO-SEGSTATUS      PIC X VALUE ' '.
+           05  MQS-GMO-SEGMENTATION   PIC X VALUE ' '.
