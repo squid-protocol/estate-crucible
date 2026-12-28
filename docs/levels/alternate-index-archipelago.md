@@ -17,6 +17,8 @@ gitgalaxy#7065, VSAM organizations and access paths (#4894). App `AIXA`
 | `AIXADF2` | `DEFINE CLUSTER` for the history RRDS (IDC010); the customer KSDS, `UNIQUEKEY` and `NONUNIQUEKEY` alternate indexes, a PATH and a `BLDINDEX` each (IDC020) | H-0106, H-0108 |
 | `AIXARU2` | `//CUSKSD` on the base cluster, `//CUSKSD1` on the TAX path, `//CUSKSD2` on the NAME path | H-0108 |
 | `AIXAFSQ` | KSDS opened `OUTPUT` then `I-O`, `ACCESS SEQUENTIAL`: an out-of-order `WRITE` (21), a `REWRITE` before any `READ` (43), a `READ` after AT END (46), tested in one paragraph | H-0126 |
+| `AIXAFRL` | the RRDS opened `I-O`, `ACCESS DYNAMIC`; `9000-STATUS` tests 22 (second `WRITE` of a slot), 23 (`READ` of an empty slot) and 24 (no JCL step) | H-0127 |
+| `AIXAFES` | the ESDS opened `INPUT` twice, `WRITE` / `REWRITE` while open `INPUT`, `CLOSE` twice, `READ` while open `OUTPUT`; `9000-STATUS` tests 41, 42, 47, 48, 49 (no JCL step) | H-0128 |
 | `AIXAFOP` | `SELECT OPTIONAL` KSDS, a nonoptional KSDS and a SELECT whose record key disagrees with the cluster: open-time file status 05 / 35 / 39 | H-0129 |
 | `AIXAFLK` | an RRDS read sequentially with a `PIC 9(2)` relative key (file status 14), a WRITE loop past the end of the ESDS (34), `CLOSE ... WITH LOCK` then `OPEN` (38) | H-0130 |
 | `AIXAKS3` | a sequential-access KSDS: `REWRITE` right after `OPEN` (file status 43), then `READ NEXT` and a `REWRITE` giving the unique alternate key `CUS-TAX` a value another record holds (22); step `KS3040` of `AIXARU2` | H-0131 |
@@ -47,6 +49,6 @@ Known key question, not changed: the COBOL source alone does not tell an ESDS fr
 
 The first run needs the owner's release and pin bump, and gitgalaxy's scorer to read the new fields.
 
-Remaining slices: 9x, VLR(COMPAT) (a KSDS REWRITE of a different-size record is H-0136, 00; the ESDS 44 is H-0135) (04 becomes 00) (41, 42, 46, 47, 48 and 49 are H-0132; NOUPGRADE / NOUPDATE is H-0133; 04 and 44 are H-0134); scorer support for `alternate_keys` /
+Remaining slices: 9x, VLR(COMPAT) (a KSDS REWRITE of a different-size record is H-0136, 00; the ESDS 44 is H-0135) (04 becomes 00) (41, 42, 46, 47, 48 and 49 are H-0132 on a KSDS, and all but 46 are H-0128 on an ESDS; 22, 23 and 24 on an RRDS are H-0127; NOUPGRADE / NOUPDATE is H-0133; 04 and 44 are H-0134); scorer support for `alternate_keys` /
 `relative_key` (gitgalaxy side); RBA / RRN access (CICS `RIDFLD`, cics-crucible side); alternate-index
 upgrade-set behaviour at run time (a program reading a stale NOUPGRADE index); LINEAR and ZFS clusters; an ESDS with an alternate index (not supported in COBOL).

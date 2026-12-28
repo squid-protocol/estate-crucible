@@ -220,13 +220,13 @@
   "ims_gen"
  ],
  "fact_totals": {
-  "programs": 114,
-  "units": 321,
-  "edges": 489,
+  "programs": 116,
+  "units": 327,
+  "edges": 499,
   "call_sites": 414,
   "copies": 191,
-  "data_items": 1507,
-  "layouts": 857,
+  "data_items": 1520,
+  "layouts": 864,
   "sql_statements": 6,
   "sql_tables": 3,
   "jcl_steps": 128,
@@ -236,10 +236,10 @@
   "transactions": 8,
   "cics_resources": 13,
   "jcl_datasets": 253,
-  "file_control": 34,
-  "entry_points": 114,
+  "file_control": 36,
+  "entry_points": 116,
   "file_edges": 82,
-  "data_moves": 591,
+  "data_moves": 604,
   "copy_collisions": 9,
   "gaps": 284,
   "dead": 11,
@@ -653,6 +653,8 @@
   "H-0124",
   "H-0125",
   "H-0126",
+  "H-0127",
+  "H-0128",
   "H-0129",
   "H-0130",
   "H-0131",
@@ -938,6 +940,24 @@
     "H-0107"
    ]
   },
+  "apps/AIXA/cobol/AIXAFES.cbl": {
+   "app": "AIXA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "e72e27e3051732881cbc84ead3089660f7bbf628ce397eb08dd4c7da9ac3976d",
+   "bytes": 2248,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/AIXA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF (COBOL-85); no later construct",
+   "horrors": [
+    "H-0128"
+   ]
+  },
   "apps/AIXA/cobol/AIXAFLK.cbl": {
    "app": "AIXA",
    "library": "cobol",
@@ -972,6 +992,24 @@
    "era_evidence": "END-IF and OPTIONAL (COBOL-85); no later construct",
    "horrors": [
     "H-0129"
+   ]
+  },
+  "apps/AIXA/cobol/AIXAFRL.cbl": {
+   "app": "AIXA",
+   "library": "cobol",
+   "language": "cobol",
+   "sha256": "bf33181e9df47c907418e65f13e08291047ce42509eed4bfd2f74dc5a9c2d3de",
+   "bytes": 2179,
+   "encoding": "utf-8",
+   "storage": "lf",
+   "key": "key/apps/AIXA.json",
+   "compile": {
+    "status": "compiled"
+   },
+   "era": 2,
+   "era_evidence": "END-IF, END-WRITE and END-READ (COBOL-85); no later construct",
+   "horrors": [
+    "H-0127"
    ]
   },
   "apps/AIXA/cobol/AIXAFSQ.cbl": {
