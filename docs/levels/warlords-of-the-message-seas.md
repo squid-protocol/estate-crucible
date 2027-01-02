@@ -65,9 +65,9 @@ targets a distributed queue manager.
 
 | date | engine commit | scan | translate | result |
 |---|---|---|---|---|
-| pending | pending | pending | pending | pending |
+| 2026-11-21 | `d00f3016d` (key v0.8.0) | 13 of 13 horrors pass | 8 programs: 0 whole, 8 with holes (their MQI calls) | measured once; development data from here |
 
-The first run needs the owner's estate-crucible release and pin bump.
+The numbers live in gitgalaxy's `tests/estate_crucible/levels.json`. Following Open World rule 5 this row is not re-measured.
 
 Slice 4 adds `MQSARRS`, `MQSATMC`, `MQSABKO`, the stand-in copybook `MQSTMC2` (ten character fields, 732 bytes),
 `MQSARUN` steps `RRS090`, `TMC100`, `BKO110`, and the link-edit job `MQSALNK`. Citations are from IBM MQ 9.3
@@ -214,5 +214,4 @@ asserts call shapes, COPYs, handle widths and copybook field lengths only; value
 register entry is gitgalaxy `docs/language_status/register/W9.md`. Case and proof work on a non-burned MQ program stays out of
 scope (mainframe-evidence-policy section 2).
 
-Remaining slices: none for the MQI group/match reasons; MQBEGIN (blocked on a z/OS confirmation, see above); the `levels.json` rows for H-0145, H-0146 and H-0147
-(gitgalaxy side, after the next tag).
+Remaining slices: none for the MQI group/match reasons; MQBEGIN (blocked on a z/OS confirmation, see above).
