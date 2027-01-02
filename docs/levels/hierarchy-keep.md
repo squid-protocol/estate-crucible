@@ -47,8 +47,13 @@ Not asserted: status codes, insert rules (FIRST / LAST / HERE), PROCOPT sensitiv
 ## Not yet planted (no IBM quote verified yet, so nothing planted)
 
 DBD DATASET / XDFLD, PROCOPT values, SENSEG PARENT=, LCHILD POINTER= / PAIR=, command codes, multiple qualification statements, GNP, PROCOPT=A / R on a SENSEG,
-EXEC DLI, the `DFSRRC00` batch step and its `PARM`. Each needs its manual page read and quoted verbatim first.
+EXEC DLI, the `DFSRRC00` batch step and its `PARM`, IMS TM and MFS. Each needs its manual page read and quoted verbatim first.
+This work is tracked in gitgalaxy#4893 (moved from gitgalaxy#7065).
 
 ## First-time run
 
-pending (needs a tagged estate-crucible release and the gitgalaxy pin bump).
+| date | engine commit | scan | translate | result |
+|---|---|---|---|---|
+| 2026-11-21 | `d00f3016d` (key v0.8.0) | 3 of 7 horrors pass; H-0096, H-0117, H-0118, H-0119 fail (the DBD / PSB macro reader kept no rows) | 2 programs: 2 whole | measured once; development data from here |
+
+The numbers live in gitgalaxy's `tests/estate_crucible/levels.json`. Following Open World rule 5 this row is not re-measured.

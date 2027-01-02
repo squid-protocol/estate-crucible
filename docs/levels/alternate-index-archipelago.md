@@ -45,9 +45,9 @@ Known key question, not changed: the COBOL source alone does not tell an ESDS fr
 
 | date | engine commit | scan | translate | result |
 |---|---|---|---|---|
-| pending | pending | pending | pending | pending |
+| 2026-11-20 | `d4598ae21` (key v0.8.0) | 12 of 12 horrors pass | 7 programs: 3 whole, 4 with holes | measured once; development data from here |
 
-The first run needs the owner's release and pin bump, and gitgalaxy's scorer to read the new fields.
+The numbers live in gitgalaxy's `tests/estate_crucible/levels.json`. Following Open World rule 5 this row is not re-measured.
 
 Remaining slices: 9x, VLR(COMPAT) (a KSDS REWRITE of a different-size record is H-0136, 00; the ESDS 44 is H-0135) (04 becomes 00) (41, 42, 46, 47, 48 and 49 are H-0132 on a KSDS, and all but 46 are H-0128 on an ESDS; 22, 23 and 24 on an RRDS are H-0127; NOUPGRADE / NOUPDATE is H-0133; 04 and 44 are H-0134); scorer support for `alternate_keys` /
 `relative_key` (gitgalaxy side); RBA / RRN access (CICS `RIDFLD`, cics-crucible side); alternate-index
